@@ -148,6 +148,9 @@ class BusinessSettingsController extends Controller
         case 'rental-booking':
             return $this->businessIndexRentalBooking($request);
 
+        case 'superapp-features':
+            return view('admin-views.business-settings.settings.superapp-features-index');
+
         default:
             abort(404);
     }
@@ -443,6 +446,46 @@ class BusinessSettingsController extends Controller
         }
 
         Toastr::success(translate('messages.Successfully updated disbursement functionality'));
+
+        return back();
+    }
+
+    public function update_superapp_features(Request $request)
+    {
+        if (getEnvMode() == 'demo') {
+            Toastr::info(translate('messages.Update option is disable for demo'));
+
+            return back();
+        }
+
+        $request->validate([
+            'superapp_escrow_hold_hours' => 'required|integer|min:1|max:720',
+            'superapp_voice_address_max_sec' => 'required|integer|min:5|max:60',
+            'superapp_default_voice_lang' => 'required|in:fr,moore,dioula,en',
+        ]);
+
+        $toggles = [
+            'superapp_voice_first_ux',
+            'superapp_c2c_classifieds',
+            'superapp_live_selling',
+            'superapp_escrow_enabled',
+            'superapp_low_data_video',
+            'superapp_quick_offer_enabled',
+            'superapp_intercity_hub_enabled',
+        ];
+
+        $businessSettings = app(BusinessSettingService::class);
+        foreach ($toggles as $key) {
+            $businessSettings->saveValue($key, $request->has($key) ? 1 : 0);
+        }
+
+        $businessSettings->saveValue('superapp_escrow_hold_hours', (int) $request->input('superapp_escrow_hold_hours', 48));
+        $businessSettings->saveValue('superapp_voice_address_max_sec', (int) $request->input('superapp_voice_address_max_sec', 15));
+        $businessSettings->saveValue('superapp_default_voice_lang', (string) $request->input('superapp_default_voice_lang', 'fr'));
+
+        \Illuminate\Support\Facades\Cache::flush();
+
+        Toastr::success(translate('messages.Successfully updated SuperApp feature settings'));
 
         return back();
     }
