@@ -1,0 +1,13 @@
+{
+    "name": "Classifieds",
+    "alias": "classifieds",
+    "description": "SuperApp C2C Classifieds, Cars & Housing Module with Dynamic Attributes",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Classifieds\\Providers\\ClassifiedsServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
