@@ -3,7 +3,11 @@
 use Modules\ReelsModule\Http\Controllers\Admin\LiveStreamAdminController;
 use Modules\ReelsModule\Http\Controllers\Admin\ReelController;
 use Modules\ReelsModule\Http\Controllers\Vendor\ReelController as VendorReelController;
+use Modules\ReelsModule\Http\Controllers\Web\ShareDeepLinkController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/v/{id}', [ShareDeepLinkController::class, 'showVideo'])->name('superapp.share.video');
+Route::get('/l/{id}', [ShareDeepLinkController::class, 'showLive'])->name('superapp.share.live');
 
 Route::middleware(['admin', 'module:reels', 'current-module', 'actch:admin_panel'])->prefix('admin/reels')->name('admin.reels.')->group(function () {
     Route::controller(LiveStreamAdminController::class)->prefix('live')->name('live.')->group(function () {
