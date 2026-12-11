@@ -1,0 +1,341 @@
+.vpr .vpr-table td {
+    vertical-align: middle;
+}
+
+.vpr .vpr-offer {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.vpr .vpr-offer__thumb {
+    flex: 0 0 auto;
+    width: 72px;
+    height: 44px;
+    border-radius: 8px;
+    border: 1px solid #e9ecf1;
+    object-fit: cover;
+    background: #f7f9fb;
+}
+
+.vpr .vpr-offer__body {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.vpr .vpr-offer__title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--title-clr, #334257);
+}
+
+.vpr .vpr-offer__id {
+    font-size: 0.75rem;
+    color: #7a879b;
+}
+
+.vpr td.promo-name-cell {
+    max-width: 320px;
+}
+
+.vpr .vpr-qty {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    flex-wrap: wrap;
+}
+
+.vpr .vpr-qty__chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3125rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    background: #f7f9fb;
+    border: 1px solid #e9ecf1;
+    font-size: 0.75rem;
+    color: #7a879b;
+    white-space: nowrap;
+}
+
+.vpr .vpr-qty__chip strong {
+    font-size: 0.8125rem;
+    color: var(--title-clr, #334257);
+}
+
+.vpr .vpr-qty__chip--get {
+    background: rgba(var(--primary-clr-rgb, 16, 121, 128), 0.08);
+    border-color: rgba(var(--primary-clr-rgb, 16, 121, 128), 0.2);
+}
+
+.vpr .vpr-qty__chip--get strong {
+    color: var(--primary-clr, #107980);
+}
+
+.vpr .vpr-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    line-height: 1.45;
+}
+
+.vpr .vpr-stack__main {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--title-clr, #334257);
+}
+
+.vpr .vpr-stack__sub {
+    font-size: 0.75rem;
+    color: #7a879b;
+}
+
+.vpr .vpr-discount {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--primary-clr, #107980);
+}
+
+.vpr .vpr-status {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.375rem;
+}
+
+.vpr .vpr-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.vpr .vpr-actions .dropdown-item {
+    display: flex;
+    align-items: center;
+}
+
+.vpr .vpr-actions .dropdown-item.disabled {
+    white-space: normal;
+    max-width: 16rem;
+}
+
+.vpr .vpr-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 3.5rem 1rem;
+    text-align: center;
+}
+
+.vpr .vpr-empty img {
+    width: 96px;
+    margin-bottom: 0.5rem;
+}
+
+.vpr .vpr-empty h5 {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--title-clr, #334257);
+}
+
+.vpr .vpr-empty p {
+    margin: 0;
+    max-width: 28rem;
+    font-size: 0.8125rem;
+    color: #7a879b;
+}
+
+.vpr-offcanvas {
+    display: block;
+}
+
+.vpr-offcanvas > .tps-drawer,
+.vpr-offcanvas > #promotion-detail-body,
+.vpr-offcanvas > #promotion-detail-body > .tps-drawer {
+    height: 100%;
+}
+
+.tps.vpr-drawer .tps-drawer__head {
+    align-items: center;
+    position: static;
+}
+
+.tps.vpr-drawer .tps-drawer__body {
+    min-height: 0;
+    max-height: none;
+}
+
+.tps.vpr-drawer .tps-drawer__foot {
+    flex-wrap: wrap;
+}
+
+.tps.vpr-drawer .tps-drawer__foot > span {
+    flex: 1 1 0;
+}
+
+.tps.vpr-drawer .tps-drawer__foot > span .btn {
+    width: 100%;
+}
+
+.tps.vpr-drawer .tps-drawer__foot .vpr-drawer__locked {
+    flex: 1 1 100%;
+    margin: 0;
+    font-size: 0.75rem;
+    text-align: center;
+    color: var(--tps-muted);
+}
+
+.tps.vpr-drawer .vpr-drawer__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-top: 0.375rem;
+}
+
+.tps.vpr-drawer .vpr-drawer__cover {
+    display: block;
+    width: 100%;
+    max-height: 200px;
+    border-radius: var(--tps-radius);
+    border: 1px solid var(--tps-border);
+    object-fit: cover;
+}
+
+.tps.vpr-drawer .vpr-drawer__title {
+    margin: 1rem 0 0.375rem;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--tps-title);
+}
+
+.tps.vpr-drawer .vpr-drawer__desc {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--tps-muted);
+}
+
+.tps.vpr-drawer .vpr-facts {
+    display: grid;
+    grid-template-columns: minmax(130px, auto) 1fr;
+    gap: 0.625rem 1rem;
+    margin: 0;
+    font-size: 0.8125rem;
+}
+
+.tps.vpr-drawer .vpr-facts dt {
+    font-weight: 400;
+    color: var(--tps-muted);
+}
+
+.tps.vpr-drawer .vpr-facts dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--tps-title);
+    word-break: break-word;
+}
+
+.tps.vpr-drawer .tps-note ul {
+    margin: 0.25rem 0 0;
+    padding-inline-start: 1rem;
+}
+
+.tps.vpr-drawer .tps-note strong {
+    display: block;
+}
+
+.tps.vpr-drawer .vpr-reason {
+    margin-top: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.7);
+    color: var(--tps-title);
+    white-space: pre-line;
+}
+
+.tps.vpr-drawer .vpr-side__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.25rem;
+}
+
+.tps.vpr-drawer .vpr-side__title {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--tps-title);
+}
+
+.tps.vpr-drawer .vpr-side__desc {
+    margin: 0 0 0.75rem;
+    font-size: 0.75rem;
+    color: var(--tps-muted);
+}
+
+.tps.vpr-drawer .vpr-side__progress {
+    flex: 0 0 auto;
+    padding: 0.1875rem 0.625rem;
+    border-radius: 999px;
+    background: var(--tps-surface);
+    border: 1px solid var(--tps-border);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--tps-muted);
+    white-space: nowrap;
+}
+
+.tps.vpr-drawer .vpr-side .tps-note {
+    margin-bottom: 0.75rem;
+}
+
+.tps.vpr-drawer .vpr-side .selected-items:not(:empty) {
+    margin-top: 0.75rem;
+}
+
+.tps.vpr-drawer .vpr-side .selected-items .bg-white {
+    border: 1px solid var(--tps-border);
+}
+
+.vpr-modal .vpr-modal__list {
+    margin: 0;
+    padding-inline-start: 1.125rem;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+}
+
+.vpr-modal .vpr-modal__list li + li {
+    margin-top: 0.375rem;
+}
+
+.vpr-modal .vpr-modal__cost {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 0.875rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 8px;
+    background: rgba(255, 64, 64, 0.07);
+    border: 1px solid rgba(255, 64, 64, 0.22);
+    color: #b32d2d;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.vpr-modal .vpr-modal__counter {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    text-align: end;
+    color: #7a879b;
+}
+
+.vpr-modal .modal-footer .btn {
+    min-width: 7.5rem;
+}

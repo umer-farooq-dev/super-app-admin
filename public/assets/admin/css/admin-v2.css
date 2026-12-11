@@ -1,0 +1,2556 @@
+/* ============================================================
+ * 6amMart admin v2 chrome — scoped under body.v2-chrome
+ * Phase 1: grocery module workspace only.
+ * Translates the navigation prototype to live admin without
+ * touching content area styling beyond positioning offsets.
+ * ============================================================ */
+
+body.v2-chrome {
+    /* Color palette */
+    --v2-bg:#f7faf8;
+    --v2-panel:#ffffff;
+    --v2-border:#eaeeec;
+    --v2-border-strong:#d4dad6;
+    --v2-text:#1a2420;
+    --v2-text-soft:#4f5a54;
+    --v2-text-muted:#818c87;
+    --v2-hover:#f0f3f1;
+    --v2-primary:#107980;
+    --v2-primary-deep:#006161;
+    --v2-primary-tint:#e3f1f2;
+    --v2-primary-tint-strong:#9cd0d3;
+    --v2-module:#107980;
+    --v2-module-deep:#006161;
+    --v2-module-tint:#e3f1f2;
+    --v2-module-tint-strong:#9cd0d3;
+    --v2-accent:#ec1d5d;
+    --v2-shadow-sm:0 1px 2px rgba(15,40,30,.04);
+    --v2-shadow-md:0 6px 18px rgba(15,40,30,.08);
+    --v2-shadow-lg:0 12px 32px rgba(15,40,30,.12);
+    --v2-rail-w:64px;
+    --v2-panel-w:250px;
+    --v2-topbar-h:56px;
+
+    /* Motion. One set of curves for the whole chrome so the sidebar, the
+       peek panel and the collapsing groups all decelerate the same way.
+       --v2-ease-out is the standard "arrive" curve; --v2-ease-in-out is for
+       something leaving that will come straight back. */
+    --v2-ease-out:cubic-bezier(.22,1,.36,1);
+    --v2-ease-in-out:cubic-bezier(.65,0,.35,1);
+    --v2-ease-back:cubic-bezier(.34,1.32,.5,1);
+    --v2-mode-dur:.3s;
+    --v2-peek-in:.26s;
+    --v2-peek-out:.2s;
+    /* Hover intent: brushing past the rail on the way to the page must not
+       fling the panel open, and crossing the seam from rail to panel must not
+       start closing it. */
+    --v2-peek-open-delay:.07s;
+    --v2-peek-close-delay:.12s;
+    --v2-collapse-dur:.28s;
+
+    background: var(--v2-bg);
+    /* Hide the legacy chrome wholesale when v2 is active */
+}
+body.v2-chrome #headerMain,
+body.v2-chrome #headerFluid,
+body.v2-chrome #headerDouble,
+body.v2-chrome #sidebarMain,
+body.v2-chrome #sidebarCompact,
+body.v2-chrome .navbar-vertical-aside,
+body.v2-chrome > #header,
+body.v2-chrome > header.navbar:not(.v2-topbar),
+body.v2-chrome .__nav-module {
+    display: none !important;
+}
+
+/* Position the legacy #content area under the v2 rail+panel+topbar.
+   padding-top is zeroed to override theme.minc619.css which reserves space
+   for the legacy 70px header — our topbar is only 56px and margin-top
+   already accounts for it. */
+body.v2-chrome #content,
+body.v2-chrome main#content {
+    margin-left: calc(var(--v2-rail-w) + var(--v2-panel-w)) !important;
+    margin-top: var(--v2-topbar-h) !important;
+    padding-top: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    width: calc(100% - var(--v2-rail-w) - var(--v2-panel-w)) !important;
+    min-height: calc(100vh - var(--v2-topbar-h)) !important;
+}
+
+/* Footer — the HS theme makes it position:fixed and applies
+   `margin-inline-start: 16.25rem` (260px) to clear the legacy sidebar.
+   In v2 we have our own rail+panel, so:
+     - zero the theme's inner margin
+     - push the fixed footer's left past the rail+panel
+     - let it span to the right edge */
+body.v2-chrome .footer {
+    margin-inline-start: 0 !important;
+    margin-left: 0 !important;
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+    left: calc(var(--v2-rail-w) + var(--v2-panel-w)) !important;
+    right: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+}
+
+/* Fixed subscription bars (free-trial ended / subscription canceled) — treat
+   them like the v2 footer: start past the rail+panel and span to the right
+   edge instead of covering the sidebar, and reserve bottom space so the page
+   content isn't hidden behind the bar. */
+body.v2-chrome .free-trial {
+    left: calc(var(--v2-rail-w) + var(--v2-panel-w)) !important;
+    right: 0 !important;
+    width: auto !important;
+}
+body.v2-chrome:has(.free-trial) #content,
+body.v2-chrome:has(.free-trial) main#content {
+    padding-bottom: 120px !important;
+}
+[dir="rtl"] body.v2-chrome .free-trial {
+    left: 0 !important;
+    right: calc(var(--v2-rail-w) + var(--v2-panel-w)) !important;
+}
+
+body.v2-chrome [data-lucide] {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    stroke-width: 1.75;
+}
+
+/* ============ Topbar ============ */
+body.v2-chrome .v2-topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1030;
+    height: var(--v2-topbar-h);
+    background: var(--v2-panel);
+    border-bottom: 1px solid var(--v2-border);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 8px;
+}
+
+body.v2-chrome .v2-mode-btn {
+    width: 32px; height: 32px;
+    border: none; background: transparent;
+    border-radius: 8px;
+    display: grid; place-items: center;
+    color: var(--v2-text-soft);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background .16s linear, color .16s linear, transform .16s var(--v2-ease-out);
+}
+body.v2-chrome .v2-mode-btn:hover { background: var(--v2-hover); color: var(--v2-text); }
+body.v2-chrome .v2-mode-btn:active { transform: scale(.92); }
+body.v2-chrome .v2-mode-btn:focus-visible {
+    outline: 2px solid var(--v2-primary);
+    outline-offset: 2px;
+}
+
+/* ---- Sidebar collapse / expand glyph ----
+   One drawing that animates between the two states instead of two lucide
+   icons swapped by rewriting the node: the chevrons turn to point the way the
+   next click will go, and the rail they point at stays put. The node swap
+   could only ever pop, and it re-ran createIcons() on every click.
+   Set on lucide's 24×24 grid so it sits with the other topbar glyphs. */
+body.v2-chrome .v2-mode-glyph {
+    width: 18px; height: 18px;
+    display: block;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+body.v2-chrome .v2-mode-glyph__rail { opacity: .55; }
+body.v2-chrome .v2-mode-glyph__chev {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform var(--v2-mode-dur) var(--v2-ease-back);
+}
+/* Compact: the chevrons flip about their own centre, so they point away from
+   the rail — at the panel the next click brings back. */
+body.v2-chrome.v2-mode-compact .v2-mode-glyph__chev { transform: rotate(180deg); }
+/* Nudge the chevrons the way they point. Both translations are in screen
+   space (the rightmost transform applies to the element first), and the
+   compact pair has to come last: the pinned hover rule outranks the compact
+   resting rule on specificity. */
+body.v2-chrome .v2-mode-btn:hover .v2-mode-glyph__chev { transform: translateX(-1.2px); }
+body.v2-chrome.v2-mode-compact .v2-mode-btn:hover .v2-mode-glyph__chev { transform: translateX(1.2px) rotate(180deg); }
+
+/* The glyph reads left-to-right — rail on the leading edge, chevrons
+   pointing at it — so in RTL the whole drawing mirrors. */
+[dir="rtl"] body.v2-chrome .v2-mode-glyph { transform: scaleX(-1); }
+
+@media (prefers-reduced-motion: reduce) {
+    body.v2-chrome .v2-mode-btn,
+    body.v2-chrome .v2-mode-glyph__chev { transition: none; }
+}
+
+body.v2-chrome .v2-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    text-decoration: none;
+    min-width: 0;
+    padding-right: 4px;
+}
+body.v2-chrome .v2-brand-mark {
+    width: auto;
+    height: 32px;
+    max-width: 160px;
+    min-width: 32px;
+    object-fit: contain;
+    border-radius: 6px;
+    display: block;
+}
+body.v2-chrome .v2-brand-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--v2-text);
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Store switcher trigger — the design's own CSS: a fixed 248x42 pill in System Background
+   behind a light teal hairline, a white 32 tile holding a 22 glyph, a 13/700 name over a
+   10/400 line at 70% ink, and a 14 chevron. */
+body.v2-chrome .v2-brand--switcher {
+    box-sizing: border-box;
+    gap: 7px;
+    width: 248px;
+    height: 42px;
+    padding: 4px 10px;
+    background: #F7F8FA;
+    border: 1px solid #9CD0D3 !important;
+    border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(15, 40, 30, 0.04);
+}
+
+body.v2-chrome .v2-brand--switcher .v2-brand-mark {
+    box-sizing: border-box;
+    flex: none;
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    padding: 4px;
+    background: #fff;
+    border: 1px solid #EAEEEC;
+    border-radius: 5px;
+    color: #107980;
+}
+
+body.v2-chrome .v2-brand--switcher .v2-business-glyph {
+    width: 22px;
+    height: 22px;
+}
+
+body.v2-chrome .v2-brand-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    align-items: flex-start;
+    min-width: 0;
+}
+
+body.v2-chrome .v2-brand-titlerow {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    max-width: 100%;
+    min-width: 0;
+}
+
+body.v2-chrome .v2-verified {
+    flex: none;
+    font-size: 14px;
+    line-height: 1;
+}
+
+body.v2-chrome .v2-brand--switcher .v2-brand-title {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 120%;
+    color: #107980;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.v2-chrome .v2-brand--switcher .v2-brand-sub {
+    /* No ellipsis here: the design's line needs 167px against its own 166px column, and the
+       browser would eat four characters over that one pixel. It spills into the pill's 10px
+       padding instead, which shows nothing. The name above still truncates -- store names
+       are arbitrary. */
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 120%;
+    color: #222324;
+    white-space: nowrap;
+    opacity: 0.7;
+}
+
+body.v2-chrome .v2-brand--switcher > svg:last-child {
+    flex: none;
+    width: 14px;
+    height: 13.5px;
+    margin: 0;
+    color: #107980;
+}
+
+/* Store switcher list — the design's own CSS: a 340 card of 52-tall rows 8 apart, each a
+   hairline box holding a 32 logo tile, the name beside its module chip with the status pill
+   pushed right, and the item count under them. The current row is outlined in Primary. */
+body.v2-chrome .v2-switch-pop {
+    box-sizing: border-box;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 1050;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+    width: 340px;
+    max-height: 70vh;
+    padding: 14px;
+    overflow: auto;
+    background: #fff;
+    border: 1px solid #EAEEEC;
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(15, 40, 30, 0.12);
+}
+
+body.v2-chrome .v2-switch-row {
+    box-sizing: border-box;
+    display: flex;
+    flex: none;
+    gap: 10px;
+    align-self: stretch;
+    align-items: center;
+    height: 52px;
+    padding: 10px;
+    text-decoration: none;
+    background: #fff;
+    border: 1px solid rgba(34, 35, 36, 0.1);
+    border-radius: 10px;
+}
+
+body.v2-chrome .v2-switch-row.is-current { border-color: #107980; }
+
+body.v2-chrome .v2-switch-mark {
+    box-sizing: border-box;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    object-fit: cover;
+    background: #fff;
+    border: 1px solid rgba(34, 35, 36, 0.1);
+    border-radius: 5px;
+}
+
+/* The Business Overview row draws its glyph inset, over the softer of the two hairlines. */
+body.v2-chrome .v2-switch-mark--business {
+    padding: 4px;
+    color: #107980;
+    border-color: #EAEEEC;
+}
+
+body.v2-chrome .v2-switch-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    align-items: flex-start;
+    min-width: 0;
+    height: 32px;
+}
+
+body.v2-chrome .v2-switch-head {
+    display: flex;
+    gap: 8px;
+    align-self: stretch;
+    align-items: center;
+    justify-content: space-between;
+    height: 17px;
+    min-width: 0;
+}
+
+body.v2-chrome .v2-switch-name {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    min-width: 0;
+}
+
+body.v2-chrome .v2-switch-title {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 120%;
+    color: #222324;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.v2-chrome .v2-switch-title--business {
+    display: block;
+    align-self: stretch;
+    font-weight: 700;
+    color: #107980;
+}
+
+body.v2-chrome .v2-switch-chip {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    height: 17px;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 13px;
+    color: #222324;
+    background: #F7F8FA;
+    border-radius: 8px;
+}
+
+body.v2-chrome .v2-switch-sub {
+    align-self: stretch;
+    overflow: hidden;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 120%;
+    color: #222324;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0.7;
+}
+
+body.v2-chrome .v2-switch-state {
+    box-sizing: border-box;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    height: 17px;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 13px;
+    border: 1px solid;
+    border-radius: 8px;
+}
+
+body.v2-chrome .v2-switch-state--pending {
+    color: #5C8FFC;
+    background: rgba(92, 143, 252, 0.1);
+    border-color: rgba(36, 91, 209, 0.1);
+}
+
+body.v2-chrome .v2-switch-state--denied {
+    color: #FF4040;
+    background: rgba(255, 64, 64, 0.1);
+    border-color: rgba(203, 32, 32, 0.1);
+}
+
+/* No stores yet — the design's own CSS: a 136-tall block 16 under the Business row, holding a
+   26 shop mark, a 14/500 line over a 12/400 one, and a 28-tall button. */
+body.v2-chrome .v2-switch-empty {
+    box-sizing: border-box;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 10px;
+    align-self: stretch;
+    align-items: center;
+    /* min- rather than a fixed height: a longer translation grows the block instead of
+       running its second line under the button. */
+    min-height: 136px;
+    /* 8 of its own on top of the list's 8 makes the 16 the design puts here. */
+    margin-top: 8px;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+body.v2-chrome .v2-switch-empty__msg {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 12px;
+    align-self: stretch;
+    align-items: center;
+    min-height: 78px;
+    /* 39, not the design's 40: its line measures 210.5 against a 210 column here, and that half
+       pixel wrapped it onto two. One pixel of padding shows nothing and keeps the line whole. */
+    padding: 0 39px;
+}
+
+body.v2-chrome .v2-switch-empty svg {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    color: rgba(34, 35, 36, 0.4);
+}
+
+body.v2-chrome .v2-switch-empty__text {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 4px;
+    align-self: stretch;
+    align-items: stretch;
+    min-height: 40px;
+}
+
+body.v2-chrome .v2-switch-empty h6 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 125%;
+    color: #222324;
+    text-align: center;
+    text-transform: capitalize;
+}
+
+body.v2-chrome .v2-switch-empty p {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 150%;
+    color: #222324;
+    text-align: center;
+    opacity: 0.7;
+}
+
+body.v2-chrome .v2-switch-create {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    padding: 0 16px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+    color: #fff;
+    text-align: center;
+    text-decoration: none;
+    background: #107980;
+    border-radius: 5px;
+}
+
+body.v2-chrome .v2-switch-create:hover { color: #fff; }
+
+body.v2-chrome .v2-topnav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: 8px;
+    height: var(--v2-topbar-h);
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+}
+body.v2-chrome .v2-ws-tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: var(--v2-topbar-h);
+    padding: 0 14px;
+    color: var(--v2-text-soft);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: color .15s, background .15s;
+}
+body.v2-chrome .v2-ws-tab::after {
+    content: "";
+    position: absolute;
+    left: 14px; right: 14px; bottom: 0;
+    height: 3px;
+    background: transparent;
+    border-radius: 2px 2px 0 0;
+    transition: background .18s;
+}
+body.v2-chrome .v2-ws-tab:hover { background: var(--v2-hover); color: var(--v2-text); text-decoration: none; }
+body.v2-chrome .v2-ws-tab.is-active { color: var(--v2-primary); background: var(--v2-primary-tint); }
+body.v2-chrome .v2-ws-tab.is-active::after { background: var(--v2-primary); }
+body.v2-chrome .v2-ws-tab.v2-ws-tab--module.is-active { color: var(--v2-module-deep); background: var(--v2-module-tint); }
+body.v2-chrome .v2-ws-tab.v2-ws-tab--module.is-active::after { background: var(--v2-module); }
+body.v2-chrome .v2-ws-tab .v2-ws-ico { width: 16px; height: 16px; flex: none; }
+body.v2-chrome .v2-ws-tab .v2-module-pill {
+    margin-left: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    background: #fff;
+    color: var(--v2-module-deep);
+    border: 1px solid var(--v2-module-tint-strong);
+    padding: 1px 6px;
+    border-radius: 5px;
+    /* Block-level box, not inline-flex: text-overflow has no effect on the anonymous
+       flex item a bare text node becomes. Capped because the nav is flex-shrink: 0,
+       so an uncapped module name pushes the whole topbar past the viewport. */
+    display: inline-block;
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+body.v2-chrome .v2-topbar-spacer { flex: 1; min-width: 8px; }
+
+body.v2-chrome .v2-topbar-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--v2-bg);
+    border: 1px solid var(--v2-border);
+    height: 34px;
+    width: 280px;
+    border-radius: 8px;
+    padding: 0 10px;
+    color: var(--v2-text-soft);
+    cursor: pointer;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+    /* The search box is the one topbar item that can give up width. Kept rigid,
+       it pushed the module switcher off the right edge at ~1440px and below. */
+    flex: 0 1 auto;
+    min-width: 150px;
+}
+body.v2-chrome .v2-topbar-search:hover {
+    background: var(--v2-panel);
+    border-color: var(--v2-primary);
+    box-shadow: 0 0 0 3px var(--v2-primary-tint);
+}
+body.v2-chrome .v2-builder-btn {
+    position: relative;
+    overflow: visible;
+    height: 34px;
+    gap: 8px;
+    padding: 0 14px;
+    font-size: 13px;
+    flex-shrink: 0;
+    box-shadow: none;
+}
+body.v2-chrome .v2-builder-btn .website-builder-icon {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+}
+@media (max-width: 575.98px) {
+    body.v2-chrome .v2-builder-btn { padding: 0 9px; }
+}
+/* The "Addon" tag that sits over the top edge of the vendor Builder button. */
+body.v2-chrome .v2-builder-addon-tag {
+    position: absolute;
+    /* The design places it -6.5px / 11.45px from the button's outer edge; an absolute offset
+       starts inside the button's 1px border, so each is a pixel further out here. */
+    top: -7.5px;
+    right: 10.45px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    padding: 2px 6px;
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    line-height: 9px;
+    letter-spacing: 0.27px;
+    text-transform: uppercase;
+    color: #FFFFFF;
+    background: var(--v2-primary, #107980);
+    border-radius: 999px;
+    pointer-events: none;
+}
+body.v2-chrome .v2-topbar-search .v2-search-placeholder {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+    font-size: 13px;
+    color: var(--v2-text-muted);
+}
+body.v2-chrome .v2-topbar-search kbd {
+    border: 1px solid var(--v2-border);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 11px;
+    color: var(--v2-text-muted);
+    background: #fff;
+    font-family: inherit;
+}
+
+body.v2-chrome .v2-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+}
+body.v2-chrome .v2-icon-btn {
+    width: 34px; height: 34px;
+    border: none; background: transparent;
+    border-radius: 8px;
+    display: grid; place-items: center;
+    color: var(--v2-text-soft);
+    cursor: pointer;
+    position: relative;
+    text-decoration: none;
+    margin-inline-end: 4px;
+}
+body.v2-chrome .v2-icon-btn:hover { background: var(--v2-hover); color: var(--v2-text); }
+body.v2-chrome .v2-icon-btn .v2-badge {
+    position: absolute;
+    top: 3px; right: 3px;
+    background: var(--v2-accent);
+    color: #fff;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 5px;
+    line-height: 1.2;
+}
+
+/* Module switcher */
+body.v2-chrome .v2-module-switcher {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 4px 10px 4px 4px;
+    border-radius: 10px;
+    border: 1px solid var(--v2-module-tint-strong);
+    background: linear-gradient(180deg, #fff 0%, var(--v2-module-tint) 120%);
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--v2-module-deep);
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: var(--v2-shadow-sm);
+    transition: box-shadow .15s, transform .12s;
+}
+body.v2-chrome .v2-module-switcher:hover { box-shadow: var(--v2-shadow-md); }
+body.v2-chrome .v2-module-switcher:active { transform: translateY(1px); }
+body.v2-chrome .v2-mod-icon {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--v2-primary);
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--v2-module-tint-strong);
+    overflow: hidden;
+    padding: 2px;
+}
+body.v2-chrome .v2-mod-icon img {
+    width: 100%; height: 100%;
+    object-fit: contain;
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+}
+body.v2-chrome .v2-mod-icon [data-lucide] { width: 16px; height: 16px; }
+body.v2-chrome .v2-module-switcher .v2-chev { width: 14px; height: 14px; color: var(--v2-module); flex: none; }
+/* Capped, and allowed to shrink further (switcher min-width: 0 below), so a long
+   module name truncates instead of pushing the switcher off the right edge. */
+body.v2-chrome .v2-module-switcher { flex-shrink: 1; min-width: 0; }
+body.v2-chrome .v2-module-switcher .v2-mod-name {
+    min-width: 0;
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+body.v2-chrome .v2-mod-icon { flex: none; }
+
+/* Module switcher popover */
+body.v2-chrome .v2-modpop {
+    position: fixed;
+    top: calc(var(--v2-topbar-h) - 4px);
+    right: 16px;
+    background: var(--v2-panel);
+    border: 1px solid var(--v2-border);
+    border-radius: 14px;
+    box-shadow: var(--v2-shadow-lg);
+    padding: 14px;
+    width: 340px;
+    /* Must sit above the mobile drawer (.v2-shell is z-index 1050 on mobile)
+       so the module switcher overlays the rail/panel when both happen to be
+       open at the same time. */
+    z-index: 1060;
+    display: none;
+}
+body.v2-chrome .v2-modpop.is-open { display: block; }
+body.v2-chrome .v2-modpop h4 { margin: 0 0 2px; font-size: 13px; font-weight: 700; }
+body.v2-chrome .v2-modpop p { margin: 0 0 10px; font-size: 11px; color: var(--v2-text-muted); }
+body.v2-chrome .v2-mod-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+body.v2-chrome .v2-mod-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 6px 10px;
+    border: 1px solid var(--v2-border);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: center;
+    color: var(--v2-text);
+    background: var(--v2-panel);
+    text-decoration: none;
+    transition: all .15s;
+}
+/* Demo-mode "Addon" tag on addon-backed module tiles (Rental / RideShare). */
+body.v2-chrome .v2-mod-addon-tag {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    padding: 2px 6px;
+    font-size: 9px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--v2-primary, #0d9488);
+    border-radius: 999px;
+    pointer-events: none;
+}
+body.v2-chrome .v2-mod-tile:hover {
+    background: var(--v2-hover);
+    border-color: var(--v2-border-strong);
+    text-decoration: none;
+    color: var(--v2-text);
+}
+body.v2-chrome .v2-mod-tile.is-active {
+    border-color: var(--v2-primary);
+    background: var(--v2-primary-tint);
+    color: var(--v2-primary-deep);
+    box-shadow: 0 4px 10px rgba(2,135,91,.18);
+}
+body.v2-chrome .v2-mod-tile-ico {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: #fff;
+    display: grid;
+    place-items: center;
+    color: var(--v2-primary);
+    overflow: hidden;
+    border: 1px solid var(--v2-border);
+    padding: 4px;
+}
+body.v2-chrome .v2-mod-tile-ico img {
+    width: 100%; height: 100%;
+    object-fit: contain;
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+}
+body.v2-chrome .v2-mod-tile.is-active .v2-mod-tile-ico {
+    background: var(--v2-primary-tint);
+    border-color: var(--v2-primary);
+    color: var(--v2-primary-deep);
+}
+body.v2-chrome .v2-mod-empty { text-align: center; padding: 16px 8px; }
+body.v2-chrome .v2-mod-empty p { margin-bottom: 12px; }
+body.v2-chrome .v2-mod-empty-btn {
+    display: inline-block;
+    padding: 6px 14px;
+    background: var(--v2-primary);
+    color: #fff;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+/* Language popover */
+body.v2-chrome .v2-lang-wrap { position: relative; display: inline-block; }
+body.v2-chrome .v2-lang-pop {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background: var(--v2-panel);
+    border: 1px solid var(--v2-border);
+    border-radius: 12px;
+    box-shadow: var(--v2-shadow-lg);
+    padding: 6px;
+    width: 240px;
+    max-height: 360px;
+    overflow-y: auto;
+    /* Match v2-modpop — must sit above the mobile drawer (1050). */
+    z-index: 1060;
+    display: none;
+}
+body.v2-chrome .v2-lang-pop.is-open { display: block; }
+body.v2-chrome .v2-lang-pop-head {
+    padding: 8px 10px 6px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--v2-text-muted);
+    border-bottom: 1px solid var(--v2-border);
+    margin-bottom: 4px;
+}
+body.v2-chrome .v2-lang-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: var(--v2-text);
+    text-decoration: none;
+    font-size: 13px;
+    line-height: 1.2;
+    position: relative;
+}
+body.v2-chrome .v2-lang-item:hover { background: var(--v2-hover); text-decoration: none; color: var(--v2-text); }
+body.v2-chrome .v2-lang-item.is-active { background: var(--v2-primary-tint); color: var(--v2-primary-deep); }
+body.v2-chrome .v2-lang-code {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 24px;
+    padding: 0 6px;
+    font-weight: 600;
+    font-size: 10px;
+    color: var(--v2-text-muted);
+    background: var(--v2-hover);
+    border-radius: 6px;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+}
+body.v2-chrome .v2-lang-item.is-active .v2-lang-code {
+    color: var(--v2-primary-deep);
+    background: rgba(255,255,255,.6);
+}
+body.v2-chrome .v2-lang-name {
+    flex: 1;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+body.v2-chrome .v2-lang-item.is-active .v2-lang-name { font-weight: 600; }
+body.v2-chrome .v2-lang-check {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--v2-primary);
+    display: none;
+}
+body.v2-chrome .v2-lang-item.is-active .v2-lang-check { display: block; }
+body.v2-chrome .v2-lang-pop::-webkit-scrollbar { width: 6px; }
+body.v2-chrome .v2-lang-pop::-webkit-scrollbar-thumb { background: var(--v2-border); border-radius: 3px; }
+
+/* ============ Shell (rail + panel) ============ */
+body.v2-chrome .v2-shell {
+    position: fixed;
+    top: var(--v2-topbar-h);
+    left: 0;
+    bottom: 0;
+    display: flex;
+    z-index: 1020;
+}
+
+body.v2-chrome .v2-rail {
+    width: var(--v2-rail-w);
+    flex: none;
+    background: var(--v2-panel);
+    border-right: 1px solid var(--v2-border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 0 12px;
+    gap: 4px;
+    height: 100%;
+}
+body.v2-chrome .v2-rail--module {
+    background: linear-gradient(180deg, var(--v2-module-tint) 0%, var(--v2-panel) 110px);
+}
+body.v2-chrome .v2-rail-scope {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--v2-text-muted);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 0 4px 10px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    justify-content: center;
+}
+body.v2-chrome .v2-rail-scope::before {
+    content: "";
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--v2-text-muted);
+    flex: none;
+}
+body.v2-chrome .v2-rail-scope--module { color: var(--v2-module-deep); }
+body.v2-chrome .v2-rail-scope--module::before { background: var(--v2-module); }
+body.v2-chrome .v2-rail-btns {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    /* offset parent for the sliding .v2-rail-marker */
+    position: relative;
+    /* overflow stays visible so tooltips can extend past the rail's right edge.
+       If the workspace has too many rail icons (e.g. Settings has 12) the rail
+       container itself scrolls instead. */
+    overflow: visible;
+}
+body.v2-chrome .v2-rail {
+    overflow-y: auto;
+    overflow-x: visible;
+    scrollbar-width: none;
+}
+body.v2-chrome .v2-rail::-webkit-scrollbar { display: none; }
+body.v2-chrome .v2-rail-btn {
+    position: relative;
+    width: 48px; height: 44px;
+    border: none; background: transparent;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: var(--v2-text-soft);
+    cursor: pointer;
+    transition: background .22s ease, color .22s ease, transform .12s;
+}
+body.v2-chrome .v2-rail-btn:hover { background: var(--v2-hover); color: var(--v2-text); }
+body.v2-chrome .v2-rail-btn.is-active {
+    background: var(--v2-module-deep);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(1,102,74,.34);
+}
+body.v2-chrome .v2-rail-btn.is-active:hover { background: var(--v2-module-deep); }
+body.v2-chrome .v2-rail-btn [data-lucide] { width: 20px; height: 20px; }
+
+/* ---- Sliding rail marker ("water drop") ----
+   One pill travels between rail icons instead of each icon cross-fading its own
+   background, which is what made switching read as a blink. Injected by JS; the
+   .has-rail-marker guard means the static .is-active background above stays the
+   fallback if that JS never runs. */
+body.v2-chrome .v2-rail.has-rail-marker .v2-rail-btn.is-active,
+body.v2-chrome .v2-rail.has-rail-marker .v2-rail-btn.is-active:hover {
+    background: transparent;
+    box-shadow: none;
+}
+body.v2-chrome .v2-rail.has-rail-marker .v2-rail-btn { z-index: 1; }
+body.v2-chrome .v2-rail-marker {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 48px;
+    height: 44px;
+    margin-left: -24px;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 0;
+    /* slight overshoot on arrival — the drop settling */
+    transition: transform .38s cubic-bezier(.34,1.32,.44,1), opacity .2s ease;
+    will-change: transform;
+}
+body.v2-chrome .v2-rail-marker.is-ready { opacity: 1; }
+/* first paint + resize reposition must not animate in from the top */
+body.v2-chrome .v2-rail-marker.is-instant { transition: none; }
+body.v2-chrome .v2-rail-marker-blob {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    background: var(--v2-module-deep);
+    box-shadow: 0 6px 14px rgba(1,102,74,.34);
+    transform-origin: center;
+}
+/* squash/stretch lives on the inner blob so it can run alongside the
+   outer element's translate without the two fighting over `transform` */
+body.v2-chrome .v2-rail-marker.is-travelling .v2-rail-marker-blob {
+    animation: v2-marker-drop .38s cubic-bezier(.34,1.32,.44,1);
+}
+@keyframes v2-marker-drop {
+    0%   { transform: scale(1, 1); border-radius: 10px; }
+    35%  { transform: scale(.84, 1.18); border-radius: 15px; }
+    70%  { transform: scale(1.07, .93); border-radius: 9px; }
+    100% { transform: scale(1, 1); border-radius: 10px; }
+}
+body.v2-chrome .v2-rail-btn .v2-pin-dot {
+    position: absolute;
+    top: 6px; right: 8px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--v2-primary);
+    border: 2px solid var(--v2-panel);
+    box-sizing: content-box;
+    display: none;
+}
+body.v2-chrome .v2-rail-btn.has-pins .v2-pin-dot { display: block; }
+/* Rail icon tooltip — rendered into <body> by JS so it escapes
+   every ancestor's overflow-clipping. Positioned via JS using
+   getBoundingClientRect() relative to the hovered rail button. */
+.v2-rail-tooltip {
+    position: fixed;
+    transform: translateY(-50%);
+    background: #1d2433;
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 99999;
+    box-shadow: 0 4px 12px rgba(15, 40, 30, .25);
+    opacity: 0;
+    transition: opacity .12s;
+}
+.v2-rail-tooltip.is-visible { opacity: 1; }
+.v2-rail-tooltip::before {
+    content: "";
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 6px solid transparent;
+    border-right-color: #1d2433;
+}
+body.v2-chrome .v2-rail-bottom {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    align-items: center;
+    padding: 10px 0 6px;
+    border-top: 1px solid var(--v2-border);
+    width: 100%;
+}
+body.v2-chrome .v2-rail-profile { padding: 0; display: grid; place-items: center; background: transparent; }
+body.v2-chrome .v2-rail-profile:hover { background: transparent; }
+body.v2-chrome .v2-rail-profile::after,
+body.v2-chrome .v2-rail-profile::before { display: none; }
+body.v2-chrome .v2-avatar {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #02875b, #1ab277);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 600;
+}
+body.v2-chrome .v2-rail-profile .v2-avatar {
+    width: 32px; height: 32px;
+    font-size: 12px;
+    box-shadow: 0 2px 6px rgba(2,135,91,.25);
+}
+body.v2-chrome .v2-avatar--lg { width: 36px; height: 36px; font-size: 13px; }
+
+/* Profile popover */
+body.v2-chrome .v2-profile-pop {
+    position: fixed;
+    left: calc(var(--v2-rail-w) + 8px);
+    bottom: 14px;
+    background: var(--v2-panel);
+    border: 1px solid var(--v2-border);
+    border-radius: 12px;
+    box-shadow: var(--v2-shadow-lg);
+    padding: 8px;
+    min-width: 240px;
+    z-index: 1050;
+    display: none;
+}
+body.v2-chrome .v2-profile-pop.is-open { display: block; }
+body.v2-chrome .v2-profile-pop-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 10px 12px;
+    border-bottom: 1px solid var(--v2-border);
+    margin-bottom: 6px;
+}
+body.v2-chrome .v2-profile-pop-head .v2-meta { min-width: 0; }
+body.v2-chrome .v2-profile-pop-head .v2-name { font-weight: 600; font-size: 13.5px; color: var(--v2-text); }
+body.v2-chrome .v2-profile-pop-head .v2-email { font-size: 11.5px; color: var(--v2-text-muted); }
+body.v2-chrome .v2-profile-pop-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--v2-text);
+    cursor: pointer;
+    text-decoration: none;
+}
+body.v2-chrome .v2-profile-pop-item:hover { background: var(--v2-hover); color: var(--v2-text); text-decoration: none; }
+body.v2-chrome .v2-profile-pop-item [data-lucide] { width: 16px; height: 16px; color: var(--v2-text-muted); }
+body.v2-chrome .v2-profile-pop-item:hover [data-lucide] { color: var(--v2-primary); }
+body.v2-chrome .v2-profile-pop-item--danger { color: var(--v2-accent); }
+body.v2-chrome .v2-profile-pop-item--danger [data-lucide] { color: var(--v2-accent); }
+body.v2-chrome .v2-profile-pop-item--danger:hover { background: #feeef4; color: var(--v2-accent); }
+
+/* ============ Panel ============ */
+body.v2-chrome .v2-panel {
+    width: var(--v2-panel-w);
+    flex: none;
+    background: var(--v2-panel);
+    border-right: 1px solid var(--v2-border);
+    height: 100%;
+    overflow-y: auto;
+}
+body.v2-chrome .v2-panel-content[hidden] { display: none; }
+
+/* ---- Panel section swap ----
+   Un-hiding a .v2-panel-content restarts these animations, so a hovered section
+   flows in instead of popping. Header first, then the body blocks on a short
+   stagger, so the change ripples down the panel rather than landing all at once.
+   Keyframes end on `transform: none` (not translateY(0)) so the settled panel
+   does not leave behind a containing block for anything positioned inside it. */
+@keyframes v2-panel-in {
+    from { opacity: 0; transform: translateY(7px); }
+    to   { opacity: 1; transform: none; }
+}
+body.v2-chrome .v2-panel-content > .v2-panel-header {
+    animation: v2-panel-in .26s cubic-bezier(.22,1,.36,1) both;
+}
+body.v2-chrome .v2-panel-content > .v2-panel-body > * {
+    animation: v2-panel-in .28s cubic-bezier(.22,1,.36,1) both;
+}
+body.v2-chrome .v2-panel-content > .v2-panel-body > *:nth-child(1) { animation-delay: .03s; }
+body.v2-chrome .v2-panel-content > .v2-panel-body > *:nth-child(2) { animation-delay: .055s; }
+body.v2-chrome .v2-panel-content > .v2-panel-body > *:nth-child(3) { animation-delay: .075s; }
+body.v2-chrome .v2-panel-content > .v2-panel-body > *:nth-child(4) { animation-delay: .09s; }
+/* cap the stagger — a 12-group section must not take 12 steps to finish */
+body.v2-chrome .v2-panel-content > .v2-panel-body > *:nth-child(n+5) { animation-delay: .1s; }
+
+@media (prefers-reduced-motion: reduce) {
+    body.v2-chrome .v2-panel-content > .v2-panel-header,
+    body.v2-chrome .v2-panel-content > .v2-panel-body > *,
+    body.v2-chrome .v2-rail-marker.is-travelling .v2-rail-marker-blob {
+        animation: none;
+    }
+    body.v2-chrome .v2-rail-marker { transition: none; }
+}
+body.v2-chrome .v2-panel-header {
+    padding: 18px 18px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+body.v2-chrome .v2-panel-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--v2-text);
+}
+body.v2-chrome .v2-panel-title .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+body.v2-chrome .v2-module-tag {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--v2-module-deep);
+    background: var(--v2-module-tint);
+    border: 1px solid var(--v2-module-tint-strong);
+    padding: 2px 7px;
+    border-radius: 99px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+}
+body.v2-chrome .v2-module-tag [data-lucide] { width: 11px; height: 11px; color: var(--v2-module); }
+body.v2-chrome .v2-panel-subtitle {
+    font-size: 11.5px;
+    color: var(--v2-text-muted);
+    line-height: 1.4;
+}
+body.v2-chrome .v2-panel-body { padding: 8px 12px 24px; }
+
+/* Pinned card */
+body.v2-chrome .v2-pinned-card {
+    margin: 4px 0 14px;
+    padding: 10px 8px 6px;
+    background: linear-gradient(180deg, var(--v2-primary-tint) 0%, #f5fbf8 100%);
+    border: 1px solid var(--v2-primary-tint-strong);
+    border-radius: 10px;
+}
+body.v2-chrome .v2-pinned-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px 6px;
+    color: var(--v2-primary-deep);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+body.v2-chrome .v2-pinned-icon {
+    display: inline-grid;
+    place-items: center;
+    color: var(--v2-primary);
+}
+body.v2-chrome .v2-pinned-icon svg { width: 13px; height: 13px; display: block; }
+body.v2-chrome .v2-pinned-empty {
+    padding: 6px 10px 8px;
+    color: var(--v2-text-muted);
+    font-size: 12px;
+}
+body.v2-chrome .v2-pinned-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+}
+body.v2-chrome .v2-pinned-item:hover { background: rgba(255,255,255,.6); }
+body.v2-chrome .v2-pinned-item .v2-pin { display: none; }
+
+/* Group + items */
+body.v2-chrome .v2-group { margin-top: 14px; }
+body.v2-chrome .v2-group-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 6px;
+    color: var(--v2-text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    user-select: none;
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: left;
+}
+body.v2-chrome .v2-group-header:hover { color: var(--v2-text-soft); }
+body.v2-chrome .v2-group-header .v2-chev {
+    margin-left: auto;
+    transition: transform .15s;
+    color: var(--v2-text-muted);
+    width: 14px; height: 14px;
+}
+body.v2-chrome .v2-group.is-collapsed .v2-chev { transform: rotate(-90deg); }
+body.v2-chrome .v2-group-items { display: flex; flex-direction: column; gap: 1px; }
+
+body.v2-chrome .v2-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    color: var(--v2-text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    position: relative;
+    transition: background .12s, color .12s;
+    text-decoration: none;
+}
+body.v2-chrome .v2-nav-item:hover { background: var(--v2-hover); color: var(--v2-text); text-decoration: none; }
+body.v2-chrome .v2-nav-item.is-active {
+    background: var(--v2-primary-tint);
+    color: var(--v2-primary-deep);
+    font-weight: 600;
+}
+body.v2-chrome .v2-nav-item.is-active::before {
+    content: "";
+    position: absolute;
+    left: -12px; top: 7px; bottom: 7px;
+    width: 3px;
+    background: var(--v2-primary);
+    border-radius: 0 3px 3px 0;
+}
+body.v2-chrome .v2-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--v2-text-muted);
+    flex: none;
+}
+body.v2-chrome .v2-dot--blue   { background: #107980; }
+
+/* Feature toggle: pin (config/layout.php → features.pin = false) */
+body.v2-chrome.layout-no-pin .v2-pin,
+body.v2-chrome.layout-no-pin .v2-pinned-card,
+body.v2-chrome.layout-no-pin .v2-pin-dot { display: none !important; }
+body.v2-chrome .v2-dot--green  { background: #1ab277; }
+body.v2-chrome .v2-dot--amber  { background: #e7a13d; }
+body.v2-chrome .v2-dot--violet { background: #8a4af0; }
+body.v2-chrome .v2-dot--rose   { background: #ec1d5d; }
+body.v2-chrome .v2-dot--gray   { background: #9ea7b8; }
+body.v2-chrome .v2-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+body.v2-chrome .v2-count {
+    font-size: 11px;
+    color: var(--v2-text-muted);
+    font-weight: 500;
+    background: var(--v2-bg);
+    border: 1px solid var(--v2-border);
+    padding: 0 6px;
+    border-radius: 99px;
+}
+body.v2-chrome .v2-nav-item.is-active .v2-count {
+    background: #fff;
+    border-color: var(--v2-primary-tint-strong);
+    color: var(--v2-primary);
+}
+body.v2-chrome .v2-pin {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    display: grid;
+    place-items: center;
+    color: var(--v2-text-muted);
+    opacity: 0;
+    flex: none;
+    cursor: pointer;
+    transition: background .12s, color .12s, transform .12s;
+}
+body.v2-chrome .v2-nav-item:hover .v2-pin { opacity: 1; }
+body.v2-chrome .v2-pin:hover { background: var(--v2-hover); color: var(--v2-text); }
+body.v2-chrome .v2-pin.is-pinned {
+    opacity: 1;
+    color: var(--v2-primary);
+    background: var(--v2-primary-tint);
+}
+body.v2-chrome .v2-pin.is-pinned:hover {
+    background: var(--v2-primary-tint-strong);
+    color: var(--v2-primary-deep);
+}
+body.v2-chrome .v2-pin svg { display: block; }
+
+body.v2-chrome .v2-nav-parent {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border: none;
+    background: transparent;
+    width: 100%;
+    border-radius: 8px;
+    color: var(--v2-text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+}
+body.v2-chrome .v2-nav-parent:hover { background: var(--v2-hover); }
+body.v2-chrome .v2-nav-parent .v2-chev {
+    margin-left: auto;
+    transition: transform .15s;
+    color: var(--v2-text-muted);
+    width: 14px; height: 14px;
+}
+body.v2-chrome .v2-nav-parent.is-open .v2-chev { transform: rotate(90deg); }
+body.v2-chrome .v2-nav-children {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 1px 0 1px 22px;
+}
+body.v2-chrome .v2-nav-children[hidden] { display: none; }
+body.v2-chrome .v2-nav-children .v2-nav-item {
+    padding-left: 10px;
+    font-weight: 400;
+    color: var(--v2-text-soft);
+}
+body.v2-chrome .v2-nav-children .v2-nav-item.is-active { color: var(--v2-primary); font-weight: 500; }
+
+/* ---- Group / parent collapse ----
+   The toggles flip `display` (groups) and `hidden` (parents), which used to
+   land in a single frame — twelve links appearing at once. `_v2_sidebar_script`
+   now measures the box, pins it to that height and hands it this transition;
+   `is-sliding` is only present while a run is in flight, so the list goes back
+   to sizing itself the moment it settles. A permanently pinned height would
+   clip a count badge that changes later. */
+body.v2-chrome .v2-group-items.is-sliding,
+body.v2-chrome .v2-nav-children.is-sliding {
+    overflow: hidden;
+    /* The active item draws its accent bar 12px outside the list box
+       (.v2-nav-item.is-active::before), and `overflow: hidden` would clip it
+       for the length of the slide — the bar would blink out and back on every
+       collapse of the group the current page sits in. Widen the box by exactly
+       that much and give the space straight back, so the items do not move and
+       the bar travels with them. A transparent border rather than padding:
+       .v2-nav-children already carries a 22px padding-inline-start that a
+       padding declaration here would clobber. The 12px lands inside
+       .v2-panel-body's own padding, so nothing overflows the panel. */
+    border-inline-start: 12px solid transparent;
+    margin-inline-start: -12px;
+    will-change: height;
+    transition:
+        height var(--v2-collapse-dur) var(--v2-ease-out),
+        opacity calc(var(--v2-collapse-dur) * .7) linear;
+}
+
+/* The chevron is the only thing on screen that says which way the section is
+   about to go, so it gets a curve with a little overshoot — it settles rather
+   than stops. Both chevrons rotate around their own centre; without an origin
+   the 14px box rotates about the icon's top-left and visibly drifts. */
+body.v2-chrome .v2-group-header .v2-chev,
+body.v2-chrome .v2-nav-parent .v2-chev {
+    transform-origin: 50% 50%;
+    transition: transform var(--v2-collapse-dur) var(--v2-ease-back), color .15s linear;
+}
+body.v2-chrome .v2-group-header:hover .v2-chev,
+body.v2-chrome .v2-nav-parent:hover .v2-chev { color: var(--v2-text-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+    body.v2-chrome .v2-group-items.is-sliding,
+    body.v2-chrome .v2-nav-children.is-sliding,
+    body.v2-chrome .v2-group-header .v2-chev,
+    body.v2-chrome .v2-nav-parent .v2-chev {
+        transition: none;
+    }
+}
+
+/* ============ Compact mode (panel hover-to-peek) ============
+ * Two motions live here and they are deliberately not the same one:
+ *   - the mode switch moves the content edge, once, on a click
+ *   - the peek slides the panel over the content, over and over, on hover
+ * ============================================================ */
+@media (min-width: 721px) {
+    body.v2-chrome.v2-mode-compact #content,
+    body.v2-chrome.v2-mode-compact main#content {
+        margin-left: var(--v2-rail-w) !important;
+        width: calc(100% - var(--v2-rail-w)) !important;
+    }
+    body.v2-chrome.v2-mode-compact .footer,
+    body.v2-chrome.v2-mode-compact .free-trial {
+        left: var(--v2-rail-w) !important;
+    }
+
+    /* The content edge only ever moves on a mode switch, so the transition is
+       armed by the topbar button (body.v2-mode-anim) for the length of that
+       switch and taken off again. Left on permanently it would also animate
+       every unrelated width change — a table gaining a column, the free-trial
+       bar appearing, a chart re-rendering — and reflowing a full admin page at
+       60fps for those is not a trade worth making. It is also what keeps the
+       saved mode from animating in on every page load. */
+    body.v2-chrome.v2-mode-anim #content,
+    body.v2-chrome.v2-mode-anim main#content,
+    body.v2-chrome.v2-mode-anim .footer,
+    body.v2-chrome.v2-mode-anim .free-trial {
+        transition:
+            margin-left var(--v2-mode-dur) var(--v2-ease-out),
+            margin-right var(--v2-mode-dur) var(--v2-ease-out),
+            width var(--v2-mode-dur) var(--v2-ease-out),
+            left var(--v2-mode-dur) var(--v2-ease-out),
+            right var(--v2-mode-dur) var(--v2-ease-out);
+    }
+
+    body.v2-chrome.v2-mode-compact .v2-panel {
+        position: fixed;
+        left: var(--v2-rail-w);
+        top: var(--v2-topbar-h);
+        height: calc(100vh - var(--v2-topbar-h));
+        z-index: 1025;
+        /* Full width at all times. The peek used to animate `width` from 0,
+           which re-wrapped every label in the panel on every frame — the list
+           visibly reflowed as it opened, and the scrollbar flickered in at the
+           end. It slides out from behind the rail instead, so the whole peek
+           is one composited transform. */
+        width: var(--v2-panel-w);
+        transform: translateX(calc(-100% - 6px));
+        opacity: 0;
+        /* visibility, not pointer-events: it also takes the closed panel out
+           of the tab order, so Tab no longer walks an invisible nav. */
+        visibility: hidden;
+        box-shadow: none;
+        transition:
+            transform var(--v2-peek-out) var(--v2-ease-in-out) var(--v2-peek-close-delay),
+            opacity calc(var(--v2-peek-out) * .7) linear var(--v2-peek-close-delay),
+            box-shadow var(--v2-peek-out) linear var(--v2-peek-close-delay),
+            visibility 0s linear calc(var(--v2-peek-close-delay) + var(--v2-peek-out));
+    }
+    /* The rail paints above the panel, so the parked panel sits behind it
+       instead of sliding across it on the way out. */
+    body.v2-chrome.v2-mode-compact .v2-rail {
+        position: relative;
+        z-index: 1026;
+    }
+    body.v2-chrome.v2-mode-compact .v2-rail:hover ~ .v2-panel,
+    body.v2-chrome.v2-mode-compact .v2-panel:hover {
+        transform: translateX(0);
+        opacity: 1;
+        visibility: visible;
+        box-shadow: var(--v2-shadow-lg);
+        transition:
+            transform var(--v2-peek-in) var(--v2-ease-out) var(--v2-peek-open-delay),
+            opacity calc(var(--v2-peek-in) * .6) linear var(--v2-peek-open-delay),
+            box-shadow var(--v2-peek-in) linear var(--v2-peek-open-delay),
+            visibility 0s linear var(--v2-peek-open-delay);
+    }
+    /* Keyboard entry, in its own rule on purpose: a browser without :has()
+       drops the entire rule the selector appears in, and the hover pair above
+       has to survive that. :focus-visible rather than :focus, or a mouse click
+       on a rail button would pin the panel open until the next click landed
+       somewhere else. */
+    body.v2-chrome.v2-mode-compact .v2-rail:has(:focus-visible) ~ .v2-panel,
+    body.v2-chrome.v2-mode-compact .v2-panel:has(:focus-visible) {
+        transform: translateX(0);
+        opacity: 1;
+        visibility: visible;
+        box-shadow: var(--v2-shadow-lg);
+        transition:
+            transform var(--v2-peek-in) var(--v2-ease-out),
+            opacity calc(var(--v2-peek-in) * .6) linear,
+            box-shadow var(--v2-peek-in) linear,
+            visibility 0s;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.v2-chrome.v2-mode-compact .v2-panel,
+    body.v2-chrome.v2-mode-anim #content,
+    body.v2-chrome.v2-mode-anim main#content,
+    body.v2-chrome.v2-mode-anim .footer,
+    body.v2-chrome.v2-mode-anim .free-trial {
+        transition: none;
+    }
+}
+
+/* Mobile drawer */
+body.v2-chrome .v2-mobile-toggle { display: none; }
+body.v2-chrome .v2-mobile-only-search { display: none; }
+body.v2-chrome .v2-mobile-backdrop { display: none; }
+
+@media (max-width: 1380px) {
+    body.v2-chrome .v2-topbar { gap: 6px; }
+    body.v2-chrome .v2-topbar-search { width: 240px; }
+    body.v2-chrome .v2-ws-tab { padding: 0 12px; }
+}
+@media (max-width: 1280px) {
+    body.v2-chrome .v2-ws-tab span:not(.v2-module-pill) { display: none; }
+    body.v2-chrome .v2-ws-tab { padding: 0 10px; gap: 0; }
+    body.v2-chrome .v2-topbar-search { width: 200px; }
+    body.v2-chrome .v2-brand-mark { max-width: 120px; }
+}
+@media (max-width: 1024px) {
+    body.v2-chrome .v2-topbar-search { display: none; }
+    body.v2-chrome .v2-mobile-only-search { display: grid; }
+}
+@media (max-width: 880px) {
+    body.v2-chrome .v2-module-switcher .v2-mod-name { display: none; }
+    body.v2-chrome .v2-module-switcher { padding: 4px 8px 4px 4px; gap: 4px; }
+}
+@media (max-width: 720px) {
+    body.v2-chrome .v2-mobile-toggle { display: grid; }
+    body.v2-chrome .v2-desktop-only { display: none !important; }
+    body.v2-chrome .v2-topbar { padding: 0 10px; gap: 6px; }
+    body.v2-chrome .v2-brand-mark { max-width: 96px; height: 28px; }
+    /* The store switcher's label is hidden here (v2-desktop-only); without this it kept its
+       248px width as an empty box and pushed the header buttons off a phone screen. */
+    body.v2-chrome .v2-brand--switcher { width: auto; }
+
+    /* Shrink rail + panel on mobile so the drawer doesn't eat the whole
+       viewport on small phones. */
+    body.v2-chrome .v2-rail { width: 56px; }
+    body.v2-chrome .v2-panel { width: min(240px, calc(100vw - 56px - 32px)); }
+
+    /* Tap-friendliness: kill the 300ms tap delay and any vendor-default
+       highlight on every interactive element across the v2 chrome and the
+       page content beneath it. iOS Safari needs touch-action: manipulation
+       on labels / non-button "tabs" / toggle switches before they reliably
+       fire click events on a tap. */
+    body.v2-chrome a,
+    body.v2-chrome button,
+    body.v2-chrome input,
+    body.v2-chrome select,
+    body.v2-chrome textarea,
+    body.v2-chrome label,
+    body.v2-chrome [role="tab"],
+    body.v2-chrome [role="button"],
+    body.v2-chrome [data-toggle],
+    body.v2-chrome [data-target],
+    body.v2-chrome .nav-link,
+    body.v2-chrome .nav-tabs > li,
+    body.v2-chrome .toggle-switch,
+    body.v2-chrome .toggle-switch-label,
+    body.v2-chrome .form-check,
+    body.v2-chrome .custom-control,
+    body.v2-chrome .select2-selection,
+    body.v2-chrome .select2-results__option {
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: rgba(16,121,128,.18);
+    }
+
+    /* Workspace tabs become a horizontally-scrollable strip below the topbar
+       so users can still switch between Module/Users/Finance/Reports/Dispatch/Settings on mobile. */
+    body.v2-chrome .v2-topnav {
+        display: flex;
+        position: fixed;
+        top: var(--v2-topbar-h);
+        left: 0;
+        right: 0;
+        height: 44px;
+        padding: 0 8px;
+        background: var(--v2-panel, #fff);
+        border-bottom: 1px solid var(--v2-border);
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        z-index: 1029;
+        gap: 6px;
+        align-items: center;
+        scrollbar-width: none;
+    }
+    body.v2-chrome .v2-topnav::-webkit-scrollbar { display: none; }
+    body.v2-chrome .v2-topnav .v2-ws-tab {
+        flex: 0 0 auto;
+        padding: 0 12px;
+        height: 32px;
+    }
+    body.v2-chrome .v2-topnav .v2-ws-tab span:not(.v2-module-pill) { display: inline; }
+
+    body.v2-chrome #content,
+    body.v2-chrome main#content {
+        margin-left: 0 !important;
+        margin-top: calc(var(--v2-topbar-h) + 44px) !important;
+        width: 100% !important;
+    }
+    body.v2-chrome .footer,
+    body.v2-chrome .free-trial {
+        left: 0 !important;
+    }
+    body.v2-chrome .v2-shell {
+        top: calc(var(--v2-topbar-h) + 44px);
+        /* Sit below Bootstrap modals (1050) and Bootstrap offcanvases so
+           the global search modal / withdraw-detail offcanvas overlay the
+           drawer cleanly when both happen to be in flight. */
+        z-index: 1045;
+        /* When the drawer is closed, the rail+panel are visually translated
+           off-screen, but the .v2-shell container itself keeps its layout
+           box on the left side of the viewport. Its z-index is higher than
+           the topbar/module-popup, so without this it silently swallows
+           taps on anything that sits underneath it — including the module
+           switcher dropdown and any controls in the left half of the page. */
+        pointer-events: none;
+    }
+    body.v2-chrome.v2-drawer-open .v2-shell { pointer-events: auto; }
+    /* Bootstrap adds `modal-open` to <body> while any modal is showing.
+       Hard-hide the v2 drawer in that state so the search modal and the
+       drawer can never appear together. Same for Bootstrap offcanvas
+       (custom or v5 — both rely on .offcanvas/.show pairing). */
+    body.v2-chrome.modal-open .v2-shell { display: none !important; }
+    body.v2-chrome .v2-rail,
+    body.v2-chrome .v2-panel {
+        transition: transform .25s ease;
+        pointer-events: auto;
+    }
+    body.v2-chrome .v2-rail { transform: translateX(-100%); }
+    body.v2-chrome .v2-panel { transform: translateX(calc(-100% - var(--v2-rail-w))); }
+    body.v2-chrome.v2-drawer-open .v2-rail,
+    body.v2-chrome.v2-drawer-open .v2-panel {
+        transform: translateX(0);
+    }
+    body.v2-chrome .v2-mobile-backdrop {
+        display: block;
+        position: fixed;
+        top: calc(var(--v2-topbar-h) + 44px);
+        left: 0; right: 0; bottom: 0;
+        background: rgba(15,40,30,.62);
+        z-index: 1040;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .2s;
+    }
+    body.v2-chrome.v2-drawer-open .v2-mobile-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+    }
+    body.v2-chrome.v2-drawer-open { overflow: hidden; }
+    body.v2-chrome .v2-modpop {
+        width: min(320px, calc(100vw - 24px));
+        right: 12px;
+        left: auto;
+    }
+}
+
+/* ============================================================
+ * Modal stack — the bundled bootstrap.min.css ships with modal
+ * z-index 103 and modal-backdrop 102, both below the v2 shell (1020)
+ * and topbar (1030), so they render on top of the modal. Lift the
+ * modal stack above every piece of v2 chrome so the backdrop dims
+ * the whole viewport, including the topbar.
+ * ============================================================ */
+body.v2-chrome .modal {
+    z-index: 1055;
+}
+body.v2-chrome .modal-backdrop {
+    z-index: 1054;
+}
+
+/* ============================================================
+ * Legacy filter drawer (.sidebar + .hs-unfold-overlay) — used by
+ * the ride list and other index pages. Theme defaults are z-index
+ * 101 / 100, below the v2 topbar (1030), so the topbar visually
+ * clips the drawer's top edge. Lift them above the topbar.
+ * ============================================================ */
+body.v2-chrome .sidebar {
+    z-index: 1055;
+}
+body.v2-chrome .hs-unfold-overlay {
+    z-index: 1054;
+}
+
+/* ============================================================
+ * v2 tour (driver.js) — popover chrome
+ *
+ * driver.js rebuilds the popover DOM on every step (renderPopover
+ * removes the wrapper and calls createPopover again), so the tree
+ * below is re-assembled per step by the onPopoverRender hook in
+ * `layouts/admin/partials/_v2_tour.blade.php`. It moves driver's own
+ * title / description / footer nodes into:
+ *
+ *   .driver-popover.v2-tour-popover
+ *     ├── .driver-popover-close-btn        driver's, restyled
+ *     ├── .driver-popover-arrow            driver's, recoloured
+ *     ├── .v2-tour-head   → .v2-tour-badge + .v2-tour-heading
+ *     │                       (.v2-tour-eyebrow + driver's title)
+ *     ├── .v2-tour-track  → .v2-tour-track__fill
+ *     ├── .v2-tour-body   → driver's description
+ *     └── .driver-popover-footer → .v2-tour-skip + nav buttons
+ *
+ * driver.css is pulled from the CDN inside <body>, i.e. AFTER this
+ * file, so every rule here carries the `body.v2-chrome` prefix to
+ * out-specify it — `.driver-popover { all: unset }` and
+ * `.driver-popover * { font-family: … }` included.
+ * ============================================================ */
+body.v2-chrome .driver-popover.v2-tour-popover {
+    --v2-tour-pad: 20px;
+    width: 380px;
+    min-width: 0;
+    max-width: calc(100vw - 24px);
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: var(--v2-panel);
+    color: var(--v2-text);
+    box-shadow:
+        0 20px 48px -14px rgba(9, 32, 26, .34),
+        0 6px 16px -8px rgba(9, 32, 26, .20);
+    animation: v2TourPopIn .24s cubic-bezier(.16, .84, .44, 1) both;
+}
+/* driver.css forces Helvetica Neue onto every descendant. */
+body.v2-chrome .v2-tour-popover * { font-family: inherit; }
+
+/* translateY only, never scale(): driver measures the popover with
+   getBoundingClientRect() in the same tick this animation starts, and
+   a scaled box hands it a width ~1.5% short — enough to shift the
+   arrow off the element it points at. Translation leaves w/h intact. */
+@keyframes v2TourPopIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ---- header: icon badge + step eyebrow + title ---- */
+body.v2-chrome .v2-tour-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: var(--v2-tour-pad);
+    padding-block-end: 14px;
+    padding-inline-end: 48px;   /* clear the close button */
+}
+body.v2-chrome .v2-tour-badge {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: var(--v2-primary-tint);
+    color: var(--v2-primary);
+    box-shadow: inset 0 0 0 1px rgba(16, 121, 128, .14);
+}
+body.v2-chrome .v2-tour-badge svg {
+    width: 19px;
+    height: 19px;
+}
+body.v2-chrome .v2-tour-heading {
+    min-width: 0;
+    padding-block-start: 1px;
+}
+body.v2-chrome .v2-tour-eyebrow {
+    display: block;
+    margin-block-end: 3px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--v2-primary);
+}
+body.v2-chrome .v2-tour-popover .driver-popover-title {
+    margin: 0;
+    padding: 0;
+    font-size: 15.5px;
+    font-weight: 650;
+    line-height: 1.3;
+    letter-spacing: -.01em;
+    color: var(--v2-text);
+}
+
+/* ---- progress: doubles as the header's divider, so it never has to
+        round itself into the card's 16px corners ---- */
+body.v2-chrome .v2-tour-track {
+    height: 3px;
+    background: var(--v2-border);
+    overflow: hidden;
+}
+body.v2-chrome .v2-tour-track__fill {
+    display: block;
+    height: 100%;
+    background: var(--v2-primary);
+    border-start-end-radius: 3px;
+    border-end-end-radius: 3px;
+    transition: width .32s cubic-bezier(.16, .84, .44, 1);
+}
+
+/* ---- body ---- */
+body.v2-chrome .v2-tour-body {
+    padding: 14px var(--v2-tour-pad) 0;
+}
+body.v2-chrome .v2-tour-popover .driver-popover-description {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.62;
+    color: var(--v2-text-soft);
+}
+
+/* ---- footer ---- */
+body.v2-chrome .v2-tour-popover .driver-popover-footer {
+    margin: 0;
+    padding: 16px var(--v2-tour-pad) var(--v2-tour-pad);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+body.v2-chrome .v2-tour-popover .driver-popover-navigation-btns {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-grow: 1;
+    justify-content: flex-end;
+}
+body.v2-chrome .v2-tour-popover .driver-popover-navigation-btns button + button {
+    margin: 0;
+}
+/* Scoped to the navigation wrapper rather than written as
+   `button:not(.v2-tour-skip)`: the :not() would carry a fourth class and
+   out-specify the per-button rules below, so Back would lose its border. */
+body.v2-chrome .v2-tour-popover .driver-popover-navigation-btns button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1;
+    text-shadow: none;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+/* driver.js reads `event.target.classList` to decide which button was
+   pressed, so a click landing on the label or the glyph would go nowhere.
+   Make the button the only hit target — a descendant selector, not `> *`:
+   driver.css sets `.driver-popover * { pointer-events: auto }`, which would
+   otherwise re-enable the <path> inside each <svg> and swallow the click. */
+body.v2-chrome .v2-tour-popover .driver-popover-footer button *,
+body.v2-chrome .v2-tour-popover .driver-popover-close-btn * {
+    pointer-events: none;
+}
+body.v2-chrome .v2-tour-popover .driver-popover-navigation-btns button svg {
+    width: 15px;
+    height: 15px;
+}
+body.v2-chrome .v2-tour-popover .driver-popover-navigation-btns .driver-popover-next-btn {
+    background: var(--v2-primary);
+    border-color: var(--v2-primary);
+    color: #fff;
+    box-shadow: 0 1px 2px rgba(16, 121, 128, .30);
+}
+body.v2-chrome .v2-tour-popover .driver-popover-navigation-btns .driver-popover-next-btn:hover,
+body.v2-chrome .v2-tour-popover .driver-popover-navigation-btns .driver-popover-next-btn:focus {
+    background: var(--v2-primary-deep);
+    border-color: var(--v2-primary-deep);
+    color: #fff;
+}
+body.v2-chrome .v2-tour-popover .driver-popover-navigation-btns .driver-popover-prev-btn {
+    background: var(--v2-panel);
+    border-color: var(--v2-border-strong);
+    color: var(--v2-text-soft);
+}
+body.v2-chrome .v2-tour-popover .driver-popover-navigation-btns .driver-popover-prev-btn:hover,
+body.v2-chrome .v2-tour-popover .driver-popover-navigation-btns .driver-popover-prev-btn:focus {
+    background: var(--v2-hover);
+    border-color: var(--v2-border-strong);
+    color: var(--v2-text);
+}
+body.v2-chrome .v2-tour-popover .driver-popover-footer .v2-tour-skip {
+    all: unset;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 6px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--v2-text-muted);
+    cursor: pointer;
+    transition: color .15s ease;
+}
+body.v2-chrome .v2-tour-popover .driver-popover-footer .v2-tour-skip:hover {
+    color: var(--v2-text);
+}
+/* Chrome reports :focus-visible for the popover's programmatic focus even
+   when the step was advanced with the mouse, which would park a ring on
+   Next for the whole tour. `.v2-tour-kb` is set by the partial only after a
+   real key press. */
+body.v2-chrome.v2-tour-kb .v2-tour-popover button:focus-visible {
+    outline: 2px solid var(--v2-primary);
+    outline-offset: 2px;
+}
+
+/* ---- close ----
+   driver writes `display: block` inline, so the hook re-writes it to
+   `grid`; the rest is safe to declare here. */
+body.v2-chrome .v2-tour-popover .driver-popover-close-btn {
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    top: auto; right: auto; bottom: auto; left: auto;
+    inset-block-start: 13px;
+    inset-inline-end: 13px;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--v2-text-muted);
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+}
+body.v2-chrome .v2-tour-popover .driver-popover-close-btn:hover,
+body.v2-chrome .v2-tour-popover .driver-popover-close-btn:focus {
+    background: var(--v2-hover);
+    color: var(--v2-text);
+}
+body.v2-chrome .v2-tour-popover .driver-popover-close-btn svg {
+    width: 15px;
+    height: 15px;
+}
+
+/* ---- arrow ----
+   Only the opaque side is recoloured. Setting `border-color` on the
+   base rule would out-specify driver's per-side `transparent` and
+   turn the triangle into a square. The 5px width is left alone: the
+   `align-center` offsets in driver.css are hardcoded to match it. */
+body.v2-chrome .v2-tour-popover .driver-popover-arrow-side-bottom {
+    border-bottom-color: var(--v2-panel);
+}
+body.v2-chrome .v2-tour-popover .driver-popover-arrow-side-top {
+    border-top-color: var(--v2-panel);
+}
+body.v2-chrome .v2-tour-popover .driver-popover-arrow-side-left {
+    border-left-color: var(--v2-panel);
+}
+body.v2-chrome .v2-tour-popover .driver-popover-arrow-side-right {
+    border-right-color: var(--v2-panel);
+}
+
+/* ---- RTL: only the direction-bearing glyphs mirror; the check on
+        the final step and the close × stay as drawn. ---- */
+[dir="rtl"] body.v2-chrome .v2-tour-popover .v2-tour-dir {
+    transform: scaleX(-1);
+}
+
+@media (max-width: 720px) {
+    /* 340px, not the desktop 380: driver flips the arrow to `align-end`
+       as soon as `element.left + popoverWidth + padding` reaches the
+       viewport edge, and a wider card trips that on the very first step —
+       leaving the arrow pointing at nothing. */
+    body.v2-chrome .driver-popover.v2-tour-popover {
+        --v2-tour-pad: 16px;
+        width: 340px;
+    }
+    body.v2-chrome .v2-tour-badge {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+    }
+    body.v2-chrome .v2-tour-badge svg { width: 17px; height: 17px; }
+    body.v2-chrome .v2-tour-popover .driver-popover-title { font-size: 14.5px; }
+    body.v2-chrome .v2-tour-popover .driver-popover-description { font-size: 12.5px; }
+    body.v2-chrome .v2-tour-popover .driver-popover-navigation-btns button {
+        padding: 0 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.v2-chrome .driver-popover.v2-tour-popover { animation: none; }
+    body.v2-chrome .v2-tour-track__fill { transition: none; }
+}
+
+/* ============================================================
+ * RTL (Arabic / Hebrew etc.) — mirror the v2 chrome.
+ * The chrome was built LTR-first; everything that uses `left` /
+ * `right` / `margin-left` / `margin-right` / `border-right` needs
+ * to be flipped when the document is in RTL so the sidebar lives
+ * on the right edge and the content sits to its left.
+ * ============================================================ */
+
+/* --- Layout: rail + panel on the right edge ---
+   The LTR rule uses `body.v2-chrome > #content` (direct child) and sets
+   width + margin-left. We re-declare width here so the rule binds via the
+   descendant selector even when the page wraps <main> in an extra
+   element. */
+[dir="rtl"] body.v2-chrome #content,
+[dir="rtl"] body.v2-chrome main#content,
+[dir="rtl"] body.v2-chrome > #content,
+[dir="rtl"] body.v2-chrome > main#content {
+    margin-left: 0 !important;
+    margin-right: calc(var(--v2-rail-w) + var(--v2-panel-w)) !important;
+    width: calc(100% - var(--v2-rail-w) - var(--v2-panel-w)) !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+/* The page-level .content wrapper inside <main> (Bootstrap's
+   `<div class="content container-fluid">`) and similar containers
+   sometimes ship with explicit `padding-left`/`padding-right` that don't
+   auto-flip with dir=rtl. Force them to fill the available width. */
+[dir="rtl"] body.v2-chrome #content > .content,
+[dir="rtl"] body.v2-chrome #content > .container-fluid,
+[dir="rtl"] body.v2-chrome #content > .container {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    max-width: 100% !important;
+}
+[dir="rtl"] body.v2-chrome .footer {
+    right: calc(var(--v2-rail-w) + var(--v2-panel-w)) !important;
+    left: 0 !important;
+}
+[dir="rtl"] body.v2-chrome .v2-shell {
+    left: auto;
+    right: 0;
+}
+[dir="rtl"] body.v2-chrome .v2-rail {
+    border-right: none;
+    border-left: 1px solid var(--v2-border);
+}
+[dir="rtl"] body.v2-chrome .v2-panel {
+    border-right: none;
+    border-left: 1px solid var(--v2-border);
+}
+
+/* --- Compact mode (desktop) --- */
+@media (min-width: 721px) {
+    [dir="rtl"] body.v2-chrome.v2-mode-compact #content,
+    [dir="rtl"] body.v2-chrome.v2-mode-compact main#content {
+        margin-left: 0 !important;
+        margin-right: var(--v2-rail-w) !important;
+        width: calc(100% - var(--v2-rail-w)) !important;
+    }
+    [dir="rtl"] body.v2-chrome.v2-mode-compact .footer,
+    [dir="rtl"] body.v2-chrome.v2-mode-compact .free-trial {
+        right: var(--v2-rail-w) !important;
+        left: 0 !important;
+    }
+    /* The panel is anchored to the right edge here, so it parks behind the
+       rail in the other direction. Only the sign changes — timing, easing and
+       the delays all come from the LTR rules. */
+    [dir="rtl"] body.v2-chrome.v2-mode-compact .v2-panel {
+        left: auto;
+        right: var(--v2-rail-w);
+        transform: translateX(calc(100% + 6px));
+    }
+    [dir="rtl"] body.v2-chrome.v2-mode-compact .v2-rail:hover ~ .v2-panel,
+    [dir="rtl"] body.v2-chrome.v2-mode-compact .v2-panel:hover {
+        transform: translateX(0);
+    }
+    [dir="rtl"] body.v2-chrome.v2-mode-compact .v2-rail:has(:focus-visible) ~ .v2-panel,
+    [dir="rtl"] body.v2-chrome.v2-mode-compact .v2-panel:has(:focus-visible) {
+        transform: translateX(0);
+    }
+}
+
+/* --- Topbar dropdowns: module switcher + language popover --- */
+[dir="rtl"] body.v2-chrome .v2-modpop {
+    right: auto;
+    left: 16px;
+}
+[dir="rtl"] body.v2-chrome .v2-lang-pop {
+    right: auto;
+    left: 0;
+}
+
+/* --- Profile popover: lives next to the bottom of the rail. The rail is
+       on the right in RTL, so the popover anchors to the right edge too. --- */
+[dir="rtl"] body.v2-chrome .v2-profile-pop {
+    left: auto;
+    right: calc(var(--v2-rail-w) + 8px);
+}
+
+/* --- Mobile drawer: slide in from the RIGHT instead of the left --- */
+@media (max-width: 720px) {
+    [dir="rtl"] body.v2-chrome #content,
+    [dir="rtl"] body.v2-chrome main#content {
+        margin-right: 0 !important;
+        margin-left: 0 !important;
+        /* Override the desktop RTL rule's `width: calc(100% - rail - panel)`.
+           On mobile the drawer slides over the content, so content should
+           occupy the full viewport width. */
+        width: 100% !important;
+    }
+    [dir="rtl"] body.v2-chrome .footer,
+    [dir="rtl"] body.v2-chrome .free-trial {
+        right: 0 !important;
+        left: 0 !important;
+    }
+    [dir="rtl"] body.v2-chrome .v2-rail { transform: translateX(100%); }
+    [dir="rtl"] body.v2-chrome .v2-panel { transform: translateX(calc(100% + var(--v2-rail-w))); }
+    [dir="rtl"] body.v2-chrome.v2-drawer-open .v2-rail,
+    [dir="rtl"] body.v2-chrome.v2-drawer-open .v2-panel {
+        transform: translateX(0);
+    }
+    [dir="rtl"] body.v2-chrome .v2-modpop {
+        right: auto;
+        left: 12px;
+    }
+}
+
+/* --- Form input icons (calendar / dropdown / clear) hard-code
+       `right: 15px` in style.css via .icon-absolute-on-right. In RTL the
+       text flows right-to-left so the icon overlaps the placeholder text.
+       Move the icon to the left edge in RTL — that's the trailing edge
+       in RTL reading order. --- */
+[dir="rtl"] .icon-absolute-on-right {
+    right: auto !important;
+    left: 15px !important;
+}
+/* Pair the input's own padding with the icon side. Without this the
+   right-aligned RTL text still runs under the calendar icon at the
+   far-left edge. */
+[dir="rtl"] .position-relative > .icon-absolute-on-right ~ .form-control,
+[dir="rtl"] .position-relative > .icon-absolute-on-right + .form-control {
+    padding-left: 36px;
+    padding-right: 12px;
+}
+
+/* --- Rail tooltip pops out to the LEFT in RTL --- */
+[dir="rtl"] .v2-rail-tooltip { transform: translateX(0) translateY(-50%); }
+[dir="rtl"] .v2-rail-tooltip::before {
+    right: auto;
+    left: 100%;
+    border-right-color: transparent;
+    border-left-color: #1d2433;
+}
+
+/* --- Nav-item active accent bar moves to the right edge of the item --- */
+[dir="rtl"] body.v2-chrome .v2-nav-item.is-active::before {
+    left: auto;
+    right: -12px;
+    border-radius: 3px 0 0 3px;
+}
+
+/* --- Nav-children indentation flips so children indent from the right --- */
+[dir="rtl"] body.v2-chrome .v2-nav-children {
+    padding: 1px 22px 1px 0;
+}
+[dir="rtl"] body.v2-chrome .v2-nav-children .v2-nav-item {
+    padding-left: 12px;
+    padding-right: 10px;
+}
+
+/* --- Group header chevron: when the group is "open" the chevron points
+       down (default rotation 0); when collapsed it currently rotates -90deg
+       which points LEFT in LTR. In RTL we want it to point RIGHT instead. --- */
+[dir="rtl"] body.v2-chrome .v2-group.is-collapsed .v2-chev {
+    transform: rotate(90deg);
+}
+
+/* --- Nav-parent chevron (children indicator) defaults to a "chevron-right"
+       lucide icon pointing into the children. In RTL it should point the
+       other way — flip horizontally. When open it rotates 90deg in LTR
+       which means down; that still reads as "open" in RTL too, so we
+       only flip the closed state. --- */
+[dir="rtl"] body.v2-chrome .v2-nav-parent:not(.is-open) .v2-chev {
+    transform: scaleX(-1);
+}
+
+/* --- Pin button hangs on the trailing edge of nav-items. The nav-item is
+       flex row, so the visual flip from dir=rtl handles it automatically —
+       no extra rule needed. --- */
+
+/* --- Slide-in offcanvas forms (.withdraw-info-sidebar, used on Brand setup and
+       many other admin pages) default to z-index 999 / overlay 998 from style.css.
+       That sits UNDER the v2 chrome (topbar 1030, rail/panel 1050), so the header
+       and left sidebar bleed over the open panel. Lift the panel and its backdrop
+       above the whole chrome — but only in v2, so the v1 layout is untouched. --- */
+body.v2-chrome .withdraw-info-sidebar-overlay { z-index: 1200; }
+body.v2-chrome .withdraw-info-sidebar { z-index: 1201; }
+
+/* --- Demo announcement bar × v2 chrome --------------------------------------
+   demo.css renders `.__announcement-bar` as position:fixed / top:0 / z-index:98
+   and adds `body.demo { padding-top:50px }` — both written for the LEGACY layout.
+   Under the v2 chrome that broke two ways:
+     • the fixed v2 topbar (z-index 1030, top:0) painted OVER the bar → the bar
+       looked "missing on top";
+     • v2 offsets content with its own margin-top (not body padding), so the
+       leftover 50px body padding showed as an empty GAP.
+   Fix: lift the bar above the topbar and shift the whole v2 chrome (topbar,
+   rail+panel shell, content) down by the bar's height so it's visible with no
+   gap. Scoped to `.demo`, so non-demo v2 pages are untouched. -------------------- */
+body.v2-chrome.demo { --v2-demo-bar-h: 50px; padding-top: 0 !important; }
+@media screen and (max-width: 486px) {
+    body.v2-chrome.demo { --v2-demo-bar-h: 96px; }
+}
+
+/* Bar above the topbar; keep it fixed even after demo.js adds .page-scrolled
+   (the legacy slide-away would re-open the gap since the chrome offset is fixed). */
+body.v2-chrome.demo .__announcement-bar { z-index: 1040 !important; }
+body.v2-chrome.demo.page-scrolled .__announcement-bar { transform: none !important; }
+
+/* Push the chrome down by the bar height. */
+body.v2-chrome.demo .v2-topbar { top: var(--v2-demo-bar-h); }
+body.v2-chrome.demo .v2-shell  { top: calc(var(--v2-topbar-h) + var(--v2-demo-bar-h)); }
+body.v2-chrome.demo #content,
+body.v2-chrome.demo main#content {
+    margin-top: calc(var(--v2-topbar-h) + var(--v2-demo-bar-h)) !important;
+    min-height: calc(100vh - var(--v2-topbar-h) - var(--v2-demo-bar-h)) !important;
+}
+/* The pieces positioned on their own rather than inside .v2-shell need the same push, or
+   they keep `top: var(--v2-topbar-h)` and slide under the moved-down topbar: the compact
+   mode's peek panel (its header and first rows were hidden), the module switcher popover,
+   and on mobile the workspace tab strip, the drawer below it and its backdrop. Unconditional,
+   like the topbar above: the bar stays put after demo.js adds .page-scrolled, so anything that
+   moved back up on that class would slide under it. */
+body.v2-chrome.demo .v2-modpop {
+    top: calc(var(--v2-topbar-h) + var(--v2-demo-bar-h) - 4px);
+}
+@media (min-width: 721px) {
+    body.v2-chrome.demo.v2-mode-compact .v2-panel {
+        top: calc(var(--v2-topbar-h) + var(--v2-demo-bar-h));
+        height: calc(100vh - var(--v2-topbar-h) - var(--v2-demo-bar-h));
+    }
+}
+@media (max-width: 720px) {
+    body.v2-chrome.demo .v2-topnav {
+        top: calc(var(--v2-topbar-h) + var(--v2-demo-bar-h));
+    }
+    body.v2-chrome.demo .v2-shell,
+    body.v2-chrome.demo .v2-mobile-backdrop {
+        top: calc(var(--v2-topbar-h) + 44px + var(--v2-demo-bar-h));
+    }
+    body.v2-chrome.demo #content,
+    body.v2-chrome.demo main#content {
+        margin-top: calc(var(--v2-topbar-h) + 44px + var(--v2-demo-bar-h)) !important;
+    }
+}
+
+
+
+/* ============================================================
+ * Store under review (multi-store plan, decision #32)
+ * The navigation keeps its full shape -- the vendor is waiting on the admin,
+ * not looking at a smaller product -- but every section other than the
+ * dashboard and item management is inert: no click, no peek panel, no hover
+ * state, and deliberately no tooltip explaining it.
+ *
+ * Item management is named differently in each of the three sidebars, and all
+ * three have to be listed here: `catalog` for a store, `fleet` for a rental
+ * provider and `service` for a service provider. `service` was missing, so a
+ * service provider waiting for the admin could not reach the very pages
+ * VendorMiddleware::STORE_REVIEW_ROUTES holds open for them (Vendor-31).
+ * ============================================================ */
+body.v2-chrome.store-review .v2-rail-btn[data-section]:not([data-section="dashboard"]):not([data-section="catalog"]):not([data-section="fleet"]):not([data-section="service"]),
+body.v2-chrome.store-review .v2-panel-content[data-panel]:not([data-panel="dashboard"]):not([data-panel="catalog"]):not([data-panel="fleet"]):not([data-panel="service"]) .v2-nav-item,
+body.v2-chrome.store-review .v2-panel-content[data-panel]:not([data-panel="dashboard"]):not([data-panel="catalog"]):not([data-panel="fleet"]):not([data-panel="service"]) .v2-group-header {
+    pointer-events: none;
+}
+
+
+/* ============================================================
+ * Coach mark
+ * The small dark tooltip that points at a control on a first visit -- "create
+ * your first store", "set your items up". Each one used to be written inline
+ * where it was needed, so no two were the same size, colour or radius; this is
+ * the one shape they all take.
+ *
+ * The 307px is the whole thing: a 298px card plus the 9px arrow beside it.
+ * ============================================================ */
+.coach-tip {
+    position: absolute;
+    z-index: 1060;
+    display: flex;
+    align-items: center;
+    width: 307px;
+    max-width: calc(100vw - 32px);
+    /* drop-shadow, not box-shadow: the arrow is a border triangle, and a box
+       shadow would trace its bounding box instead of its point. */
+    filter: drop-shadow(0 7px 15px rgba(0, 0, 0, 0.08));
+}
+
+.coach-tip__card {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 12px 16px;
+    background: rgba(34, 35, 36, 0.9);
+    border-radius: 10px;
+}
+
+.coach-tip__text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.coach-tip__title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #fff;
+}
+
+.coach-tip__body {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: #fff;
+    opacity: 0.8;
+}
+
+.coach-tip__actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+}
+
+.coach-tip__skip {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+    color: #fff;
+    cursor: pointer;
+}
+
+.coach-tip__skip:hover { color: #fff; text-decoration: underline; }
+
+/* auto start margin so the button still sits right when there is no skip link. */
+.coach-tip__btn {
+    margin-inline-start: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 5px;
+    background: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+    color: #107980;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.coach-tip__btn:hover { background: #f2f4f5; color: #107980; }
+
+/* 9 across, 18 along: the point faces the control, so the side modifier picks
+   which border carries the colour. */
+.coach-tip__arrow {
+    flex: 0 0 auto;
+    width: 9px;
+    height: 18px;
+    border-style: solid;
+    border-width: 9px 0;
+    border-color: transparent;
+}
+
+/* The tip sits to the LEFT of the control, so its arrow points right. */
+.coach-tip--right .coach-tip__card { order: 0; }
+.coach-tip--right .coach-tip__arrow {
+    order: 1;
+    border-left: 9px solid rgba(34, 35, 36, 0.9);
+}
+
+/* The tip sits to the RIGHT of the control, so its arrow points left. */
+.coach-tip--left .coach-tip__arrow {
+    order: 0;
+    border-right: 9px solid rgba(34, 35, 36, 0.9);
+}
+.coach-tip--left .coach-tip__card { order: 1; }
+
+/* On a narrow screen there is no room beside a control, so the tip stops
+   trying to point at one and simply sits where it was placed. */
+@media (max-width: 575.98px) {
+    .coach-tip__arrow { display: none; }
+}

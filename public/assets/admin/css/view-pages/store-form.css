@@ -1,0 +1,317 @@
+.tps.stf .stf-lang-tabs {
+    margin-bottom: 1.25rem;
+}
+
+.tps.stf .stf-fill {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.tps.stf .stf-fill > .tps-card__body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.tps.stf .stf-duration {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid var(--tps-border-strong);
+    border-radius: var(--tps-radius);
+    background: var(--tps-surface);
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tps.stf .stf-duration:focus-within {
+    border-color: rgba(var(--tps-accent-rgb), 0.55);
+    box-shadow: 0 0 0 3px rgba(var(--tps-accent-rgb), 0.12);
+}
+
+.tps.stf .stf-duration__item {
+    display: flex;
+    align-items: center;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.tps.stf .stf-duration__item + .stf-duration__item {
+    border-inline-start: 1px solid var(--tps-border);
+}
+
+.tps.stf .stf-duration__tag {
+    flex: 0 0 auto;
+    padding-inline-start: 0.875rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--tps-muted);
+}
+
+.tps.stf .stf-duration__unit {
+    flex: 0 0 7.5rem;
+    background: var(--tps-surface-muted);
+}
+
+.tps.stf .stf-duration .form-control,
+.tps.stf .stf-duration .form-control:focus,
+.tps.stf .stf-duration select.custom-select,
+.tps.stf .stf-duration select.custom-select:focus {
+    min-height: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background-color: transparent;
+}
+
+.tps.stf .stf-map.map-for-vndor {
+    flex: 1 1 auto;
+    min-height: 420px;
+    border: 1px solid var(--tps-border);
+    border-radius: var(--tps-radius);
+    overflow: hidden;
+}
+
+.tps.stf .stf-map.map-for-vndor #map {
+    position: absolute !important;
+    inset: 0;
+    height: 100%;
+}
+
+.tps.stf .stf-media {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.tps.stf .stf-media__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1rem 1.25rem;
+    border: 1px dashed var(--tps-border-strong);
+    border-radius: var(--tps-radius);
+    background: var(--tps-surface-muted);
+}
+
+.tps.stf .stf-media__item .upload-file_custom {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.tps.stf .stf-media__text {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.tps.stf .stf-media__item > .form-validation-error {
+    flex-basis: 100%;
+}
+
+/* The message is a flex item like the box and its caption, so the container's 1.25rem gap sat
+   above it too -- five times the 0.25rem every other field's message gets, which left it floating
+   near the bottom border rather than reading as belonging to the box above it. At this breakpoint
+   the box and caption share one row, so row-gap only ever applies to the message that wraps under
+   them: zeroing it leaves the message its own 0.25rem, the same as every other field on the form.
+   Below 576px the item stacks into a column and the full gap is kept, because there it is the
+   spacing between the box and its caption and is wanted. */
+@media (min-width: 576px) {
+    .tps.stf .stf-media__item {
+        row-gap: 0;
+    }
+}
+
+.tps.stf .stf-media__label {
+    margin: 0 0 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--tps-title);
+}
+
+.tps.stf .stf-media__hint {
+    margin: 0;
+    font-size: 0.6875rem;
+    line-height: 1.6;
+    color: var(--tps-muted);
+}
+
+.tps.stf .stf-doc {
+    height: 100%;
+    padding: 1rem;
+    border: 1px dashed var(--tps-border-strong);
+    border-radius: var(--tps-radius);
+    background: var(--tps-surface-muted);
+    text-align: center;
+}
+
+.tps.stf .iti {
+    display: block;
+    width: 100%;
+}
+
+@media (min-width: 768px) {
+    .tps.stf .stf-media {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 575px) {
+    .tps.stf .stf-map.map-for-vndor {
+        min-height: 340px;
+    }
+
+    .tps.stf .stf-media__item {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .tps.stf .stf-media__text {
+        flex: 0 0 auto;
+    }
+
+    .tps.stf .stf-duration__unit {
+        flex-basis: 6rem;
+    }
+
+    .tps.stf .tps-actions--sticky .tps-foot-note {
+        display: none;
+    }
+}
+
+/* Sized by the card, not the screen: with the side menu open, even a wide screen leaves these
+   fields too little room.
+
+   The time field (Min | Max | unit) needs about 340px to stay on one line. Its row's half-width
+   columns ask for 360px each and wrap to one per line when two do not fit. Plain flex wrapping on
+   purpose, not a container query: Chrome draws a native <select>'s list in the wrong place when
+   the select sits inside a `container-type` box, and the unit picker is a native select.
+
+   The logo/cover boxes put their caption under the box once it no longer fits beside it (the 3:1
+   cover box alone is 300px wide). That card has no select, so it can be a container. */
+.tps.stf .row:has(> [class*="col-"] > .tps-field > .stf-duration) > .col-sm-6 {
+    flex: 1 1 360px;
+    max-width: 100%;
+}
+
+.tps.stf .tps-card__body:has(> .stf-media) {
+    container-type: inline-size;
+}
+
+@container (max-width: 1040px) {
+    .tps.stf .stf-media__item {
+        flex-direction: column;
+        row-gap: 1.25rem;
+        text-align: center;
+    }
+
+    .tps.stf .stf-media__text {
+        flex: 0 0 auto;
+    }
+}
+
+/* Two-step add-provider form (service and rental): step header and plan cards. */
+.tps.pcf .pcf-steps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin: 0;
+    padding: 1rem 1.25rem;
+    list-style: none;
+}
+
+.tps.pcf .pcf-step {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--tps-muted);
+}
+
+.tps.pcf .pcf-step + .pcf-step::before {
+    content: "";
+    inline-size: 2.5rem;
+    block-size: 1px;
+    margin-inline-end: 0.375rem;
+    background: var(--tps-border-strong);
+}
+
+.tps.pcf .pcf-step__num {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 28px;
+    block-size: 28px;
+    border: 1px solid var(--tps-border-strong);
+    border-radius: 50%;
+    font-size: 0.75rem;
+    background: var(--tps-surface);
+}
+
+.tps.pcf .pcf-step.is-active {
+    color: var(--tps-title);
+}
+
+.tps.pcf .pcf-step.is-active .pcf-step__num {
+    border-color: var(--tps-accent);
+    background: var(--tps-accent);
+    color: #fff;
+}
+
+.tps.pcf .pcf-step.is-done .pcf-step__num {
+    border-color: transparent;
+    background: rgba(var(--tps-accent-rgb), 0.12);
+    color: var(--tps-accent);
+}
+
+.tps.pcf .pcf-plans.spm {
+    border-radius: 0;
+    overflow: visible;
+}
+
+.tps.pcf .pcf-plans .spm-plans {
+    max-inline-size: none;
+}
+
+.tps.pcf .pcf-plans .spm-plan {
+    margin: 0;
+    cursor: pointer;
+}
+
+.tps.pcf .pcf-plans .spm-plan:has(> input:checked) {
+    border-color: var(--spm-accent);
+    box-shadow: 0 0 0 1px var(--spm-accent), 0 12px 28px -16px rgba(var(--spm-accent-rgb), 0.55);
+}
+
+.tps.pcf .pcf-plans .spm-plan:has(> input:checked) .spm-plan__amount {
+    color: var(--spm-accent);
+}
+
+.tps.pcf .pcf-plans .spm-plan:has(> input:focus-visible) {
+    outline: 2px solid rgba(var(--spm-accent-rgb), 0.45);
+    outline-offset: 2px;
+}
+
+.tps.pcf .pcf-plan__check {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-end: 1rem;
+    inline-size: 20px;
+    block-size: 20px;
+    border: 2px solid var(--spm-border);
+    border-radius: 50%;
+    background: #fff;
+    transition: border-width 0.15s ease, border-color 0.15s ease;
+}
+
+.tps.pcf .pcf-plans .spm-plan:has(> input:checked) .pcf-plan__check {
+    border: 6px solid var(--spm-accent);
+}
+
+.tps.pcf .pcf-plans .spm-plan__name {
+    padding-inline-end: 1.75rem;
+}
