@@ -10,5 +10,6 @@
     "Service": true,
     "VoicePack": true,
     "Classifieds": true,
-    "Escrow": true
+    "Escrow": true,
+    "Monetization": true
 }
