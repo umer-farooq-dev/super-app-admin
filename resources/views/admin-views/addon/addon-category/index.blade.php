@@ -1,0 +1,339 @@
+@extends('layouts.admin.app')
+
+@section('title', translate('messages.Add Addon Category'))
+
+@push('css_or_js')
+@endpush
+
+@section('content')
+    <div id="content-disable" class="content container-fluid ">
+        <div class="page-header">
+            <h1 class="page-header-title">
+                <span class="page-header-icon">
+                    <img src="{{ asset('public/assets/admin/img/outline/category.svg') }}" alt="">
+                </span>
+                <span>
+                    {{ translate('Add new addon category') }}
+                </span>
+            </h1>
+        </div>
+
+        <div  class="card">
+            <div class="card-body">
+                <form action="{{ route('admin.addon.addon-category-store') }}" method="post">
+                    @csrf
+                    @if ($language)
+                        <ul class="nav nav-tabs mb-4 border-0">
+                            <li class="nav-item">
+                                <a class="nav-link lang_link active offcanvas-close" href="#"
+                                    id="default-link">{{ translate('Default') }}</a>
+                            </li>
+                            @foreach ($language as $lang)
+                                <li class="nav-item">
+                                    <a class="nav-link lang_link offcanvas-close" href="#"
+                                        id="{{ $lang }}-link">{{ \App\CentralLogics\Helpers::get_language_name($lang) . '(' . strtoupper($lang) . ')' }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                    <div class="row">
+                        <div class="col-md-6">
+                            @if ($language)
+                                <div class="form-group lang_form" id="default-form">
+                                    <label class="input-label"
+                                        for="exampleFormControlInput1">{{ translate('Category name') }}
+                                        ({{ translate('Default') }})
+                                        <span class="form-label-secondary text-danger" data-toggle="tooltip"
+                                            data-placement="right"
+                                            data-original-title="{{ translate('messages.Required.') }}"> *
+                                        </span>
+
+                                    </label>
+                                    <input type="text" name="name[]" value="{{ old('name.0') }}" class="form-control"
+                                        placeholder="{{ translate('messages.New category') }}" maxlength="255">
+                                </div>
+                                <input type="hidden" name="lang[]" value="default">
+                                @foreach ($language as $key => $lang)
+                                    <div class="form-group d-none lang_form" id="{{ $lang }}-form">
+                                        <label class="input-label"
+                                            for="exampleFormControlInput1">{{ translate('Category name') }}
+                                            ({{ strtoupper($lang) }})
+                                        </label>
+                                        <input type="text" name="name[]" value="{{ old('name.' . $key + 1) }}"
+                                            class="form-control"
+                                            placeholder="{{ translate('Type category name') }}" maxlength="191">
+                                    </div>
+                                    <input type="hidden" name="lang[]" value="{{ $lang }}">
+                                @endforeach
+                            @else
+                                <div class="form-group">
+                                    <label class="input-label"
+                                        for="exampleFormControlInput1">{{ translate('Category name') }}</label>
+                                    <input type="text" name="name" class="form-control"
+                                        placeholder="{{ translate('messages.New category') }}"
+                                        value="{{ old('name') }}" maxlength="191">
+                                </div>
+                                <input type="hidden" name="lang[]" value="default">
+                            @endif
+
+                        </div>
+                        <div class="col-md-6">
+                            @if ($categoryWiseTax)
+                                <span class="mb-2 d-block title-clr fw-normal">{{ translate('Select tax rate') }}</span>
+                                <select name="tax_ids[]" required id="tax__rate" class="form-control js-select2-custom"
+                                    multiple="multiple" placeholder="{{ translate('Type & select tax rate') }}">
+                                    @foreach ($taxVats as $taxVat)
+                                        <option value="{{ $taxVat->id }}"> {{ $taxVat->name }}
+                                            ({{ $taxVat->tax_rate }}%)
+                                        </option>
+                                    @endforeach
+                                </select>
+                            @endif
+                        </div>
+
+                    </div>
+                    <div class="btn--container justify-content-end mt-20">
+                        <button type="reset" id="reset_btn"
+                            class="btn btn--reset"><i class="tio-refresh"></i> {{ translate('messages.Reset') }}</button>
+                        <button type="submit" class="btn btn--primary"><i class="tio-add-circle"></i> {{ translate('Add') }}</button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header py-2 border-0">
+                <div class="search--button-wrapper">
+                    @include('partials._table-head', [
+                        'title'    => translate('Category list'),
+                        'count'    => $categories->total(),
+                        'count_id' => 'itemCount',
+                    ])
+
+                    <form class="search-form">
+                        <div class="input-group input--group">
+                            <input type="search" name="search" value="{{ request()?->search ?? null }}"
+                                class="form-control min-height-45" placeholder="{{ translate('Search') }}"
+                                aria-label="{{ translate('Ex') }}: Categories">
+                            <input type="hidden" name="position" value="0">
+                            <button type="submit" class="btn btn--secondary min-height-45"><i
+                                    class="tio-search"></i></button>
+                        </div>
+                    </form>
+
+                    <div class="hs-unfold mr-2">
+                        <a class="js-hs-unfold-invoker btn btn-sm btn-white dropdown-toggle min-height-40"
+                            href="javascript:;"
+                            data-hs-unfold-options='{
+                                    "target": "#usersExportDropdown",
+                                    "type": "css-animation"
+                                }'>
+                            <i class="tio-download-to mr-1"></i> {{ translate('messages.Export') }}
+                        </a>
+
+                        <div id="usersExportDropdown"
+                            class="hs-unfold-content dropdown-unfold dropdown-menu dropdown-menu-sm-right">
+
+                            <span class="dropdown-header">{{ translate('messages.Download options') }}</span>
+                            <a id="export-excel" class="dropdown-item"
+                                href="{{ route('admin.addon.addon-category-export', array_merge(request()->query(), ['type' => 'excel'])) }}">
+                                <img class="avatar avatar-xss avatar-4by3 mr-2"
+                                    src="{{ asset('public/assets/admin') }}/svg/components/excel.svg"
+                                    alt="Image Description">
+                                Excel
+                            </a>
+                            <a id="export-csv" class="dropdown-item"
+                                href="{{ route('admin.addon.addon-category-export', array_merge(request()->query(), ['type' => 'csv'])) }}">
+                                <img class="avatar avatar-xss avatar-4by3 mr-2"
+                                    src="{{ asset('public/assets/admin') }}/svg/components/placeholder-csv-format.svg"
+                                    alt="Image Description">
+                                CSV
+                            </a>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive datatable-custom">
+                    <table class="table table-borderless table-thead-bordered table-nowrap table-align-middle card-table">
+                        <thead class="thead-light">
+                            <tr>
+                                <th class="border-0">{{ translate('Category name') }}</th>
+                                <th class="border-0 col--numeric">{{ translate('Addons') }}</th>
+                                <th class="border-0">{{ translate('Translations') }}</th>
+                                @if ($categoryWiseTax)
+                                    <th class="border-0">{{ translate('VAT/tax') }}</th>
+                                @endif
+                                <th class="border-0">{{ translate('Created at') }}</th>
+                                <th class="border-0 text-center">{{ translate('messages.Status') }}</th>
+                                <th class="border-0 text-center">{{ translate('messages.Action') }}</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="table-div">
+                            @foreach ($categories as $category)
+                                @php($locales = $translatedLocales[$category['id']] ?? [])
+                                <tr>
+                                    <td>
+                                        <div class="max-w-250 cell--truncate">
+                                            <span class="d-block text-title font-semibold" title="{{ $category['name'] }}">{{ $category['name'] }}</span>
+                                            <span class="d-block text-muted font-size-sm">#{{ $category['id'] }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="col--numeric">
+                                        <span class="badge badge-soft-{{ $category->addons_count ? 'success' : 'secondary' }}">{{ $category->addons_count }}</span>
+                                    </td>
+                                    <td>
+                                        @if (count($locales))
+                                            <span class="cell-chips">
+                                                @foreach ($locales as $locale)
+                                                    <span class="cell-chip" title="{{ \App\CentralLogics\Helpers::get_language_name($locale) }}">{{ strtoupper($locale) }}</span>
+                                                @endforeach
+                                            </span>
+                                        @else
+                                            <span class="text-muted font-size-sm">{{ translate('Default only') }}</span>
+                                        @endif
+                                    </td>
+                                    @if ($categoryWiseTax)
+                                        <td>
+                                            <span class="d-block font-size-sm text-body">
+                                                @forelse ($category?->taxVats?->pluck('tax.name', 'tax.tax_rate')->toArray() as $rate => $item)
+                                                    <span> {{ $item }} : <span class="font-bold">
+                                                            ({{ $rate }}%)
+                                                        </span> </span>
+                                                    <br>
+                                                @empty
+                                                    <span class="text-muted"> {{ translate('N/A') }} </span>
+                                                @endforelse
+                                            </span>
+                                        </td>
+                                    @endif
+                                    <td>
+                                        <span title="{{ \App\CentralLogics\Helpers::time_date_format($category['created_at']) }}">
+                                            {{ \App\CentralLogics\Helpers::date_format($category['created_at']) }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <label class="toggle-switch toggle-switch-sm"
+                                            for="stocksCheckbox{{ $category->id }}">
+                                            <input type="checkbox"
+                                                data-url="{{ route('admin.addon.addon-category-status', [$category->id]) }}"
+                                                data-url-fixed
+                                                class="toggle-switch-input redirect-url"
+                                                id="stocksCheckbox{{ $category->id }}"
+                                                {{ $category->status ? 'checked' : '' }}>
+                                            <span class="toggle-switch-label mx-auto">
+                                                <span class="toggle-switch-indicator"></span>
+                                            </span>
+                                        </label>
+                                    </td>
+
+                                    <td>
+                                        <div class="btn--container justify-content-center">
+                                            <a class="btn btn-sm text-end action-btn action-btn--edit offcanvas-trigger get_data data-info-show"
+                                                data-target="#offcanvas__customBtn3" data-id="{{ $category['id'] }}"
+                                                data-url="{{ route('admin.addon.addon-category-edit', [$category['id']]) }}"
+                                                href="javascript:" title="{{ translate('Edit category') }}"><i
+                                                    class="tio-edit"></i>
+                                            </a>
+                                            <a class="btn action-btn action-btn--delete form-alert"
+                                                href="javascript:" data-id="category-{{ $category['id'] }}"
+                                                data-message="{{ $category->addons_count
+                                                    ? translate('This addon category has :count addon(s). They will be left without a category if you delete it. Do you still want to delete it?', ['count' => $category->addons_count])
+                                                    : translate('Do you want to delete this addon category?') }}"
+                                                title="{{ translate('messages.Delete category') }}"><i
+                                                    class="tio-delete-outlined"></i>
+                                            </a>
+                                        </div>
+                                        <form
+                                            action="{{ route('admin.addon.addon-category-delete', [$category['id']]) }}"
+                                            method="post" id="category-{{ $category['id'] }}">
+                                            @csrf @method('delete')
+                                        </form>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            @if (count($categories) !== 0)
+                <hr>
+            @endif
+            <div class="page-area">
+                {!! $categories->links() !!}
+            </div>
+            @if (count($categories) === 0)
+                <div class="empty--data">
+                    <img src="{{ asset('/public/assets/admin/svg/illustrations/sorry.svg') }}" alt="public">
+                    <h5>
+                        {{ translate('No data found') }}
+                    </h5>
+                </div>
+            @endif
+        </div>
+
+    </div>
+
+    <div id="offcanvas__customBtn3" class="custom-offcanvas d-flex flex-column justify-content-between">
+        <div id="data-view" class="h-100">
+        </div>
+    </div>
+    <div id="offcanvasOverlay" class="offcanvas-overlay"></div>
+
+@endsection
+
+@push('script_2')
+    <script>
+        "use strict";
+        document.getElementById('reset_btn').addEventListener('click', function() {
+            const select = $('#tax__rate');
+            select.val(null).trigger('change');
+        });
+
+
+        $(document).on('click', '.data-info-show', function() {
+            let id = $(this).data('id');
+            let url = $(this).data('url');
+            $('#content-disable').addClass('disabled');
+            fetch_data(id, url)
+        })
+
+        function fetch_data(id, url) {
+            $.ajax({
+                url: url,
+                type: "get",
+                beforeSend: function() {
+                    $('#data-view').html('<div class="d-flex justify-content-center py-5"><span class="spinner-border text--primary" role="status"></span></div>');
+                },
+                success: function(data) {
+                    $('#data-view').html(data.view);
+                    initSelect2Dropdowns();
+                },
+                error: function () {
+                    $('#data-view').empty();
+                    $('.custom-offcanvas').removeClass('open');
+                    $('#offcanvasOverlay').removeClass('show');
+                    $('body').removeClass('modal-open');
+                    $('#content-disable').removeClass('disabled');
+                }
+            })
+        }
+
+
+        function initSelect2Dropdowns() {
+            $('.js-select2-custom1').select2({
+                placeholder: 'Select tax rate',
+                allowClear: true
+            });
+             $('.offcanvas-close, #offcanvasOverlay').on('click', function () {
+        $('.custom-offcanvas').removeClass('open');
+        $('#offcanvasOverlay').removeClass('show');
+         $('#content-disable').removeClass('disabled');
+            });
+        }
+    </script>
+@endpush

@@ -1,0 +1,90 @@
+:root {
+    --ph-icon-size: 40px;
+    --ph-icon-radius: 10px;
+    --ph-icon-glyph: 20px;
+    --ph-icon-img: 22px;
+    --ph-icon-gap: 0.875rem;
+    --ph-title-size: 1.25rem;
+    --ph-title-weight: 600;
+    --ph-title-line: 24px;
+    --ph-title-color: var(--text-title, #334257);
+    --ph-title-gap: 0.75rem;
+    --ph-gap-below: 1.25rem;
+    --ph-accent: var(--primary-clr, #107980);
+    --ph-accent-rgb: var(--primary-clr-rgb, 16, 121, 128);
+}
+
+.page-header {
+    margin: 0 0 var(--ph-gap-below);
+    padding: 0;
+}
+
+.page-header-title {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    font-size: var(--ph-title-size);
+    font-weight: var(--ph-title-weight);
+    line-height: var(--ph-title-line);
+    color: var(--ph-title-color);
+    text-transform: capitalize;
+}
+
+.page-header-title:not(:last-child) {
+    margin-block-end: var(--ph-title-gap);
+}
+
+:is(.d-flex, .row) > .page-header-title,
+.page-header.d-flex > div > .page-header-title:last-child {
+    margin-block-end: 0;
+}
+
+.page-header-title .page-header-icon,
+.page-header-title > i[class*="tio-"] {
+    flex: 0 0 auto;
+    inline-size: var(--ph-icon-size);
+    block-size: var(--ph-icon-size);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--ph-icon-radius);
+    background: rgba(var(--ph-accent-rgb), 0.08);
+    color: var(--ph-accent);
+    font-size: var(--ph-icon-glyph);
+    line-height: 1;
+}
+
+.page-header-title .page-header-icon img {
+    inline-size: var(--ph-icon-img);
+    block-size: var(--ph-icon-img);
+    object-fit: contain;
+    object-position: center;
+}
+
+.page-header-title .page-header-icon i {
+    margin: 0;
+    font-size: inherit;
+    line-height: 1;
+}
+
+.page-header-title > i[class*="tio-"] {
+    margin-inline-end: var(--ph-icon-gap);
+}
+
+.page-header-title > .page-header-icon + span {
+    margin-inline-start: var(--ph-icon-gap);
+}
+
+.page-header-title > i[class*="tio-"] + span {
+    margin-inline-start: 0;
+}
+
+@media (max-width: 575px) {
+    :root {
+        --ph-icon-size: 36px;
+        --ph-icon-gap: 0.75rem;
+        --ph-icon-glyph: 18px;
+        --ph-icon-img: 20px;
+        --ph-title-size: 1.125rem;
+    }
+}

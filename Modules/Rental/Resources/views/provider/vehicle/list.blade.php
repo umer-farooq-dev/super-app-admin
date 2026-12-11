@@ -1,0 +1,267 @@
+@extends('layouts.vendor.app')
+
+@section('title', translate('Vehicle list'))
+
+@section('content')
+    <div class="content container-fluid">
+        <div class="page-header">
+            <div class="d-flex justify-content-between flex-wrap gap-3">
+                <div>
+                    <h1 class="page-header-title text-break">
+                        <span class="page-header-icon">
+                            <img src="{{ asset('public/assets/admin/img/outline/vehicle.svg') }}" alt="">
+                        </span>
+                        <span>{{ App\CentralLogics\Helpers::get_store_data()->name }}</span>
+                    </h1>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <form action="" method="get">
+                    <div class="row g-2 mb-20">
+                        <div class="col-sm-6 col-md-4">
+                            <div class="select-item">
+                                <label for="brand-select" class="input-label">{{ translate('messages.Brand') }}</label>
+                                <select id="brand-select" class="js-data-example-ajax form-control set-filter opacity-70 text-muted"
+                                        name="brand_id">
+                                    <option class="text-muted" value="" selected disabled>{{ translate('messages.Select vehicle brand') }}
+                                    </option>
+                                    @foreach($brands as $brand)
+                                        <option value="{{ $brand->id }}" {{request()->brand_id == $brand->id ? 'selected' : ''}}>{{ $brand->name}}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-4">
+                            <div class="select-item">
+                                <label for="category-select" class="input-label">{{ translate('messages.Category') }}</label>
+                                <select id="category-select" class="js-data-example-ajax form-control set-filter opacity-70 text-muted"
+                                        name="category_id">
+                                    <option value="" selected disabled>{{ translate('messages.Select vehicle category') }}
+                                    </option>
+                                    @foreach($categories as $category)
+                                        <option value="{{ $category->id }}" {{request()->category_id == $category->id ? 'selected' : ''}}>{{ $category->name}}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-4">
+                            <div class="select-item">
+                                <label for="type-select" class="input-label">{{ translate('Type') }}</label>
+                                <select id="type-select" class="js-data-example-ajax form-control set-filter opacity-70 text-muted"
+                                        name="vehicle_type">
+                                    <option value="" selected disabled>
+                                        {{ translate('messages.Select vehicle type') }}
+                                    </option>
+                                    <option value="family" {{request()->vehicle_type == 'family' ? 'selected' : ''}}>{{ translate('messages.family') }}</option>
+                                    <option value="luxury" {{request()->vehicle_type == 'luxury' ? 'selected' : ''}}>{{ translate('messages.Luxury') }}</option>
+                                    <option value="affordable" {{request()->vehicle_type == 'affordable' ? 'selected' : ''}}>{{ translate('messages.Affordable') }}</option>
+                                    <option value="executives" {{request()->vehicle_type == 'executives' ? 'selected' : ''}}>{{ translate('messages.Executives') }}</option>
+                                    <option value="compact" {{request()->vehicle_type == 'compact' ? 'selected' : ''}}>{{ translate('messages.Compact') }}</option>
+                                    <option value="full_size" {{request()->vehicle_type == 'full_size' ? 'selected' : ''}}>{{ translate('messages.Full-Size') }}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="btn--container justify-content-end mt-4">
+                                {{-- A link, not type="reset": a form reset restores the values the page was rendered with, which are the filters just applied. --}}
+                                <a href="{{ url()->current() }}" id="reset_btn"
+                                   class="btn btn--reset min-w-120px">{{ translate('messages.Reset') }}</a>
+                                <button type="submit"
+                                        class="btn btn--primary min-w-120px">{{ translate('messages.Filter') }}</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header py-2">
+                <div class="search--button-wrapper">
+                    <h5 class="card-title text--title">
+                        {{ translate('Total vehicles') }}
+                        <span class="badge badge-soft-dark ml-2 rounded-circle" id="itemCount">{{ $vehicles->total() }}</span>
+                    </h5>
+                    <form class="search-form flex-grow-1 max-w-353px">
+                        <div class="input-group input--group">
+                            <input id="datatableSearch_" type="search" value="{{ request()?->search ?? null }}"
+                                   name="search" class="form-control"
+                                   placeholder="{{ translate('Search by vehicle name') }}"
+                                   aria-label="{{ translate('Search by vehicle name') }}">
+                            <button type="submit" class="btn btn--secondary bg--primary"><i
+                                    class="tio-search"></i></button>
+
+                        </div>
+                    </form>
+                    @if (request()->input('search'))
+                        <button type="reset" class="btn btn--primary ml-2 location-reload-to-base"
+                                data-url="{{ url()->full() }}">{{ translate('messages.Reset') }}</button>
+                    @endif
+
+
+                    <div class="hs-unfold mr-2">
+                        <a class="js-hs-unfold-invoker btn btn-sm btn-white dropdown-toggle min-height-40"
+                           href="javascript:"
+                           data-hs-unfold-options='{
+                                "target": "#usersExportDropdown",
+                                "type": "css-animation"
+                            }'>
+                            <i class="tio-download-to mr-1"></i> {{ translate('messages.Export') }}
+                        </a>
+
+                        <div id="usersExportDropdown"
+                             class="hs-unfold-content dropdown-unfold dropdown-menu dropdown-menu-sm-right">
+
+                            <span class="dropdown-header">{{ translate('messages.Download options') }}</span>
+                            <a id="export-excel" class="dropdown-item"
+                               href="{{ route('vendor.vehicle.export', ['type' => 'excel', request()->getQueryString()]) }}">
+                                <img class="avatar avatar-xss avatar-4by3 mr-2"
+                                     src="{{ asset('public/assets/admin') }}/svg/components/excel.svg"
+                                     alt="Image Description">
+                                Excel
+                            </a>
+                            <a id="export-csv" class="dropdown-item"
+                               href="{{ route('vendor.vehicle.export', ['type' => 'csv', request()->getQueryString()]) }}">
+                                <img class="avatar avatar-xss avatar-4by3 mr-2"
+                                     src="{{ asset('public/assets/admin') }}/svg/components/placeholder-csv-format.svg"
+                                     alt="Image Description">
+                                CSV
+                            </a>
+
+                        </div>
+                    </div>
+                    <a class="btn btn--primary font-weight-bold float-right mr-2 mb-0"
+                       href="{{ route('vendor.vehicle.create') }}">{{ translate('messages.New vehicle') }}
+                    </a>
+                </div>
+            </div>
+
+            <div class="table-responsive datatable-custom">
+                <table id="columnSearchDatatable"
+                       class="table table-borderless table-thead-bordered table-nowrap table-align-middle card-table"
+                       data-hs-datatables-options='{
+                        "order": [],
+                        "orderCellsTop": true,
+                        "paging":false
+
+                    }'>
+                    <thead class="thead-light">
+                    <tr>
+                        <th class="border-0">{{ translate('SL') }}</th>
+                        <th class="border-0">{{ translate('Vehicle information') }}</th>
+                        <th class="border-0">{{ translate('messages.Category') }}</th>
+                        <th class="border-0">{{ translate('messages.Brand') }}</th>
+                        <th class="border-0">{{ translate('Total trip') }}</th>
+                        <th class="border-0">{{ translate('Trip fare') }}</th>
+                        <th class="text-center border-0">{{ translate('New tag') }}</th>
+                        <th class="text-center border-0">{{ translate('messages.Status') }}</th>
+                        <th class="text-center border-0">{{ translate('messages.Action') }}</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="set-rows">
+                    @foreach($vehicles as $key => $vehicle)
+                        <tr>
+                            <td>{{$key+$vehicles->firstItem()}}</td>
+                            <td>
+                                <div class="text--title">
+                                    <div class="font-medium">
+                                        <a href="{{ route('vendor.vehicle.details', $vehicle->id)}}?vehicle_list=true">
+                                            {{ $vehicle->name }}
+                                        </a>
+                                    </div>
+                                    <div class="opacity-lg">
+                                        {{ $vehicle->model }}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="text--title font-medium">
+                                    {{ $vehicle?->category?->name }}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="text--title font-medium">
+                                    {{ $vehicle?->brand?->name }}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="text--title font-medium">
+                                    {{ $vehicle->total_trip }}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="text--title">
+                                    @include('rental::shared._vehicle-rates', ['vehicle' => $vehicle, 'compact' => true])
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex justify-content-center">
+                                    <label class="toggle-switch toggle-switch-sm" for="stocksCheckboxNew{{$vehicle->id}}">
+                                        <input type="checkbox" data-url="{{route('vendor.vehicle.new-tag',[$vehicle['id'],$vehicle->new_tag?0:1])}}"
+                                               class="toggle-switch-input redirect-url" id="stocksCheckboxNew{{$vehicle->id}}" {{$vehicle->new_tag?'checked':''}}>
+                                        <span class="toggle-switch-label">
+                                                <span class="toggle-switch-indicator"></span>
+                                            </span>
+                                    </label>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex flex-column align-items-center gap-1">
+                                    <label class="toggle-switch toggle-switch-sm" for="stocksCheckbox{{$vehicle->id}}">
+                                        <input type="checkbox" data-url="{{route('vendor.vehicle.status',[$vehicle['id'],$vehicle->status?0:1])}}" data-confirm-on="{{ translate('Turn this vehicle on? Customers will be able to book it.') }}" data-confirm-off="{{ translate('Turn this vehicle off? Customers will not be able to book it.') }}"
+                                               class="toggle-switch-input redirect-url" id="stocksCheckbox{{$vehicle->id}}" {{$vehicle->status?'checked':''}}>
+                                        <span class="toggle-switch-label">
+                                                <span class="toggle-switch-indicator"></span>
+                                            </span>
+                                    </label>
+                                    @if ($vehicle->admin_suspended)
+                                        <span class="badge badge-soft-danger">{{ translate('messages.Suspended by admin') }}</span>
+                                    @endif
+                                </div>
+                            </td>
+                            <td>
+                                <div class="btn--container justify-content-center">
+                                    <a class="btn action-btn action-btn--view" href="{{ route('vendor.vehicle.details', $vehicle->id)}}?vehicle_list=true"
+                                       title="{{ translate('messages.View') }}"><i class="tio-visible-outlined"></i>
+                                    </a>
+                                    <a class="btn action-btn action-btn--edit" href="{{ route('vendor.vehicle.edit', $vehicle->id)}}"
+                                       title="{{ translate('messages.Edit vehicle') }}"><i class="tio-edit"></i>
+                                    </a>
+                                    <a class="btn action-btn action-btn--delete form-alert" href="javascript:"
+                                       data-id="vehicle-{{$vehicle['id']}}" data-message="{{ translate('Want to delete this vehicle?') }}" title="{{translate('messages.Delete vehicle')}}"><i
+                                            class="tio-delete-outlined"></i>
+                                    </a>
+
+                                </div>
+                                <form action="{{route('vendor.vehicle.delete',[$vehicle['id']])}}" method="post" id="vehicle-{{$vehicle->id}}">
+                                    @csrf @method('delete')
+                                </form>
+                            </td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+
+            </div>
+            @if(count($vehicles) !== 0)
+                <hr>
+            @endif
+            <div class="page-area">
+                {!! $vehicles->appends($_GET)->links() !!}
+            </div>
+            @if(count($vehicles) === 0)
+                <div class="empty--data">
+                    <img src="{{asset('/public/assets/admin/svg/illustrations/sorry.svg')}}" alt="public">
+                    <h5>
+                        {{translate('No data found')}}
+                    </h5>
+                </div>
+            @endif
+        </div>
+    </div>
+    @include('rental::shared._pickup-zone-prompt')
+@endsection
