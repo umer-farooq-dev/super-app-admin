@@ -150,6 +150,10 @@
                             <span class="v2-dot v2-dot--blue"></span><span class="v2-label">{{ translate('Business settings') }}</span>
                             <button type="button" class="v2-pin" data-pin="biz-info" title="{{ translate('Pin') }}">@include('layouts.admin.partials._v2_pin_icon')</button>
                         </a>
+                        <a class="v2-nav-item {{ $is('admin/voice-packs*') ? 'is-active' : '' }}" href="{{ route('admin.voice-packs.index') }}" data-id="biz-voice-packs">
+                            <span class="v2-dot v2-dot--blue"></span><span class="v2-label">{{ translate('Voice Packs') }}</span>
+                            <button type="button" class="v2-pin" data-pin="biz-voice-packs" title="{{ translate('Pin') }}">@include('layouts.admin.partials._v2_pin_icon')</button>
+                        </a>
                         @endif
                         @if($can_zone)
                         {{-- Delivery Management moved to its own prefix, so `zone*` no longer
