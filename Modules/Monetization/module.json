@@ -1,0 +1,13 @@
+{
+    "name": "Monetization",
+    "alias": "monetization",
+    "description": "SuperApp Post Boosts, Sponsored Video Ads, Pro Tiers & Seller KYC",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Monetization\\Providers\\MonetizationServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
