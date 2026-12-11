@@ -1,0 +1,13 @@
+{
+    "name": "VoicePack",
+    "alias": "voicepack",
+    "description": "SuperApp Voice Pack & Audio Accessibility Manager (French, Moore, Dioula)",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\VoicePack\\Providers\\VoicePackServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
