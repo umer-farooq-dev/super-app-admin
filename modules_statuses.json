@@ -9,5 +9,6 @@
     "Builder": true,
     "Service": true,
     "VoicePack": true,
-    "Classifieds": true
+    "Classifieds": true,
+    "Escrow": true
 }
