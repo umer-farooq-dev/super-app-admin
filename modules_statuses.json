@@ -8,5 +8,6 @@
     "ReelsModule": true,
     "Builder": true,
     "Service": true,
-    "VoicePack": true
+    "VoicePack": true,
+    "Classifieds": true
 }
