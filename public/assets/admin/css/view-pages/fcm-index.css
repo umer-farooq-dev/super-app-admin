@@ -1,0 +1,299 @@
+.fcm .fcm-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    padding: 1rem 1.25rem;
+}
+
+.fcm .fcm-toolbar__langs {
+    flex: 1 1 20rem;
+    min-inline-size: 0;
+}
+
+.fcm .fcm-toolbar__module {
+    flex: 0 1 16rem;
+    min-inline-size: 13rem;
+}
+
+.fcm .fcm-toolbar__label {
+    display: block;
+    margin-block-end: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--tps-muted);
+}
+
+.fcm .fcm-toolbar__langs .nav-tabs {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+}
+
+.fcm .fcm-toolbar__langs .nav-link {
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--tps-border);
+    border-radius: 8px;
+    background: var(--tps-surface);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--tps-muted);
+    white-space: nowrap;
+}
+
+.fcm .fcm-toolbar__langs .nav-link:hover {
+    color: var(--tps-title);
+    background: var(--tps-surface-muted);
+}
+
+.fcm .fcm-toolbar__langs .nav-link.active {
+    border-color: rgba(var(--tps-accent-rgb), 0.45);
+    background: rgba(var(--tps-accent-rgb), 0.08);
+    color: var(--tps-accent);
+}
+
+.fcm .fcm-toolbar__note {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.625rem 1.25rem;
+    border-block-start: 1px solid var(--tps-border);
+    background: var(--tps-surface-muted);
+    font-size: 0.75rem;
+    color: var(--tps-muted);
+}
+
+.fcm .fcm-toolbar__note i {
+    font-size: 0.9375rem;
+    color: var(--tps-accent);
+}
+
+.fcm .fcm-tokens {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-block-end: 1.25rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px dashed var(--tps-border-strong);
+    border-radius: var(--tps-radius);
+    background: var(--tps-surface-muted);
+}
+
+.fcm .fcm-tokens__label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--tps-title);
+}
+
+.fcm .fcm-tokens__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+.fcm .fcm-tokens__hint {
+    margin-inline-start: auto;
+    font-size: 0.6875rem;
+    color: var(--tps-muted);
+}
+
+.fcm .fcm-token {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--tps-border);
+    border-radius: 40px;
+    background: var(--tps-surface);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--tps-title);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.fcm .fcm-token code {
+    padding: 0;
+    background: none;
+    font-size: 0.75rem;
+    color: var(--tps-accent);
+}
+
+.fcm .fcm-token__label {
+    color: var(--tps-muted);
+}
+
+.fcm .fcm-token:hover,
+.fcm .fcm-token:focus-visible {
+    border-color: rgba(var(--tps-accent-rgb), 0.45);
+    background: rgba(var(--tps-accent-rgb), 0.06);
+    outline: 0;
+}
+
+.fcm .fcm-list {
+    display: grid;
+}
+
+.fcm .fcm-msg {
+    display: grid;
+    grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr) 6.5rem;
+    grid-template-areas: "meta input switch";
+    align-items: start;
+    gap: 0.75rem 1.5rem;
+    padding-block: 1rem;
+    border-block-start: 1px solid var(--tps-border);
+}
+
+.fcm .fcm-msg:first-child {
+    padding-block-start: 0;
+    border-block-start: 0;
+}
+
+.fcm .fcm-msg:last-child {
+    padding-block-end: 0;
+}
+
+.fcm .fcm-msg__meta {
+    grid-area: meta;
+    min-inline-size: 0;
+    padding-block-start: 0.375rem;
+}
+
+.fcm .fcm-msg__title {
+    display: block;
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--tps-title);
+}
+
+.fcm .fcm-msg__hint {
+    display: block;
+    margin-block-start: 0.125rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--tps-muted);
+}
+
+.fcm .fcm-msg__input {
+    grid-area: input;
+    min-block-size: 68px;
+    resize: vertical;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.fcm .fcm-msg__switch {
+    grid-area: switch;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.625rem;
+    padding-block-start: 0.5rem;
+}
+
+.fcm .fcm-state {
+    display: inline-flex;
+    padding: 0.125rem 0.5rem;
+    border-radius: 40px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.5;
+    background: rgba(var(--tps-accent-rgb), 0.1);
+    color: var(--tps-accent);
+}
+
+.fcm .fcm-state__off,
+.fcm .fcm-msg.is-off .fcm-state__on {
+    display: none;
+}
+
+.fcm .fcm-msg.is-off .fcm-state__off {
+    display: inline;
+}
+
+.fcm .fcm-msg.is-off .fcm-state {
+    background: var(--tps-surface-muted);
+    color: var(--tps-muted);
+}
+
+.fcm .fcm-msg.is-off .fcm-msg__input {
+    background: var(--tps-surface-muted);
+    color: var(--tps-muted);
+}
+
+.fcm .fcm-msg.is-off .fcm-msg__input:focus {
+    background: var(--tps-surface);
+    color: inherit;
+}
+
+.fcm .fcm-msg--setting .fcm-msg__meta {
+    padding-block-start: 0.625rem;
+}
+
+.fcm .fcm-duration {
+    grid-area: input;
+    display: flex;
+    max-inline-size: 22rem;
+    border: 1px solid var(--tps-border-strong);
+    border-radius: var(--tps-radius);
+    overflow: hidden;
+}
+
+.fcm .fcm-duration:focus-within {
+    border-color: rgba(var(--tps-accent-rgb), 0.6);
+}
+
+.fcm .fcm-duration .form-control {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.fcm .fcm-duration select.custom-select {
+    flex: 0 0 7.5rem;
+    border-inline-start: 1px solid var(--tps-border);
+    background-color: var(--tps-surface-muted);
+}
+
+@media (max-width: 991px) {
+    .fcm .fcm-msg {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "meta switch"
+            "input input";
+    }
+
+    .fcm .fcm-msg__meta {
+        padding-block-start: 0;
+    }
+
+    .fcm .fcm-msg__switch {
+        padding-block-start: 0.125rem;
+    }
+
+    .fcm .fcm-duration {
+        max-inline-size: none;
+    }
+}
+
+@media (max-width: 575px) {
+    .fcm .fcm-toolbar {
+        padding: 0.875rem 1rem;
+    }
+
+    .fcm .fcm-toolbar__module {
+        flex-basis: 100%;
+    }
+
+    .fcm .fcm-tokens__hint {
+        flex-basis: 100%;
+        margin-inline-start: 0;
+    }
+
+    .fcm .fcm-token__label {
+        display: none;
+    }
+}

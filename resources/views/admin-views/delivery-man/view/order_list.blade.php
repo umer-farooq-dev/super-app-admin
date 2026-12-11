@@ -1,0 +1,168 @@
+@extends('layouts.admin.app')
+
+@section('title', translate('Deliveryman preview'))
+
+
+@section('content')
+<div class="content container-fluid">
+    @include('admin-views.delivery-man.partials._page_header')
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row gy-3">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="color-card flex-column align-items-center justify-content-center color-2">
+                        <div class="img-box">
+                            <img class="resturant-icon w--30"
+                                src="{{asset('/public/assets/admin/img/icons/order-icon-1.png')}}" alt="transactions">
+                        </div>
+
+                        <div class="d-flex flex-column align-items-center">
+                            <h2 class="title"> {{$orderStats?->total_orders ?? 0}} </h2>
+                            <div class="subtitle">
+                                {{translate('Total order')}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="color-card flex-column align-items-center justify-content-center color-5">
+                        <div class="img-box">
+                            <img class="resturant-icon w--30"
+                                src="{{asset('/public/assets/admin/img/icons/order-icon-2.png')}}" alt="transactions">
+                        </div>
+                        <div class="d-flex flex-column align-items-center">
+                            <h2 class="title">
+                                {{\App\CentralLogics\Helpers::format_currency($orderStats?->ongoing_amount ?? 0)}}
+                            </h2>
+                            <div class="subtitle">
+                                {{translate('messages.Ongoing order')}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="color-card flex-column align-items-center justify-content-center color-7">
+                        <div class="img-box">
+                            <img class="resturant-icon w--30"
+                                src="{{asset('/public/assets/admin/img/icons/order-icon-3.png')}}" alt="transactions">
+                        </div>
+                        <div class="d-flex flex-column align-items-center">
+                            <h2 class="title">
+                                {{\App\CentralLogics\Helpers::format_currency($orderStats?->delivered_amount ?? 0)}}
+
+                            </h2>
+                            <div class="subtitle">
+                                {{translate('messages.Completed order')}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="color-card flex-column align-items-center justify-content-center color-4">
+                        <div class="img-box">
+                            <img class="resturant-icon w--30"
+                                src="{{asset('/public/assets/admin/img/icons/order-icon-4.png')}}" alt="transactions">
+                        </div>
+                        <div class="d-flex flex-column align-items-center">
+                            <h2 class="title"> {{$orderStats?->canceled_orders ?? 0}} </h2>
+                            <div class="subtitle">
+                                {{translate('Cancel order')}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card mb-3 mb-lg-5 mt-2">
+        <div class="card-header py-2 border-0 gap-2">
+            <div class="search--button-wrapper">
+                <h4 class="card-title">{{ translate('Order list')}}
+                    <span class="badge badge-soft-dark ml-2" id="itemCount">
+                        {{$order_lists->total()}}
+                    </span>
+                </h4>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            @php($order_status_labels = ['pending' => translate('Pending'), 'confirmed' => translate('messages.confirmed'), 'accepted' => translate('Accepted'), 'processing' => translate('Processing'), 'handover' => translate('messages.handover'), 'picked_up' => translate('Out for delivery'), 'delivered' => translate('Delivered'), 'canceled' => translate('Canceled'), 'failed' => translate('Payment failed'), 'refund_requested' => translate('messages.Refund requested'), 'refunded' => translate('Refunded'), 'refund_request_canceled' => translate('messages.Refund request canceled')])
+            @php($order_status_badges = ['pending' => 'badge-soft-primary', 'confirmed' => 'badge-soft-info', 'accepted' => 'badge-soft-info', 'processing' => 'badge-soft-warning', 'handover' => 'badge-soft-warning', 'picked_up' => 'badge-soft-warning', 'delivered' => 'badge-soft-success', 'canceled' => 'badge-soft-danger', 'failed' => 'badge-soft-danger', 'refund_requested' => 'badge-soft-warning', 'refunded' => 'badge-soft-info', 'refund_request_canceled' => 'badge-soft-secondary'])
+            <div class="table-responsive datatable-custom">
+                <table class="table table-borderless table-thead-bordered table-nowrap table-align-middle card-table">
+                    <thead class="thead-light">
+                        <tr>
+                            <th class="border-0">{{ translate('messages.Order ID') }}</th>
+                            <th class="border-0">{{ translate('Customer') }}</th>
+                            <th class="border-0 col--numeric">{{ translate('messages.Total items') }}</th>
+                            <th class="border-0 col--numeric">{{ translate('Order amount') }}</th>
+                            <th class="border-0 text-center">{{ translate('messages.Status') }}</th>
+                            <th class="border-0">{{ translate('Order date') }}</th>
+                            <th class="border-0 text-center">{{ translate('messages.Action') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($order_lists as $order)
+                        @php($order_url = route($order->order_type == 'parcel' ? 'admin.parcel.order.details' : 'admin.order.details', [$order->id, 'module_id' => $order->module_id]))
+                        <tr>
+                            <td>
+                                <a class="d-block text-title font-semibold text-hover-primary" href="{{ $order_url }}">#{{ $order->id }}</a>
+                                <span class="d-block fs-12 text-muted max-w-200px text-truncate">{{ $order->order_type == 'parcel' ? translate('Parcel') : ($order->store?->name ?? translate('messages.N/A')) }}</span>
+                            </td>
+                            <td>
+                                @if($order->is_guest)
+                                    @php($customer_details = json_decode($order['delivery_address'], true))
+                                    <span class="d-block text-title font-semibold max-w-200px text-truncate" title="{{ $customer_details['contact_person_name'] ?? '' }}">{{ $customer_details['contact_person_name'] ?? translate('messages.N/A') }}</span>
+                                    <span class="d-block fs-12 text-muted">{{ $customer_details['contact_person_number'] ?? '' }} · {{ translate('Guest') }}</span>
+                                @elseif($order->customer)
+                                    <a class="d-block text-title font-semibold text-hover-primary max-w-200px text-truncate" href="{{ route('admin.users.customer.view', [$order['user_id']]) }}" title="{{ $order->customer['f_name'] . ' ' . $order->customer['l_name'] }}">{{ $order->customer['f_name'] . ' ' . $order->customer['l_name'] }}</a>
+                                    <a class="d-block fs-12 text-muted deco-none" href="tel:{{ $order->customer['phone'] }}">{{ $order->customer['phone'] }}</a>
+                                @else
+                                    <span class="text-muted">{{ translate('messages.Invalid customer data') }}</span>
+                                @endif
+                            </td>
+                            <td class="col--numeric">{{ $order->details_count }}</td>
+                            <td class="col--numeric" data-order="{{ $order['order_amount'] }}">
+                                <span class="d-block text-title font-semibold">{{ \App\CentralLogics\Helpers::format_currency($order['order_amount']) }}</span>
+                                <span class="d-block fs-12 text-muted">{{ payment_method_label($order->payment_method) }}</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge {{ $order_status_badges[$order['order_status']] ?? 'badge-soft-secondary' }}">
+                                    {{ $order_status_labels[$order['order_status']] ?? ucfirst(str_replace('_', ' ', $order['order_status'])) }}
+                                </span>
+                            </td>
+                            <td data-order="{{ $order->created_at }}">
+                                <span class="table-when">
+                                    <span class="table-when__day">{{ \App\CentralLogics\Helpers::date_format($order->created_at) }}</span>
+                                    <span class="table-when__ago">{{ \App\CentralLogics\Helpers::time_format($order->created_at) }}</span>
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn--container justify-content-center">
+                                    <a class="btn action-btn action-btn--view" href="{{ $order_url }}" title="{{ translate('messages.View') }}"><i class="tio-visible-outlined"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+                @if(count($order_lists) !== 0)
+                    <hr>
+                @endif
+                <div class="page-area">
+                    {!! $order_lists->links() !!}
+                </div>
+                @if(count($order_lists) === 0)
+                    <div class="empty--data">
+                        <img src="{{asset('/public/assets/admin/svg/illustrations/sorry.svg')}}" alt="public">
+                        <h5>
+                            {{translate('No data found')}}
+                        </h5>
+                    </div>
+                @endif
+            </div>
+        </div>
+
+    </div>
+</div>
+@endsection

@@ -1,0 +1,733 @@
+@extends('layouts.admin.app')
+
+@section('title',translate('React landing page'))
+
+@push('css_or_js')
+    <link rel="stylesheet" href="{{ asset('public/assets/admin/css/third-party-setup.css') }}?v={{ @filemtime(public_path('assets/admin/css/third-party-setup.css')) }}">
+@endpush
+
+@section('content')
+<div class="content container-fluid tps">
+    <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h1 class="page-header-title">
+                <span class="page-header-icon"><img src="{{ asset('public/assets/admin/img/outline/landing.svg') }}" alt=""></span>
+                <span>{{ translate('React landing page') }}</span>
+            </h1>
+        </div>
+        <div class="page-header-actions">
+            <button type="button" class="btn btn--primary-light" data-toggle="modal" data-target="#how-it-works"><i class="tio-info-outined"></i> {{ translate('See how it works') }}</button>
+        </div>
+    </div>
+    <div class="mb-3">
+        <div class="js-nav-scroller tabs-slide-wrap position-relative hs-nav-scroller-horizontal">
+            @include('admin-views.business-settings.landing-page-settings.top-menu-links.react-landing-page-links')
+            <div class="arrow-area">
+                <div class="button-prev align-items-center">
+                    <button type="button"
+                        class="btn btn-click-prev mr-auto border-0 btn-primary rounded-circle fs-12 p-2 d-center">
+                        <i class="tio-chevron-left fs-24"></i>
+                    </button>
+                </div>
+                <div class="button-next align-items-center">
+                    <button type="button"
+                        class="btn btn-click-next ml-auto border-0 btn-primary rounded-circle fs-12 p-2 d-center">
+                        <i class="tio-chevron-right fs-24"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @php($download_rider_app_section_status = \App\Models\DataSetting::where('type', 'react_landing_page')->where('key', "download_rider_app_section_status")->first())
+    <div class="tps-card mb-3">
+        <div class="tps-card__head align-items-center">
+            <span class="tps-card__brand"><i class="tio-bike"></i></span>
+            <div class="tps-card__titles">
+                <h2 class="tps-card__title">{{ translate('Download Rider App Section') }}</h2>
+                <p class="tps-card__subtitle">{{ translate('If you turn off the availability status, this section will not show on the website') }}</p>
+            </div>
+            <div class="tps-card__aside">
+                <button type="button" class="btn btn-outline-primary offcanvas-trigger" data-target="#rider-downloadApp_section">
+                    <i class="tio-invisible"></i> {{ translate('Section Preview') }}
+                </button>
+                <form
+                    action="{{ route('admin.business-settings.statusUpdate', ['type' => 'react_landing_page', 'key' => 'download_rider_app_section_status']) }}"
+                    method="get" id="CheckboxStatus_form">
+                </form>
+                <label class="toggle-switch toggle-switch-sm m-0" for="CheckboxStatus">
+                    <input type="checkbox" data-id="CheckboxStatus" data-type="status"
+                           data-image-on="{{ asset('/public/assets/admin/img/status-ons.png') }}"
+                           data-image-off="{{ asset('/public/assets/admin/img/off-danger.png') }}"
+                           data-title-on="{{ translate('Do you want to turn on this section?') }}"
+                           data-title-off="{{ translate('Do you want to turn off this section?') }}"
+                           data-text-on="<p>{{ translate('If you turn this on, the section will be shown on the React landing page.') }}"
+                           data-text-off="<p>{{ translate('If you turn this off, the section will not be shown on the React landing page.') }}</p>"
+                           class="toggle-switch-input  status dynamic-checkbox" id="CheckboxStatus"
+                        {{ $download_rider_app_section_status?->value ? 'checked' : '' }}>
+                    <span class="toggle-switch-label text">
+                        <span class="toggle-switch-indicator"></span>
+                    </span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    @php($language = App\CentralLogics\Helpers::get_business_settings('language'))
+    @php($download_rider_app_title = \App\Models\DataSetting::withoutGlobalScope('translate')->where('type', 'react_landing_page')->where('key', 'download_rider_app_title')->first())
+    @php($download_rider_app_sub_title = \App\Models\DataSetting::withoutGlobalScope('translate')->where('type', 'react_landing_page')->where('key', 'download_rider_app_sub_title')->first())
+    @php($download_rider_app_button_title = \App\Models\DataSetting::withoutGlobalScope('translate')->where('type', 'react_landing_page')->where('key', 'download_rider_app_button_title')->first())
+    @php($download_rider_app_image = \App\Models\DataSetting::withoutGlobalScope('translate')->where('type', 'react_landing_page')->where('key', 'download_rider_app_image')->first())
+    <form class="custom-validation" action="{{ route('admin.business-settings.react-landing-page-settings-update', 'download-rider-app-section') }}"
+          method="POST" enctype="multipart/form-data">
+        @csrf
+        <div class="tps-card mb-3">
+            <div class="tps-card__head">
+                <span class="tps-card__brand"><i class="tio-text"></i></span>
+                <div class="tps-card__titles">
+                    <h2 class="tps-card__title">{{ translate('Rider App Download Section Content') }}</h2>
+                    <p class="tps-card__subtitle">{{ translate('Encourage users to download the app for a seamless experience and instant access.') }}</p>
+                </div>
+            </div>
+            <div class="tps-card__body">
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        @if($language)
+                            <ul class="nav nav-tabs mb-3 border-0">
+                                <li class="nav-item">
+                                    <a class="nav-link lang_link active" href="#"
+                                       id="default-link">{{translate('Default')}}</a>
+                                </li>
+                                @foreach ($language as $lang)
+                                    <li class="nav-item">
+                                        <a class="nav-link lang_link" href="#"
+                                           id="{{ $lang }}-link">{{ \App\CentralLogics\Helpers::get_language_name($lang) . '(' . strtoupper($lang) . ')' }}</a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                        <div class="row g-3">
+                            @if ($language)
+                                <div class="col-md-12 lang_form default-form">
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <label for="download_rider_app_title"
+                                                   class="tps-field__label">{{translate('Title')}}
+                                                ({{ translate('Default') }})
+                                                <span class="form-label-secondary" data-toggle="tooltip"
+                                                      data-placement="right"
+                                                      data-original-title="{{ translate('Character limit') }}: 100">
+                                                    <i class="tio-info color-A7A7A7"></i>
+                                                </span><span class="tps-req">*</span>
+                                            </label>
+                                            <input id="download_rider_app_title" type="text" maxlength="100"
+                                                   name="download_rider_app_title[]"
+                                                   value="{{ $download_rider_app_title?->getRawOriginal('value') ?? '' }}"
+                                                   class="form-control"
+                                                   placeholder="{{translate('Enter title')}}">
+                                            <span
+                                                class="text-right text-counting color-A7A7A7 d-block mt-1">0/100</span>
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="tps-field__label"
+                                                   for="download_rider_app_sub_title">{{ translate('messages.Sub Title') }}
+                                                ({{ translate('Default') }})<span
+                                                    class="form-label-secondary"
+                                                    data-toggle="tooltip"
+                                                    data-placement="right"
+                                                    data-original-title="{{ translate('Character limit') }}: 1000">
+                                                    <i class="tio-info color-A7A7A7"></i>
+                                                </span></label>
+                                            <textarea id="download_rider_app_sub_title" name="download_rider_app_sub_title[]"
+                                                      maxlength="1000"
+                                                      placeholder="{{translate('Short description')}}"
+                                                      class="form-control min-h-90px ckeditor">{{$download_rider_app_sub_title?->getRawOriginal('value')}}</textarea>
+                                        </div>
+                                        <div class="col-12">
+                                            <label for="download_rider_app_button_title"
+                                                   class="tps-field__label">{{translate('Button name')}}
+                                                ({{ translate('Default') }})
+                                                <span class="form-label-secondary" data-toggle="tooltip"
+                                                      data-placement="right"
+                                                      data-original-title="{{ translate('Character limit') }}: 20">
+                                                    <i class="tio-info color-A7A7A7"></i>
+                                                </span><span class="tps-req">*</span>
+                                            </label>
+                                            <input id="download_rider_app_button_title" type="text" maxlength="20"
+                                                   name="download_rider_app_button_title[]"
+                                                   value="{{ $download_rider_app_button_title?->getRawOriginal('value') ?? '' }}"
+                                                   class="form-control"
+                                                   placeholder="{{translate('Button name')}}" required>
+                                            <span class="text-right text-counting color-A7A7A7 d-block mt-1">0/20</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <input type="hidden" name="lang[]" value="default">
+                                @foreach($language as $lang)
+                                        <?php
+                                        $download_rider_app_title_translate = [];
+                                        $download_rider_app_sub_title_translate = [];
+                                        $download_rider_app_button_title_translate = [];
+
+                                        if (isset($download_rider_app_title->translations) && count($download_rider_app_title->translations)) {
+                                            foreach ($download_rider_app_title->translations as $t) {
+                                                if ($t->locale == $lang && $t->key == 'download_rider_app_title') {
+                                                    $download_rider_app_title_translate[$lang]['value'] = $t->value;
+                                                }
+                                            }
+                                        }
+
+                                        if (isset($download_rider_app_sub_title->translations) && count($download_rider_app_sub_title->translations)) {
+                                            foreach ($download_rider_app_sub_title->translations as $t) {
+                                                if ($t->locale == $lang && $t->key == 'download_rider_app_sub_title') {
+                                                    $download_rider_app_sub_title_translate[$lang]['value'] = $t->value;
+                                                }
+                                            }
+                                        }
+
+                                        if (isset($download_rider_app_button_title->translations) && count($download_rider_app_button_title->translations)) {
+                                            foreach ($download_rider_app_button_title->translations as $t) {
+                                                if ($t->locale == $lang && $t->key == 'download_rider_app_button_title') {
+                                                    $download_rider_app_button_title_translate[$lang]['value'] = $t->value;
+                                                }
+                                            }
+                                        }
+                                        ?>
+                                    <div class="col-md-12 d-none lang_form" id="{{$lang}}-form">
+                                        <div class="row g-3">
+                                            <div class="col-12">
+                                                <label for="download_rider_app_title{{$lang}}"
+                                                       class="tps-field__label">{{translate('Title')}}
+                                                    ({{strtoupper($lang)}})<span class="form-label-secondary"
+                                                                                 data-toggle="tooltip"
+                                                                                 data-placement="right"
+                                                                                 data-original-title="{{ translate('Character limit') }}: 100">
+                                                        <i class="tio-info color-A7A7A7"></i>
+                                                    </span>
+                                                </label>
+                                                <input id="download_rider_app_title{{$lang}}" type="text"
+                                                       maxlength="100"
+                                                       name="download_rider_app_title[]"
+                                                       value="{{ $download_rider_app_title_translate[$lang]['value'] ?? '' }}"
+                                                       class="form-control"
+                                                       placeholder="{{translate('Enter title')}}">
+                                                <span
+                                                    class="text-right text-counting color-A7A7A7 d-block mt-1">0/100</span>
+                                            </div>
+                                            <div class="col-12">
+                                                <label for="download_rider_app_sub_title{{$lang}}"
+                                                       class="tps-field__label">{{ translate('messages.Sub Title') }}
+                                                    ({{strtoupper($lang)}})<span class="form-label-secondary"
+                                                                                 data-toggle="tooltip"
+                                                                                 data-placement="right"
+                                                                                 data-original-title="{{ translate('Character limit') }}: 1000">
+                                                        <i class="tio-info color-A7A7A7"></i>
+                                                    </span></label>
+                                                <textarea id="download_rider_app_sub_title{{$lang}}"
+                                                          name="download_rider_app_sub_title[]"
+                                                          maxlength="1000"
+                                                          placeholder="{{translate('Short description')}}"
+                                                          class="form-control min-h-90px ckeditor">{{ $download_rider_app_sub_title_translate[$lang]['value'] ?? '' }}</textarea>
+                                            </div>
+                                            <div class="col-12">
+                                                <label for="download_rider_app_button_title{{$lang}}"
+                                                       class="tps-field__label">{{translate('Button name')}}
+                                                    ({{strtoupper($lang)}})<span class="form-label-secondary"
+                                                                                 data-toggle="tooltip"
+                                                                                 data-placement="right"
+                                                                                 data-original-title="{{ translate('Character limit') }}: 20">
+                                                        <i class="tio-info color-A7A7A7"></i>
+                                                    </span>
+                                                </label>
+                                                <input id="download_rider_app_button_title{{$lang}}" type="text"
+                                                       maxlength="20"
+                                                       name="download_rider_app_button_title[]"
+                                                       value="{{ $download_rider_app_button_title_translate[$lang]['value'] ?? '' }}"
+                                                       class="form-control"
+                                                       placeholder="{{translate('Button name')}}">
+                                                <span
+                                                    class="text-right text-counting color-A7A7A7 d-block mt-1">0/20</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <input type="hidden" name="lang[]" value="{{$lang}}">
+                                @endforeach
+                            @else
+                                <div class="col-12">
+                                    <div class="mb-3">
+                                        <label for="download_rider_app_title"
+                                               class="tps-field__label">{{translate('Title')}}<span class="tps-req">*</span></label>
+                                        <input id="download_rider_app_title" maxlength="100" type="text"
+                                               name="download_rider_app_title[]"
+                                               value="{{ $download_rider_app_title?->getRawOriginal('value') ?? '' }}"
+                                               class="form-control"
+                                               placeholder="{{translate('Enter title')}}">
+                                        <span
+                                            class="text-right text-counting color-A7A7A7 d-block mt-1">0/100</span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="download_rider_app_sub_title"
+                                               class="tps-field__label">{{translate('Sub Title')}}</label>
+                                        <textarea id="download_rider_app_sub_title"
+                                                  maxlength="1000"
+                                                  name="download_rider_app_sub_title[]"
+                                                  class="form-control min-h-90px ckeditor"
+                                                  placeholder="{{translate('Enter subtitle')}}">{{ $download_rider_app_sub_title?->getRawOriginal('value') }}</textarea>
+                                    </div>
+                                    <div class="mb-0">
+                                        <label for="download_rider_app_button_title"
+                                               class="tps-field__label">{{translate('Button name')}}<span class="tps-req">*</span></label>
+                                        <input id="download_rider_app_button_title" maxlength="20" type="text"
+                                               name="download_rider_app_button_title[]"
+                                               value="{{ $download_rider_app_button_title?->getRawOriginal('value') ?? '' }}"
+                                               class="form-control"
+                                               placeholder="{{translate('Button name')}}" required>
+                                        <span
+                                            class="text-right text-counting color-A7A7A7 d-block mt-1">0/20</span>
+                                    </div>
+                                </div>
+                                <input type="hidden" name="lang[]" value="default">
+                            @endif
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="text-center">
+                            <div class="mb-3">
+                                <span class="tps-field__label justify-content-center">{{ translate('Upload image') }}</span>
+                            </div>
+                            <div class="mx-auto text-center error-wrapper">
+                                <div class="upload-file_custom ratio-1 h-100px">
+                                    <input type="file" name="download_rider_app_image"
+                                           class="upload-file__input single_file_input"
+                                           accept=".webp, .jpg, .jpeg, .png, .gif" {{ $download_rider_app_image?->value ? '' : 'required' }}>
+                                    <label class="upload-file__wrapper w-100 h-100 m-0">
+                                        <div class="upload-file-textbox text-center"
+                                             style="{{ $download_rider_app_image?->value ? 'display: none;' : '' }}">
+                                            <img width="22" class="svg"
+                                                 src="{{asset('public/assets/admin/img/document-upload.svg')}}"
+                                                 alt="img">
+                                            <h6 class="mt-1 color-656566 fw-medium fs-10 lh-base text-center">
+                                                <span class="theme-clr">Click to upload</span>
+                                                <br>
+                                                Or drag and drop
+                                            </h6>
+                                        </div>
+                                        <img class="upload-file-img" loading="lazy" src="{{ $download_rider_app_image?->value
+    ? \App\CentralLogics\Helpers::get_full_url('download_rider_app_section', $download_rider_app_image->value, $download_rider_app_image->storage[0]?->value ?? 'public', 'aspect_1')
+    : '' }}" data-default-src="{{ $download_rider_app_image?->value
+    ? \App\CentralLogics\Helpers::get_full_url('download_rider_app_section', $download_rider_app_image->value, $download_rider_app_image->storage[0]?->value ?? 'public', 'aspect_1')
+    : '' }}" alt=""
+                                             style="{{ $download_rider_app_image?->value ? 'display: block;' : 'display: none;' }}">
+                                    </label>
+                                    <div class="overlay"
+                                         style="{{ $download_rider_app_image?->value ? 'display: block;' : 'display: none;' }}">
+                                        <div
+                                            class="d-flex gap-1 justify-content-center align-items-center h-100">
+                                            <button type="button"
+                                                    class="btn btn-outline-info icon-btn view_btn">
+                                                <i class="tio-invisible"></i>
+                                            </button>
+                                            <button type="button"
+                                                    class="btn btn-outline-info icon-btn edit_btn">
+                                                <i class="tio-edit"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="fs-10 text-center mb-0 mt-3">
+                                {{ 'JPG, JPEG, PNG' . ' image, max ' . 2 . ' MB'}} <span
+                                    class="font-medium text-title">(1:1)</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tps-card__foot">
+                <button type="reset" class="btn btn--reset min-w-120px"><i class="tio-refresh"></i> {{ translate('messages.Reset') }}</button>
+                <button type="submit" class="btn btn--primary min-w-120px"><i class="tio-save"></i> {{ translate('Save information') }}</button>
+            </div>
+        </div>
+    </form>
+
+    @php($download_rider_app_main_button_title = \App\Models\DataSetting::withoutGlobalScope('translate')->where('type', 'react_landing_page')->where('key', 'download_rider_app_main_button_title')->first())
+    @php($download_rider_app_main_button_sub_title = \App\Models\DataSetting::withoutGlobalScope('translate')->where('type', 'react_landing_page')->where('key', 'download_rider_app_main_button_sub_title')->first())
+    @php($download_rider_app_links = \App\Models\DataSetting::where(['key'=>'download_rider_app_links','type'=>'react_landing_page'])->first())
+    @php($download_rider_app_links_data = isset($download_rider_app_links->value) ? json_decode($download_rider_app_links->value, true) : [])
+    <form
+        action="{{ route('admin.business-settings.react-landing-page-settings-update', 'download-rider-app-button-section') }}"
+        method="POST" enctype="multipart/form-data">
+        @csrf
+        <div class="tps-card mb-3">
+            <div class="tps-card__head">
+                <span class="tps-card__brand"><i class="tio-download-to"></i></span>
+                <div class="tps-card__titles">
+                    <h2 class="tps-card__title">{{ translate('Rider App Download Section Button') }}</h2>
+                    <p class="tps-card__subtitle">{{ translate('Manage mobile app download area including QR codes and App Store buttons.') }}</p>
+                </div>
+            </div>
+            <div class="tps-card__body">
+                <div>
+                    @if($language)
+                        <ul class="nav nav-tabs mb-3 border-0">
+                            <li class="nav-item">
+                                <a class="nav-link lang_link active" href="#"
+                                   id="default-link1">{{translate('Default')}}</a>
+                            </li>
+                            @foreach ($language as $lang)
+                                <li class="nav-item">
+                                    <a class="nav-link lang_link" href="#"
+                                       id="{{ $lang }}-link1">{{ \App\CentralLogics\Helpers::get_language_name($lang) . '(' . strtoupper($lang) . ')' }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                    @if ($language)
+                        <div class="lang_form default-form">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="download_rider_app_main_button_title"
+                                           class="tps-field__label">{{translate('Title')}}
+                                        ({{ translate('Default') }})
+                                        <span class="form-label-secondary" data-toggle="tooltip"
+                                              data-placement="right"
+                                              data-original-title="{{ translate('Character limit') }}: 100">
+                                            <i class="tio-info color-A7A7A7"></i>
+                                        </span><span class="tps-req">*</span>
+                                    </label>
+                                    <input id="download_rider_app_main_button_title" type="text"
+                                           maxlength="100"
+                                           name="download_rider_app_main_button_title[]"
+                                           value="{{ $download_rider_app_main_button_title?->getRawOriginal('value')??'' }}"
+                                           class="form-control"
+                                           placeholder="{{translate('Enter title')}}">
+                                    <span
+                                        class="text-right text-counting color-A7A7A7 d-block mt-1">0/100</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="download_rider_app_main_button_sub_title"
+                                           class="tps-field__label">{{translate('Sub Title')}}
+                                        ({{ translate('Default') }})
+                                        <span class="form-label-secondary" data-toggle="tooltip"
+                                              data-placement="right"
+                                              data-original-title="{{ translate('Character limit') }}: 200">
+                                            <i class="tio-info color-A7A7A7"></i>
+                                        </span><span class="tps-req">*</span>
+                                    </label>
+                                    <input id="download_rider_app_main_button_sub_title" type="text"
+                                           maxlength="200"
+                                           name="download_rider_app_main_button_sub_title[]"
+                                           value="{{ $download_rider_app_main_button_sub_title?->getRawOriginal('value')??'' }}"
+                                           class="form-control"
+                                           placeholder="{{translate('Enter subtitle')}}">
+                                    <span
+                                        class="text-right text-counting color-A7A7A7 d-block mt-1">0/200</span>
+                                </div>
+                            </div>
+                        </div>
+                        <input type="hidden" name="lang[]" value="default">
+                        @foreach($language as $lang)
+                                <?php
+                                if (isset($download_rider_app_main_button_title->translations) && count($download_rider_app_main_button_title->translations)) {
+                                    $download_rider_app_main_button_title_translate = [];
+                                    foreach ($download_rider_app_main_button_title->translations as $t) {
+                                        if ($t->locale == $lang && $t->key == 'download_rider_app_main_button_title') {
+                                            $download_rider_app_main_button_title_translate[$lang]['value'] = $t->value;
+                                        }
+                                    }
+
+                                }
+                                if (isset($download_rider_app_main_button_sub_title->translations) && count($download_rider_app_main_button_sub_title->translations)) {
+                                    $download_rider_app_main_button_sub_title_translate = [];
+                                    foreach ($download_rider_app_main_button_sub_title->translations as $t) {
+                                        if ($t->locale == $lang && $t->key == 'download_rider_app_main_button_sub_title') {
+                                            $download_rider_app_main_button_sub_title_translate[$lang]['value'] = $t->value;
+                                        }
+                                    }
+
+                                }
+                                ?>
+                            <div class="d-none lang_form" id="{{$lang}}-form1">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="download_rider_app_main_button_title{{$lang}}"
+                                               class="tps-field__label">{{translate('Title')}}
+                                            ({{strtoupper($lang)}})<span
+                                                class="form-label-secondary" data-toggle="tooltip"
+                                                data-placement="right"
+                                                data-original-title="{{ translate('Character limit') }}: 100">
+                                                <i class="tio-info color-A7A7A7"></i>
+                                            </span></label>
+                                        <input id="download_rider_app_main_button_title{{$lang}}"
+                                               type="text" maxlength="100"
+                                               name="download_rider_app_main_button_title[]"
+                                               value="{{ $download_rider_app_main_button_title_translate[$lang]['value']??'' }}"
+                                               class="form-control"
+                                               placeholder="{{translate('Enter title')}}">
+                                        <span
+                                            class="text-right text-counting color-A7A7A7 d-block mt-1">0/100</span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="download_rider_app_main_button_sub_title{{$lang}}"
+                                               class="tps-field__label">{{translate('Sub Title')}}
+                                            ({{strtoupper($lang)}})<span
+                                                class="form-label-secondary" data-toggle="tooltip"
+                                                data-placement="right"
+                                                data-original-title="{{ translate('Character limit') }}: 200">
+                                                <i class="tio-info color-A7A7A7"></i>
+                                            </span></label>
+                                        <input type="text"
+                                               id="download_rider_app_main_button_sub_title{{$lang}}"
+                                               maxlength="200"
+                                               name="download_rider_app_main_button_sub_title[]"
+                                               value="{{ $download_rider_app_main_button_sub_title_translate[$lang]['value']??'' }}"
+                                               class="form-control"
+                                               placeholder="{{translate('Enter subtitle')}}">
+                                        <span
+                                            class="text-right text-counting color-A7A7A7 d-block mt-1">0/200</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <input type="hidden" name="lang[]" value="{{$lang}}">
+                        @endforeach
+                    @else
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="download_rider_app_main_button_title"
+                                       class="tps-field__label">{{translate('Title')}}<span class="tps-req">*</span></label>
+                                <input type="text" id="download_rider_app_main_button_title"
+                                       maxlength="100"
+                                       name="download_rider_app_main_button_title[]"
+                                       value="{{ $download_rider_app_main_button_title?->getRawOriginal('value')??'' }}"
+                                       class="form-control"
+                                       placeholder="{{translate('Enter title')}}">
+                                <span
+                                    class="text-right text-counting color-A7A7A7 d-block mt-1">0/100</span>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="download_rider_app_main_button_sub_title"
+                                       class="tps-field__label">{{translate('Sub Title')}}<span class="tps-req">*</span></label>
+                                <input id="download_rider_app_main_button_sub_title" type="text"
+                                       maxlength="200"
+                                       name="download_rider_app_main_button_sub_title[]"
+                                       value="{{ $download_rider_app_main_button_sub_title?->getRawOriginal('value')??'' }}"
+                                       class="form-control"
+                                       placeholder="{{translate('Enter subtitle')}}">
+                                <span
+                                    class="text-right text-counting color-A7A7A7 d-block mt-1">0/200</span>
+                            </div>
+                        </div>
+                        <input type="hidden" name="lang[]" value="default">
+                    @endif
+                </div>
+                <div class="row g-3 mt-3">
+                    <div class="col-md-6">
+                        <div class="border rounded p-3 h-100">
+                            <div class="d-flex mb-2 align-items-center gap-2 flex-wrap justify-content-between">
+                                <h3 class="tps-card__title d-flex align-items-center">
+                                    <img src="{{asset('public/assets/admin/img/playstore.png')}}" class="mr-2" alt="">
+                                    {{translate('Playstore Button')}}
+                                </h3>
+                                <label class="toggle-switch toggle-switch-sm m-0">
+                                    <input type="checkbox" name="rider_playstore_url_status"
+                                           id="play-store-rider-status"
+                                           data-id="play-store-rider-status"
+                                           data-type="toggle"
+                                           data-image-on="{{ asset('/public/assets/admin/img/modal/play-store-on.png') }}"
+                                           data-image-off="{{ asset('/public/assets/admin/img/modal/play-store-off.png') }}"
+                                           data-title-on="{{ translate('Want to enable the Play Store button for Rider App?') }}"
+                                           data-title-off="{{ translate('Want to disable the Play Store button for Rider App?') }}"
+                                           data-text-on="<p>{{ translate('If enabled, the rider app download button will be visible on react landing page') }}</p>"
+                                           data-text-off="<p>{{ translate('If disabled, this button will be hidden from the react landing page') }}</p>"
+                                           class="status toggle-switch-input dynamic-checkbox-toggle"
+                                           value="1" {{(isset($download_rider_app_links_data['playstore_url_status']) && $download_rider_app_links_data['playstore_url_status'])?'checked':''}}>
+                                    <span class="toggle-switch-label text mb-0">
+                                        <span class="toggle-switch-indicator"></span>
+                                    </span>
+                                </label>
+                            </div>
+                            <span class="tps-field__label">
+                                {{translate('Download Link')}}
+                                <span class="input-label-secondary text--title"
+                                      data-toggle="tooltip" data-placement="right"
+                                      data-original-title="{{ translate('When disabled, the Play Store download button will be hidden from the React landing page.') }}">
+                                    <i class="tio-info color-A7A7A7"></i>
+                                </span>
+                            </span>
+                            @include('admin-views.business-settings.landing-page-settings.partials._app-download-link-status', [
+                                'isConfigured' => \App\CentralLogics\Helpers::get_business_settings('app_url_android_rider'),
+                            ])
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="border rounded p-3 h-100">
+                            <div class="d-flex mb-2 align-items-center gap-2 flex-wrap justify-content-between">
+                                <h3 class="tps-card__title d-flex align-items-center">
+                                    <img src="{{asset('public/assets/admin/img/ios.png')}}" class="mr-2" alt="">
+                                    {{translate('App Store Button')}}
+                                </h3>
+                                <label class="toggle-switch toggle-switch-sm m-0">
+                                    <input type="checkbox" name="rider_apple_store_url_status"
+                                           data-id="apple-rider-status"
+                                           data-type="toggle"
+                                           data-image-on="{{ asset('/public/assets/admin/img/modal/apple-on.png') }}"
+                                           data-image-off="{{ asset('/public/assets/admin/img/modal/apple-off.png') }}"
+                                           data-title-on="{{ translate('Want to enable the App Store button for Rider App?') }}"
+                                           data-title-off="{{ translate('Want to disable the App Store button for Rider App?') }}"
+                                           data-text-on="<p>{{ translate('If enabled, the rider app download button will be visible on react landing page') }}</p>"
+                                           data-text-off="<p>{{ translate('If disabled, this button will be hidden from the react landing page') }}</p>"
+                                           class="status toggle-switch-input dynamic-checkbox-toggle"
+                                           id="apple-rider-status"
+                                           value="1" {{(isset($download_rider_app_links_data['apple_store_url_status']) && $download_rider_app_links_data['apple_store_url_status'])?'checked':''}}>
+                                    <span class="toggle-switch-label text mb-0">
+                                        <span class="toggle-switch-indicator"></span>
+                                    </span>
+                                </label>
+                            </div>
+                            <span class="tps-field__label">
+                                {{translate('Download Link')}}
+                                <span class="input-label-secondary text--title"
+                                      data-toggle="tooltip" data-placement="right"
+                                      data-original-title="{{ translate('When disabled, the Rider app download button will be hidden on React Landing page.') }}">
+                                    <i class="tio-info color-A7A7A7"></i>
+                                </span>
+                            </span>
+                            @include('admin-views.business-settings.landing-page-settings.partials._app-download-link-status', [
+                                'isConfigured' => \App\CentralLogics\Helpers::get_business_settings('app_url_ios_rider'),
+                            ])
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tps-card__foot">
+                <button type="reset" class="btn btn--reset min-w-120px"><i class="tio-refresh"></i> {{ translate('messages.Reset') }}</button>
+                <button type="submit" class="btn btn--primary min-w-120px"><i class="tio-save"></i> {{ translate('Save information') }}</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+    <div id="rider-downloadApp_section"
+         class="custom-offcanvas offcanvas-750 offcanvas-xxl-1120 d-flex flex-column justify-content-between">
+        <form action="{{ route('taxvat.store') }}" method="post">
+            <div>
+                <div
+                    class="custom-offcanvas-header bg--secondary d-flex justify-content-between align-items-center px-3 py-3">
+                    <div class="py-1">
+                        <h3 class="mb-0 line--limit-1">{{ translate('messages.Rider App Download Section Preview') }}</h3>
+                    </div>
+                    <button type="button"
+                            class="btn-close w-25px h-25px border rounded-circle d-center bg--secondary text-dark offcanvas-close fz-15px p-0"
+                            aria-label="Close">
+                        &times;
+                    </button>
+                </div>
+                <div class="custom-offcanvas-body custom-offcanvas-body-100  p-20">
+                    <section class="common-section-view p-xl-5 p-0 bg-white border rounded-10 my-xl-2 mx-xl-2">
+                        <div
+                            class="common-section-inner bg-fafafa p-xxl-4 p-3 d-flex flex-xl-nowrap justify-content-lg-between justify-content-center flex-wrap align-items-center gap-xxl-20">
+                            <div
+                                class="d-flex align-items-center justify-content-xl-start justify-content-center flex-xl-nowrap flex-wrap gap-xxl-20 max-w-650 mb-xxl-0 mb-3">
+                                <div class="selling-thumb min-w-176px max-w-250">
+                                    <img width="180"
+                                         src="{{ $download_rider_app_image?->value
+    ? \App\CentralLogics\Helpers::get_full_url('download_rider_app_section', $download_rider_app_image->value, $download_rider_app_image->storage[0]?->value ?? 'public', 'aspect_1')
+    :asset('/public/assets/admin/img/400x400/rider-dirver.png') }}"
+                                         alt="Google Play" class="object-contain w-100 h-100">
+                                </div>
+                                <div class="mt-xl-0 mt-2 max-w-353px">
+                                    <h2 class="mb-xxl-2 mb-1 fs-24">
+                                        {!! \App\CentralLogics\Helpers::highlightWords($download_rider_app_title?->value ?? 'Ride More. $Earn$ More.') !!}
+                                    </h2>
+                                    @if($download_rider_app_sub_title?->value)
+                                        <p class="text-title fs-12 mb-xxl-4 mb-xl-3 mb-3">
+                                            {!!nl2br($download_rider_app_sub_title?->value)!!}
+                                        </p>
+                                    @else
+                                        <p class="text-title fs-12 mb-xxl-4 mb-xl-3 mb-3">
+                                            {{$download_rider_app_sub_title?->value ?? 'Join 6amMart as a rider and turn every ride into income. Work on your own schedule and get paid faster, every day'}}
+                                        </p>
+                                        <ul class="list-checked d-flex flex-column gap-1 mb-xxl-4 mb-xl-3 mb-3">
+                                            <li class="d-flex fs-14 align-items-center gap-2 text-title fw-medium">
+                                                <img width="16" src="{{asset('public/assets/admin/img/icons/6check.png')}}"
+                                                     alt="check" class="svg">
+                                                {{ translate('Choose your ride – car, bike, or bicycle') }}
+                                            </li>
+                                            <li class="d-flex fs-14 align-items-center gap-2 text-title fw-medium">
+                                                <img width="16" src="{{asset('public/assets/admin/img/icons/6check.png')}}"
+                                                     alt="check" class="svg">
+                                                {{ translate('Earn more with every trip and boost your income') }}
+                                            </li>
+                                            <li class="d-flex fs-14 align-items-center gap-2 text-title fw-medium">
+                                                <img width="16" src="{{asset('public/assets/admin/img/icons/6check.png')}}"
+                                                     alt="check" class="svg">
+                                                {{ translate('Instant payouts & bonus opportunities') }}
+                                            </li>
+                                        </ul>
+                                        <a href="#0" class="btn btn-primary-white base-bg-cmn fs-12 text-white fw-medium">
+                                            {{ translate('Start Earning') }} <i class="tio-arrow-forward pl-1 text-white"></i>
+                                        </a>
+                                    @endif
+
+                                </div>
+                            </div>
+                            <div>
+                                <div class="bg-white py-3 px-sm-5 px-1 rounded-10">
+                                    <div class="mb-20 text-center">
+                                        <h3 class="mb-1">{{ $download_rider_app_main_button_title?->value ?? 'Download the Rider App' }}</h3>
+                                        <p class="mb-0 fs-12">{{ $download_rider_app_main_button_sub_title?->value ?? 'Take control of your rides anywhere.' }}</p>
+                                    </div>
+                                    <div class="scan-wrap max-w-150 mx-auto bg-fafafa mb-3 p-xxl-3 p-2 text-center">
+                                        <div class="scan bg-white d-center border w-80px h-80px mx-auto rounded p-1">
+                                            <img src="{{ asset('/public/assets/admin/img/400x400/app-scan.png') }}"
+                                                 alt="Google Play" class="object-cover w-100 h-100">
+                                        </div>
+                                        <p class="mb-0 fs-12 mt-1 text-center">{{ translate('messages.Scan to Download') }}</p>
+                                    </div>
+                                    <div>
+                                        <div
+                                            class="d-flex justify-content-sm-start justify-content-center flex-sm-nowrap flex-wrap align-items-center gap-x-xl-10 app-manage">
+                                            <a href="#"
+                                               class="btn btn-primary d-flex align-items-center mr-2 px-3 py-2 bg-000 rounded mb-sm-0 mb-1">
+                                                <img width="24" height="24"
+                                                     src="{{ asset('/public/assets/admin/img/icons/playstore.png') }}"
+                                                     alt="Google Play" class="mr-1">
+                                                <div class="text-left">
+                                                    <small class="d-block text-white mb-0 fs-12">{{ translate('Get it on') }}</small>
+                                                    <strong class="d-block text-white fs-14">{{ translate('Google Play') }}</strong>
+                                                </div>
+                                            </a>
+                                            <a href="#"
+                                               class="btn btn-primary d-flex align-items-center px-3 py-2 bg-000 rounded">
+                                                <img width="24" height="24"
+                                                     src="{{ asset('/public/assets/admin/img/icons/apple-icon.png') }}"
+                                                     alt="App Store" class="mr-1">
+                                                <div class="text-left">
+                                                    <small class="d-block text-white mb-0 fs-12">{{ translate('Download ON') }}</small>
+                                                    <strong class="d-block text-white fs-14">App Store</strong>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div id="offcanvasOverlay" class="offcanvas-overlay"></div>
+
+    @include('admin-views.business-settings.landing-page-settings.partial.how-it-work-react')
+@endsection
+
+@push('script_2')
+    <script src="{{asset('public/assets/admin/ckeditor/ckeditor.js')}}"></script>
+    <script>
+        "use strict";
+        $(document).ready(function () {
+            $('.ckeditor').ckeditor();
+        });
+    </script>
+@endpush
