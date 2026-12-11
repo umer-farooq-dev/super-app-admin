@@ -1,0 +1,43 @@
+.tps.shpe .shpe-lang-tabs {
+    margin-bottom: 1.25rem;
+}
+
+.tps.shpe .shpe-media {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.tps.shpe .shpe-media__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    border: 1px dashed var(--tps-border-strong);
+    border-radius: var(--tps-radius);
+    background: var(--tps-surface-muted);
+    text-align: center;
+}
+
+.tps.shpe .shpe-media__label {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--tps-title);
+}
+
+.tps.shpe .shpe-media__item .upload-file_custom {
+    margin-inline: auto;
+}
+
+.tps.shpe .iti {
+    display: block;
+    width: 100%;
+}
+
+@media (min-width: 576px) and (max-width: 991px) {
+    .tps.shpe .shpe-media {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+}

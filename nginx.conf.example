@@ -1,0 +1,132 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# Nginx configuration examples for 6amMart
+#
+# This project supports TWO document-root layouts. Pick the one that matches
+# your hosting setup. Replace example.com, paths, and PHP socket as needed.
+# ═══════════════════════════════════════════════════════════════════════════════
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# OPTION A: Document root = project root (shared-hosting / cPanel layout)
+#
+# The domain points to /path/to/project (where index.php, artisan, .env live).
+# Sensitive directories must be blocked explicitly.
+# ─────────────────────────────────────────────────────────────────────────────
+server {
+    listen 80;
+    server_name example.com;
+
+    root /path/to/project;
+    index index.php;
+
+    charset utf-8;
+
+    # ── Block dot-files / dot-directories (.env, .git, etc.) ──
+    location ~ /\. {
+        deny all;
+        return 403;
+    }
+
+    # ── Block sensitive directories ──
+    location ~ ^/(app|bootstrap|config|database|installation|Modules|node_modules|packages|resources|routes|scripts|tests|vendor)(/|$) {
+        deny all;
+        return 403;
+    }
+
+    # ── Block sensitive storage sub-directories ──
+    location ~ ^/storage/(framework|logs|app/private)(/|$) {
+        deny all;
+        return 403;
+    }
+
+    # ── Block sensitive project files ──
+    location ~ ^/(artisan|composer\.(json|lock|phar)|package(-lock)?\.json|phpunit\.xml|server\.php|modules_statuses\.json|vite-module-loader\.js|i18next-parser\.config\.mjs)$ {
+        deny all;
+        return 403;
+    }
+
+    # ── Serve storage/app/public files directly ──
+    location ^~ /storage/app/public/ {
+        try_files $uri =404;
+    }
+
+    location ^~ /storage/ {
+        rewrite ^/storage/(.+)$ /storage/app/public/$1 last;
+    }
+
+    # ── Serve static assets from public/ ──
+    location /public/ {
+        try_files $uri =404;
+    }
+
+    # ── Main location — route everything through the front controller ──
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    # ── PHP processing ──
+    location ~ \.php$ {
+        fastcgi_pass unix:/var/run/php/php8.2-fpm.sock;  # adjust version/socket
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        include fastcgi_params;
+    }
+
+    access_log off;
+    error_log /var/log/nginx/example.com-error.log error;
+}
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# OPTION B: Document root = public/ folder (standard Laravel / VPS hosting)
+#
+# The domain points to /path/to/project/public. Sensitive directories are
+# already outside the doc root. Only the /public/... URL prefix needs fixing.
+# ─────────────────────────────────────────────────────────────────────────────
+server {
+    listen 80;
+    server_name example.com;
+
+    root /path/to/project/public;
+    index index.php;
+
+    charset utf-8;
+
+    # ── Block dot-files ──
+    location ~ /\. {
+        deny all;
+        return 403;
+    }
+
+    # ── Asset compatibility ──
+    # The app uses asset('public/assets/...') generating URLs like /public/assets/...
+    # Strip the /public prefix so /public/x serves /x from the doc root.
+    location ^~ /public/ {
+        rewrite ^/public/(.*)$ /$1 last;
+    }
+
+    # ── Serve storage files ──
+    # Laravel's storage:link symlink (/storage → ../storage/app/public) should exist.
+    # If not, this rewrite handles it.
+    location ^~ /storage/ {
+        try_files $uri @storage_rewrite;
+    }
+
+    location @storage_rewrite {
+        rewrite ^/storage/(.+)$ /storage/app/public/$1 last;
+    }
+
+    # ── Main location ──
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    # ── PHP processing ──
+    location ~ \.php$ {
+        fastcgi_pass unix:/var/run/php/php8.2-fpm.sock;  # adjust version/socket
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        include fastcgi_params;
+    }
+
+    access_log off;
+    error_log /var/log/nginx/example.com-error.log error;
+}

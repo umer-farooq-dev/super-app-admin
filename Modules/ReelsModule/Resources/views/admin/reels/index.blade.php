@@ -1,0 +1,737 @@
+@extends('layouts.admin.app')
+
+@section('title', translate('Reels list'))
+@section('reels', 'active')
+@section('reels_list', 'active')
+
+@push('css_or_js')
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="stylesheet" href="{{ asset('public/assets/admin/css/third-party-setup.css') }}?v={{ @filemtime(public_path('assets/admin/css/third-party-setup.css')) }}">
+    <link rel="stylesheet" href="{{ asset('public/assets/admin/css/view-pages/reel-details.css') }}?v={{ @filemtime(public_path('assets/admin/css/view-pages/reel-details.css')) }}">
+@endpush
+
+@php
+    $storeLabel = \App\CentralLogics\Helpers::getStoreLabelByModuleType(config('module.current_module_type'));
+    $isServiceModule = config('module.current_module_type') == 'service';
+    $storeInformationLabel = $storeLabel . ' ' . translate('messages.Information');
+    $allStoreReelsListLabel = translate('All') . ' ' . $storeLabel . ' ' . translate('Reels list');
+    $deletedStoreLabel = $storeLabel . ' ' . translate('messages.deleted');
+    $productableLabel = $isServiceModule ? translate('Service') : translate('messages.Product');
+    $orderNowLabel = $isServiceModule ? translate('Book Now') : translate('messages.Order now');
+    $saleCountLabel = $isServiceModule ? translate('Total booking') : translate('Total sale');
+    $saleAmountLabel = $isServiceModule ? translate('Total booking amount') : translate('Total sale amount');
+    $storeVisitLabel = $isServiceModule ? translate('Total Provider visit') : translate('Total store visit');
+@endphp
+
+@section('content')
+    <div class="content container-fluid">
+        <div class="page-header">
+            <h1 class="page-header-title">
+                <i class="tio-play-circle-outlined"></i>
+                <span>{{ translate('Reels list') }}
+                    <span class="badge badge-soft-dark ml-2">{{ $reels->total() }}</span>
+                </span>
+            </h1>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-12">
+                <div class="card card-body">
+                    <h4 class="mb-3">{{ translate('Reels overview') }}</h4>
+                    @php
+                        $change_meta = function ($change) {
+                            if ($change === null) {
+                                return null;
+                            }
+                            $direction = str_starts_with($change, '+') ? 'up' : (str_starts_with($change, '-') ? 'down' : 'flat');
+
+                            return [
+                                'value' => $change,
+                                'color' => ['up' => 'text-success', 'down' => 'text-danger', 'flat' => 'text-muted'][$direction],
+                                'icon' => ['up' => 'tio-trending-up', 'down' => 'tio-trending-down', 'flat' => null][$direction],
+                            ];
+                        };
+                        $sale_amount_card = $overviewCards['sale_amount'];
+                        $sale_card = $overviewCards['sale'];
+                        $sale_amount_change = $change_meta($sale_amount_card['change'] ?? null);
+                        $sale_change = $change_meta($sale_card['change'] ?? null);
+                        $count_cards = array_intersect_key($overviewCards, array_flip(['reels', 'views', 'likes', 'visits']));
+                    @endphp
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="card h-100 border-0 bg-icon-primary rounded">
+                                <div class="card-body text-center d-flex flex-column justify-content-center align-items-center">
+                                    <h2 class="cash--title mb-2">{{ $sale_amount_card['value'] }}</h2>
+                                    <p class="fs-14 text-title mb-1">
+                                        {{ $sale_amount_card['label'] }}
+                                        <i class="tio-info-outined text-info" tabindex="0" data-toggle="tooltip" data-placement="top" title="{{ $sale_amount_card['tooltip'] }}"></i>
+                                    </p>
+                                    @if ($sale_amount_change)
+                                        <p class="fs-12 mb-20 {{ $sale_amount_change['color'] }}">
+                                            @if ($sale_amount_change['icon'])
+                                                <i class="{{ $sale_amount_change['icon'] }}"></i>
+                                            @endif
+                                            {{ $sale_amount_change['value'] }} <span class="text-muted">{{ translate('This week') }}</span>
+                                        </p>
+                                    @endif
+                                    <div class="d-flex align-items-center justify-content-center flex-wrap gap-2 bg-white rounded px-4 py-2">
+                                        <span class="fs-14 text-title">
+                                            {{ $sale_card['label'] }}
+                                            <i class="tio-info-outined text-info" tabindex="0" data-toggle="tooltip" data-placement="top" title="{{ $sale_card['tooltip'] }}"></i>
+                                        </span>
+                                        <strong class="fs-16 text-success">{{ $sale_card['value'] }}</strong>
+                                        @if ($sale_change)
+                                            <span class="fs-12 {{ $sale_change['color'] }}">{{ $sale_change['value'] }}</span>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="row g-3">
+                                @foreach ($count_cards as $card)
+                                    @php
+                                        $card_change = $change_meta($card['change'] ?? null);
+                                    @endphp
+                                    <div class="col-sm-6">
+                                        <div class="resturant-card bg--secondary h-100">
+                                            <h4 class="title {{ $card['color'] }}">{{ $card['value'] }}</h4>
+                                            <div class="subtitle">{{ $card['label'] }}</div>
+                                            @if ($card_change)
+                                                <div class="fs-12 mt-1 {{ $card_change['color'] }}">
+                                                    @if ($card_change['icon'])
+                                                        <i class="{{ $card_change['icon'] }}"></i>
+                                                    @endif
+                                                    {{ $card_change['value'] }} <span class="text-muted">{{ translate('This week') }}</span>
+                                                </div>
+                                            @endif
+                                            <div class="resturant-icon w-45px max-w-1000 h-45px bg-white rounded-circle d-center min-w-45px">
+                                                <i class="{{ $card['icon'] }} fs-20 {{ $card['color'] }}"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header flex-wrap gap-3 border-0 pb-0">
+                        <h4 class="mb-0">{{ translate('messages.Views Trend') }}</h4>
+                        <div class="d-flex gap-2 align-items-center flex-wrap">
+                            <div class="bg-light rounded p-2 d-flex gap-2 align-items-center">
+                                <span class="flex-shrink-0 fs-12"><i class="tio-record fs-16 text-info"></i> {{ translate('messages.Views') }}</span>
+                                <input type="checkbox" class="chart-toggle" data-series="views" checked>
+                            </div>
+                            <div class="bg-light rounded p-2 d-flex gap-2 align-items-center">
+                                <span class="flex-shrink-0 fs-12"><i class="tio-record fs-16 text-success"></i> {{ translate('messages.Likes') }}</span>
+                                <input type="checkbox" class="chart-toggle" data-series="likes" checked>
+                            </div>
+                            <div class="bg-light rounded p-2 d-flex gap-2 align-items-center">
+                                <span class="flex-shrink-0 fs-12"><i class="tio-record fs-16 text-primary"></i> {{ $isServiceModule ? translate('Provider Visits') : translate('Store visits') }}</span>
+                                <input type="checkbox" class="chart-toggle" data-series="visits" checked>
+                            </div>
+                            <div class="bg-light rounded p-2 d-flex gap-2 align-items-center">
+                                <span class="flex-shrink-0 fs-12"><i class="tio-record fs-16 text-warning"></i> {{ $isServiceModule ? translate('Booking') : translate('messages.Sell') }}</span>
+                                <input type="checkbox" class="chart-toggle" data-series="sell" checked>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body px-1 px-sm-2 py-0">
+                        <div id="view-trend-chart"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header border-0 pb-0">
+                        <h4 class="mb-0">{{ translate('Customer engagement') }}</h4>
+                    </div>
+                    <div class="card-body px-0 py-0">
+                        <div id="customer-engagement-pie-chart" class="chartjs-custom mx-auto" style="max-width:400px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header py-1 border-0">
+                        <div class="search--button-wrapper justify-content-end flex-wrap">
+                            <h4 class="flex-grow-1 mb-0">{{ $allStoreReelsListLabel }}</h4>
+                            <form class="search-form min--260" action="{{ route('admin.reels.index') }}" method="GET">
+                                @foreach(request()->except(['search', 'page']) as $key => $value)
+                                    @if(is_array($value))
+                                        @foreach($value as $item)
+                                            <input type="hidden" name="{{ $key }}[]" value="{{ $item }}">
+                                        @endforeach
+                                    @else
+                                        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                                    @endif
+                                @endforeach
+                                <div class="input-group input--group">
+                                    <input id="datatableSearch_" type="search" name="search" class="form-control h--40px"
+                                        placeholder="{{ translate('Search') }}" value="{{ request('search') }}" aria-label="Search">
+                                    <button type="submit" class="btn btn--secondary"><i class="tio-search"></i></button>
+                                </div>
+                            </form>
+
+                            <div class="hs-unfold mr-2">
+                                <a class="btn btn-sm btn-white min-height-40 filter-button-show js-hs-unfold-invoker" href="javascript:;">
+                                    <i class="tio-filter-list mr-1"></i> {{ translate('messages.Filter') }}
+                                    <span class="badge badge-success badge-pill ml-1" id="filter_count">{{ $filterCount ?: '' }}</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive datatable-custom">
+                        <table class="table table-hover table-borderless table-thead-bordered table-nowrap table-align-middle card-table fz--14px text-title table--sticky-actions">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th class="border-0">{{ translate('messages.Reel information') }}</th>
+                                    <th class="border-0">{{ $storeInformationLabel }}</th>
+                                    <th class="border-0">{{ $productableLabel }}</th>
+                                    <th class="col--numeric border-0">{{ translate('Total views') }}</th>
+                                    <th class="col--numeric border-0">{{ translate('Total likes') }}</th>
+                                    <th class="col--numeric border-0">{{ $storeVisitLabel }}</th>
+                                    <th class="col--numeric border-0">{{ $saleCountLabel }}</th>
+                                    <th class="col--numeric border-0">{{ $saleAmountLabel }}</th>
+                                    <th class="border-0">{{ translate('Reel duration') }}</th>
+                                    <th class="text-center border-0">{{ translate('Reels status') }}</th>
+                                    <th class="text-center border-0">{{ translate('messages.Status') }}</th>
+                                    <th class="text-center border-0">{{ translate('messages.Action') }}</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="set-rows">
+                                @forelse ($reels as $reel)
+                                    @php
+                                        $statusClasses = [
+                                            'live' => 'badge-soft-success',
+                                            'upcoming' => 'badge-soft-info',
+                                            'expired' => 'badge-soft-danger',
+                                            'deactivated' => 'badge-soft-warning',
+                                        ];
+                                    @endphp
+                                    <tr>
+                                        <td>
+                                            <a class="media align-items-center offcanvas-trigger" href="javascript:;"
+                                               data-target="#reelsDetailsOffcanvas{{ $reel->id }}" title="{{ $reel->description }}">
+                                                <img class="avatar w-45px h-60px rounded mr-3 onerror-image flex-shrink-0"
+                                                    src="{{ $reel->thumbnail_full_url ?? asset('public/assets/admin/img/160x160/img2.jpg') }}"
+                                                    data-onerror-image="{{ asset('public/assets/admin/img/160x160/img2.jpg') }}" alt="">
+                                                <div class="media-body">
+                                                    <div class="text-title text-wrap line--limit-2 min-w-160 max-w-200px mb-1">
+                                                        {{ $reel->description }}
+                                                    </div>
+                                                    <span class="cell-chips">
+                                                        <span class="cell-chip">#{{ $reel->id }}</span>
+                                                        <small class="text-muted">{{ optional($reel->created_at)->format('d M Y') }}</small>
+                                                    </span>
+                                                </div>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center flex-nowrap min-w-220 overflow-hidden" title="{{ $reel->store?->name }}">
+                                                <img class="avatar avatar-lg rounded-circle border onerror-image flex-shrink-0"
+                                                    src="{{ $reel->store?->logo_full_url ?? asset('public/assets/admin/img/160x160/img2.jpg') }}"
+                                                    data-onerror-image="{{ asset('public/assets/admin/img/160x160/img2.jpg') }}" alt="">
+                                                <div class="ml-3">
+                                                    @if ($reel->store)
+                                                        <a href="{{ route('admin.store.view', $reel->store->id) }}" class="text-wrap line--limit-1 min-w-160 max-w-200px mb-0 text-title d-inline-block">
+                                                            {{ $reel->store?->name }}
+                                                        </a>
+                                                    @else
+                                                        <h5 class="text-wrap line--limit-1 min-w-160 max-w-200px mb-0">
+                                                            {{ $deletedStoreLabel }}
+                                                        </h5>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="cell--truncate max-w-200px">
+                                                <div class="text-title text-wrap line--limit-1 min-w-160"
+                                                     title="{{ $reel->productable?->name }}">
+                                                    {{ $reel->productable?->name ?? translate('messages.N/A') }}
+                                                </div>
+                                                <small class="text-muted">
+                                                    {{ $orderNowLabel }}:
+                                                    {{ $reel->order_now_button ? translate('messages.on') : translate('messages.off') }}
+                                                </small>
+                                            </div>
+                                        </td>
+                                        <td class="col--numeric">{{ $reel->total_views }}</td>
+                                        <td class="col--numeric">{{ $reel->total_likes }}</td>
+                                        <td class="col--numeric">{{ $reel->total_store_visits }}</td>
+                                        <td class="col--numeric">{{ $reel->order_count ?? 0 }}</td>
+                                        <td class="col--numeric">{{ \App\CentralLogics\Helpers::format_currency($reel->total_sale_amount ?? 0) }}</td>
+                                        <td class="text-capitalize">
+                                            @if ($reel->is_always_visible)
+                                                {{ translate('Always visible') }}
+                                            @else
+                                                {{ optional($reel->start_date)->format('d M Y') }} - {{ optional($reel->end_date)->format('d M Y') }}
+                                            @endif
+                                        </td>
+                                        <td class="text-capitalize text-center">
+                                            <span class="badge {{ $statusClasses[$reel->reel_status_label] ?? 'badge-soft-secondary' }}">
+                                                {{ translate('messages.' . ucfirst($reel->reel_status_label)) }}
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <label class="toggle-switch toggle-switch-sm" for="reelStatus{{ $reel->id }}">
+                                                <input type="checkbox"
+                                                    data-id="reelStatus{{ $reel->id }}"
+                                                    data-image-on="{{ asset('public/assets/admin/img/modal/reel-stratus-on.png') }}"
+                                                    data-image-off="{{ asset('public/assets/admin/img/modal/reel-stratus-off.png') }}"
+                                                    data-title-on="{{ translate('messages.Want to turn on the reel?') }}"
+                                                    data-title-off="{{ translate('messages.Want to turn off the reel?') }}"
+                                                    data-text-on="<p>{{ translate('messages.If you turn on the reel, it will be visible to customers.') }}</p>"
+                                                    data-text-off="<p>{{ translate('messages.If you turn off the reel, it will no longer be visible to customers.') }}</p>"
+                                                    class="toggle-switch-input dynamic-checkbox"
+                                                    id="reelStatus{{ $reel->id }}" {{ $reel->status ? 'checked' : '' }}>
+                                                <span class="toggle-switch-label">
+                                                    <span class="toggle-switch-indicator"></span>
+                                                </span>
+                                            </label>
+                                            <form action="{{ route('admin.reels.status', [$reel->id, $reel->status ? 0 : 1]) }}"
+                                                  method="GET" id="reelStatus{{ $reel->id }}_form">
+                                            </form>
+                                        </td>
+                                        <td>
+                                            <div class="btn--container justify-content-center">
+                                                <a class="btn action-btn action-btn--view offcanvas-trigger"
+                                                   href="javascript:;" data-target="#reelsDetailsOffcanvas{{ $reel->id }}" title="{{ translate('messages.View') }}">
+                                                    <i class="tio-visible-outlined"></i>
+                                                </a>
+                                                <a class="btn action-btn action-btn--edit"
+                                                   href="{{ route('admin.reels.edit', $reel->id) }}" title="{{ translate('Edit') }}">
+                                                    <i class="tio-edit"></i>
+                                                </a>
+                                                <a class="btn action-btn action-btn--delete" data-toggle="modal"
+                                                   data-target="#confirmation-deletes-{{ $reel->id }}" title="{{ translate('messages.Delete') }}">
+                                                    <i class="tio-delete-outlined"></i>
+                                                </a>
+                                            </div>
+
+                                            <div class="modal fade" id="confirmation-deletes-{{ $reel->id }}" tabindex="-1" aria-hidden="true">
+                                                <div class="modal-dialog modal-dialog-centered status-warning-modal" role="document">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header px-2 pt-2 border-0">
+                                                            <button type="button"
+                                                                class="close btn btn--reset btn-circle"
+                                                                data-dismiss="modal" aria-label="Close">
+                                                                <span aria-hidden="true" class="tio-clear fs-20 opacity-70"></span>
+                                                            </button>
+                                                        </div>
+                                                            <form action="{{ route('admin.reels.destroy', $reel->id) }}" method="post">
+                                                                @csrf
+                                                                @method('delete')
+
+
+                                                            <div class="modal-body pb-4 pt-0">
+                                                                <div class="max-349 mx-auto mt-2 mb-20">
+                                                                    <div class="text-center">
+                                                                    <img src="{{ asset('public/assets/admin/img/delete.png') }}" alt="icon" class="mb-20">
+                                                                    <h3 class="mb-2 fs-18">{{ translate('Want to delete this reel?') }}</h3>
+                                                                    <p class="text-wrap mb-0">
+                                                                        @if ($reel->reel_status_label == 'live')
+                                                                            {{ translate('This reel is currently live and has engagement. If you delete it, it will no longer be visible to customers.') }}
+                                                                            @else
+                                                                            {{ translate('Please confirm before deleting this reel. This will permanently remove this from the reel list.') }}
+
+                                                                         @endif
+                                                                    </p>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div class="modal-footer justify-content-center border-0 pt-0 pb-4 gap-2">
+                                                                    <button type="submit" class="btn min-w-120px btn-danger min-h-45px"><i class="tio-delete-outlined"></i> {{ translate('Yes, delete') }}</button>
+                                                                    <button type="button" class="btn min-w-120px btn--reset min-h-45px" data-dismiss="modal"><i class="tio-clear-circle-outlined"></i> {{ translate('messages.Cancel') }}</button>
+                                                                </div>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="12">
+                                            <div class="empty--data">
+                                                <img src="{{ asset('public/assets/admin/svg/illustrations/sorry.svg') }}" alt="public">
+                                                <h5>{{ translate('No data found') }}</h5>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @if(count($reels) !== 0)
+                        <hr>
+                    @endif
+                    <div class="page-area">
+                        {!! $reels->links() !!}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="datatableFilterSidebar" class="hs-unfold-content_ sidebar sidebar-bordered sidebar-box-shadow initial-hidden w-500px max-w-100">
+        <div class="card card-lg sidebar-card sidebar-footer-fixed">
+            <div class="card-header">
+                <h4 class="card-header-title">{{ translate('messages.Filter') }}</h4>
+                <a class="js-hs-unfold-invoker_ p-1 rounded-circle btn-sm btn-ghost-dark ml-2 filter-button-hide" href="javascript:;">
+                    <i class="tio-clear tio-lg"></i>
+                </a>
+            </div>
+
+            <form class="card-body sidebar-body sidebar-scrollbar" action="{{ route('admin.reels.index') }}" method="GET" id="reels_filter_form">
+                <input type="hidden" name="search" value="{{ request('search') }}">
+
+                <div class="bg-light rounded p-xxl-20 p-3 mb-3 mb-sm-4">
+                    <label class="form-label">{{ translate('messages.Status') }}</label>
+                    <div class="py-2 px-3 rounded min-h-45px bg-white">
+                        <div class="row g-1">
+                            <div class="col-sm-6">
+                                <label class="custom-control custom-radio mb-0">
+                                    <input type="radio" class="custom-control-input" value="active" name="status_filter" {{ request('status_filter', 'active') === 'active' ? 'checked' : '' }}>
+                                    <span class="custom-control-label fs-12 text-capitalize">{{ translate('messages.Active') }}</span>
+                                </label>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="custom-control custom-radio mb-0">
+                                    <input type="radio" class="custom-control-input" value="inactive" name="status_filter" {{ request('status_filter') === 'inactive' ? 'checked' : '' }}>
+                                    <span class="custom-control-label fs-12 text-capitalize">{{ translate('messages.Inactive') }}</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-light rounded p-xxl-20 p-3 mb-3 mb-sm-4">
+                    <label class="form-label">{{ $storeLabel }}</label>
+                    <select name="store_ids[]" id="store_ids" class="form-control js-select2-custom" multiple="multiple">
+                        @foreach ($stores as $store)
+                            <option value="{{ $store->id }}" data-verified="{{ (int) $store->verified_seller }}" {{ in_array($store->id, array_map('intval', (array) request('store_ids', []))) ? 'selected' : '' }}>
+                                {{ $store->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="bg-light rounded p-xxl-20 p-3 mb-3 mb-sm-4">
+                    <label class="form-label">{{ translate('messages.Reel Status') }}</label>
+                    <div class="py-2 px-3 rounded min-h-45px bg-white">
+                        <div class="row g-1">
+                            @php
+                                $selectedStatuses = (array) request('reel_status', ['all']);
+                            @endphp
+                            @foreach (['all', 'upcoming', 'live', 'expired', 'deactivated'] as $status)
+                                <div class="col-sm-6">
+                                    <label class="custom_checkbox d-flex align-items-center gap-1 flex-grow-1 m-0 pt-2px">
+                                        <input type="checkbox" value="{{ $status }}" name="reel_status[]" {{ in_array($status, $selectedStatuses) ? 'checked' : '' }}>
+                                        <span class="label-text">{{ translate('messages.' . $status) }}</span>
+                                    </label>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-light rounded p-xxl-20 p-3 mb-3 mb-sm-4">
+                    <label class="form-label">{{ translate('Sort by') }}</label>
+                    <div class="py-2 px-3 rounded min-h-45px bg-white">
+                        <div class="row g-1">
+                            @foreach ([
+                                'all' => 'all',
+                                'most_viewed' => 'most_viewed',
+                                'most_liked' => 'most_liked',
+                                'most_store_visit' => 'most_store_visit',
+                            ] as $sortValue => $sortLabel)
+                                <div class="col-sm-6">
+                                    <label class="custom-control custom-radio mb-0">
+                                        <input type="radio" class="custom-control-input" value="{{ $sortValue }}" name="sort_by" {{ request('sort_by', 'all') === $sortValue ? 'checked' : '' }}>
+                                        <span class="custom-control-label fs-12 text-capitalize">{{ $isServiceModule && $sortValue === 'most_store_visit' ? translate('most provider visit') : translate('messages.' . $sortLabel) }}</span>
+                                    </label>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-light rounded p-xxl-20 p-3 mb-3 mb-sm-4">
+                    <div class="d-flex flex-column gap-3 gap-sm-4">
+                        <div>
+                            <label class="form-label">{{ translate('messages.Reel Upload Date') }}</label>
+                            <select name="filter_date" id="filter_date" class="form-control custom-select">
+                                <option value="all_time" {{ request('filter_date', 'all_time') === 'all_time' ? 'selected' : '' }}>{{ translate('All time') }}</option>
+                                <option value="this_week" {{ request('filter_date') === 'this_week' ? 'selected' : '' }}>{{ translate('This week') }}</option>
+                                <option value="this_month" {{ request('filter_date') === 'this_month' ? 'selected' : '' }}>{{ translate('This month') }}</option>
+                                <option value="custom" {{ request('filter_date') === 'custom' ? 'selected' : '' }}>{{ translate('messages.Custom') }}</option>
+                            </select>
+                        </div>
+                        <div id="custom_date_wrapper" class="{{ request('filter_date') === 'custom' ? '' : 'd-none' }}">
+                            <div class="mb-3">
+                                <label class="form-label">{{ translate('Start date') }}</label>
+                                <input type="date" name="start_date" class="form-control" value="{{ request('start_date') }}">
+                            </div>
+                            <div>
+                                <label class="form-label">{{ translate('End date') }}</label>
+                                <input type="date" name="end_date" class="form-control" value="{{ request('end_date') }}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer sidebar-footer">
+                    <div class="row gx-2">
+                        <div class="col">
+                            <a href="{{ route('admin.reels.index') }}" class="btn btn-block btn--reset" id="reset"><i class="tio-refresh"></i> {{ translate('messages.Reset') }}</a>
+                        </div>
+                        <div class="col">
+                            <button type="submit" class="btn btn-block btn-primary"><i class="tio-filter-list"></i> {{ translate('messages.Filter') }}</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @foreach ($reels as $reel)
+        @include('reelsmodule::admin.reels.partials._details_drawer')
+    @endforeach
+    <div id="offcanvasOverlay" class="offcanvas-overlay"></div>
+@endsection
+
+@push('script_2')
+    <script src="{{ asset('public/assets/admin/vendor/apex/apexcharts.min.js') }}"></script>
+    <script>
+        "use strict";
+
+        $(document).ready(function() {
+            $('.js-select2-custom').each(function () {
+                $.HSCore.components.HSSelect2.init($(this));
+            });
+
+            $('.filter-button-show').on('click', function(){
+                $('#datatableFilterSidebar,.hs-unfold-overlay').show(500);
+                $('body').addClass('modal-open');
+            });
+
+            $('.filter-button-hide').on('click', function(){
+                $('#datatableFilterSidebar,.hs-unfold-overlay').hide(500);
+                $('body').removeClass('modal-open');
+            });
+
+            $('#filter_date').on('change', function () {
+                $('#custom_date_wrapper').toggleClass('d-none', $(this).val() !== 'custom');
+            });
+
+            const reelStatusSelector = '#reels_filter_form input[name="reel_status[]"]';
+            const allReelStatusSelector = '#reels_filter_form input[name="reel_status[]"][value="all"]';
+
+            function syncReelStatusAllCheckbox() {
+                const $statusCheckboxes = $(reelStatusSelector).not('[value="all"]');
+                const $allCheckbox = $(allReelStatusSelector);
+                const allSelected = $statusCheckboxes.length > 0 && $statusCheckboxes.length === $statusCheckboxes.filter(':checked').length;
+
+                $allCheckbox.prop('checked', allSelected);
+            }
+
+            $(document).on('change', reelStatusSelector, function () {
+                const value = $(this).val();
+                const isChecked = $(this).is(':checked');
+                const $statusCheckboxes = $(reelStatusSelector).not('[value="all"]');
+                const $allCheckbox = $(allReelStatusSelector);
+
+                if (value === 'all') {
+                    $statusCheckboxes.prop('checked', isChecked);
+                } else if (!isChecked) {
+                    $allCheckbox.prop('checked', false);
+                } else {
+                    syncReelStatusAllCheckbox();
+                }
+            });
+
+            syncReelStatusAllCheckbox();
+
+            $(document).on('click', '.rld-player__poster', function () {
+                const player = $(this).closest('.rld-player');
+                const video = player.find('.rld-player__video').get(0);
+                if (!video) {
+                    return;
+                }
+                player.addClass('is-playing');
+                video.play();
+            });
+
+            $(document).on('click', '.offcanvas-close, #offcanvasOverlay', function () {
+                $('.rld-player').each(function () {
+                    const video = $(this).find('.rld-player__video').get(0);
+                    if (video) {
+                        video.pause();
+                        video.currentTime = 0;
+                    }
+                    $(this).removeClass('is-playing');
+                });
+            });
+        });
+
+        let viewTrendChart = null;
+        let customerEngagementChart = null;
+
+        function formatCompactValue(val) {
+            if (val >= 1000000) {
+                return (val / 1000000).toFixed(1).replace('.0', '') + 'M';
+            }
+
+            if (val >= 1000) {
+                return (val / 1000).toFixed(1).replace('.0', '') + 'K';
+            }
+
+            return String(val);
+        }
+
+        function initViewTrendStatisticsChart(categories = [], chartSeries = {}) {
+            const chartElement = document.getElementById('view-trend-chart');
+            if (!chartElement) return;
+
+            if (viewTrendChart) {
+                viewTrendChart.destroy();
+                viewTrendChart = null;
+            }
+
+            const options = {
+                series: [
+                    { name: 'views', data: chartSeries.views || [] },
+                    { name: 'likes', data: chartSeries.likes || [] },
+                    { name: 'visits', data: chartSeries.visits || [] },
+                    { name: 'sell', data: chartSeries.sell || [] }
+                ],
+                chart: {
+                    height: 350,
+                    type: 'line',
+                    toolbar: { show: false }
+                },
+                colors: ['#3B82F6', '#04BB7B', '#6f42c1', '#F59E0B'],
+                stroke: {
+                    width: 3,
+                    curve: 'smooth'
+                },
+                dataLabels: { enabled: false },
+                legend: { show: false },
+                xaxis: { categories: categories },
+                yaxis: {
+                    min: 0,
+                    tickAmount: 4,
+                    labels: {
+                        formatter: function (val) {
+                            return formatCompactValue(val);
+                        }
+                    }
+                },
+                markers: {
+                    size: 0,
+                    hover: { size: 5 }
+                },
+                grid: { strokeDashArray: 4 },
+                tooltip: {
+                    shared: true,
+                    intersect: false,
+                    y: {
+                        formatter: function (val) {
+                            return formatCompactValue(val);
+                        }
+                    }
+                }
+            };
+
+            viewTrendChart = new ApexCharts(chartElement, options);
+            viewTrendChart.render().then(function () {
+                $('.chart-toggle').each(function () {
+                    if (!$(this).is(':checked')) {
+                        viewTrendChart.toggleSeries($(this).data('series'));
+                    }
+                });
+            });
+        }
+
+        function loadCustomerEngagementPieChart(data = [0, 0, 0, 0]) {
+            const options = {
+                chart: {
+                    type: 'donut',
+                    height: 350
+                },
+                series: data,
+                labels: [
+                    '{{ translate('messages.Views') }}',
+                    '{{ translate('messages.Likes') }}',
+                    '{{ $isServiceModule ? translate('Provider Visits') : translate('Store visits') }}',
+                    '{{ $isServiceModule ? translate('Total booking') : translate('Total sale') }}'
+                ],
+                colors: ['#F59E0B', '#04BB7B', '#3B82F6', '#9929BD'],
+                legend: {
+                    position: 'bottom',
+                    horizontalAlign: 'center'
+                },
+                dataLabels: {
+                    enabled: true,
+                    formatter: function(val) {
+                        return val.toFixed(0) + '%';
+                    }
+                },
+                tooltip: { enabled: true },
+                plotOptions: {
+                    pie: {
+                        donut: {
+                            size: '65%',
+                            labels: {
+                                show: true,
+                                total: {
+                                    show: true,
+                                    label: '{{ translate('messages.Total Engagement') }}',
+                                    formatter: function(w) {
+                                        const total = (w.globals.seriesTotals || []).reduce(function(sum, value) {
+                                            return sum + value;
+                                        }, 0);
+
+                                        return formatCompactValue(total);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+
+            const chartEl = document.querySelector("#customer-engagement-pie-chart");
+            if (!chartEl) return;
+
+            if (customerEngagementChart) {
+                customerEngagementChart.updateSeries(data);
+            } else {
+                customerEngagementChart = new ApexCharts(chartEl, options);
+                customerEngagementChart.render();
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            initViewTrendStatisticsChart(@json($analytics['view_trend_categories']), @json($analytics['chart_series']));
+            loadCustomerEngagementPieChart(@json($analytics['engagement_series']));
+
+            $(document).on('change', '.chart-toggle', function () {
+                if (!viewTrendChart) return;
+                viewTrendChart.toggleSeries($(this).data('series'));
+            });
+        });
+    </script>
+@endpush

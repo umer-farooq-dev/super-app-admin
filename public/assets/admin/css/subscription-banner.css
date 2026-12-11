@@ -1,0 +1,267 @@
+/*
+ * Vendor panel: the free-trial banner (layouts/vendor/partials/_header.blade.php).
+ *
+ * The fixed bar itself keeps its position rules (style.css, and admin-v2.css which pins it past
+ * the sidebar with !important). Here the bar turns into a transparent, click-through gutter and
+ * its inner row becomes a gradient card. Scoped to .free-trial--premium so the other
+ * subscription bars (canceled, plan changed, expired) keep their look.
+ */
+
+.free-trial.free-trial--premium {
+    --ftp-from: #035c37;
+    --ftp-mid: #039d55;
+    --ftp-to: #12c27a;
+    --ftp-ink: #04683e;
+
+    background: transparent !important;
+    padding: 0 24px 20px;
+    pointer-events: none;
+}
+
+.free-trial--premium .inner-div {
+    position: relative;
+    overflow: hidden;
+    align-items: center;
+    padding: 18px 68px 18px 22px;
+    border-radius: 18px;
+    border: 0;
+    background:
+        radial-gradient(60% 120% at 78% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 60%),
+        linear-gradient(115deg, var(--ftp-from) 0%, var(--ftp-mid) 48%, var(--ftp-to) 100%);
+    box-shadow:
+        0 22px 44px -18px rgba(3, 110, 64, 0.65),
+        0 6px 16px -6px rgba(0, 0, 0, 0.18);
+    pointer-events: auto;
+    animation: ftp-enter 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Soft light blobs for depth. */
+.free-trial--premium .inner-div::before {
+    content: "";
+    position: absolute;
+    inset: -40% auto auto -10%;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 65%);
+    pointer-events: none;
+}
+
+/* A slow light sweep across the card. */
+.free-trial--premium .inner-div::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -40%;
+    width: 30%;
+    background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.18) 50%, rgba(255, 255, 255, 0) 100%);
+    transform: skewX(-18deg);
+    animation: ftp-shine 7s ease-in-out 1.2s infinite;
+    pointer-events: none;
+}
+
+.free-trial--premium .inner-div > *:not(.trial-close) {
+    position: relative;
+    z-index: 1;
+}
+
+.free-trial--premium .inner-div .left {
+    align-items: center;
+}
+
+.free-trial--premium .inner-div .left > img {
+    width: 48px;
+    height: 48px;
+    flex: none;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.18));
+}
+
+.free-trial--premium .inner-div .left .left-content {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 14px;
+    line-height: 22px;
+}
+
+.free-trial--premium .inner-div .left .left-content h6 {
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+/* "N days left" pill: frosted glass. */
+.free-trial--premium .btn-2 {
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.12);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    color: #fff;
+    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.free-trial--premium .btn-2:hover,
+.free-trial--premium .btn-2:focus-visible {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.45);
+    box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    color: #fff;
+}
+
+/* Keep the ring white on hover (style.css repaints it for its white hover state). */
+.free-trial--premium .btn-2:hover [stroke="#ffffff"] {
+    stroke: #fff;
+}
+
+.free-trial--premium .btn-2:hover [stroke="#ffffff20"] {
+    stroke: rgba(255, 255, 255, 0.25);
+}
+
+.free-trial--premium .circle-progress-container {
+    width: 28px;
+    height: 28px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* "Choose subscription plan": the main call to action. */
+.free-trial--premium .right .btn-light {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #ffffff 0%, #effcf5 100%);
+    color: var(--ftp-ink);
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(4, 104, 62, 0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.free-trial--premium .right .btn-light i {
+    transition: transform 0.2s ease;
+}
+
+.free-trial--premium .right .btn-light:hover,
+.free-trial--premium .right .btn-light:focus-visible {
+    transform: translateY(-2px);
+    color: var(--ftp-from);
+    background: linear-gradient(180deg, #ffffff 0%, #e3f9ee 100%);
+    box-shadow: 0 14px 26px -10px rgba(0, 0, 0, 0.45), 0 0 0 4px rgba(255, 255, 255, 0.22);
+}
+
+.free-trial--premium .right .btn-light:hover i,
+.free-trial--premium .right .btn-light:focus-visible i {
+    transform: translateX(4px);
+}
+
+.free-trial--premium .right .btn-light:active,
+.free-trial--premium .btn-2:active {
+    transform: translateY(0);
+}
+
+/* Close: a round glass button inside the card. */
+.free-trial--premium .trial-close {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    right: 18px;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 20px;
+    transform: translateY(-50%);
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.25s ease;
+}
+
+.free-trial--premium .trial-close:hover,
+.free-trial--premium .trial-close:focus-visible {
+    background: rgba(255, 255, 255, 0.28);
+    color: #fff;
+    transform: translateY(-50%) rotate(90deg);
+}
+
+[dir="rtl"] .free-trial--premium .inner-div {
+    padding: 18px 22px 18px 68px;
+}
+
+[dir="rtl"] .free-trial--premium .trial-close {
+    right: auto;
+    left: 18px;
+}
+
+[dir="rtl"] .free-trial--premium .right .btn-light:hover i {
+    transform: translateX(-4px);
+}
+
+@keyframes ftp-enter {
+    from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes ftp-shine {
+    0%, 70% {
+        left: -40%;
+    }
+    100% {
+        left: 130%;
+    }
+}
+
+@media screen and (max-width: 575px) {
+    .free-trial.free-trial--premium {
+        padding: 0 12px 12px;
+    }
+
+    .free-trial--premium .inner-div {
+        padding: 16px 56px 16px 16px;
+        border-radius: 14px;
+    }
+
+    .free-trial--premium .inner-div .left > img {
+        width: 40px;
+        height: 40px;
+    }
+
+    .free-trial--premium .trial-close {
+        top: 16px;
+        right: 12px;
+        transform: none;
+    }
+
+    .free-trial--premium .trial-close:hover {
+        transform: rotate(90deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .free-trial--premium .inner-div,
+    .free-trial--premium .inner-div::after {
+        animation: none;
+    }
+
+    .free-trial--premium .btn-2,
+    .free-trial--premium .right .btn-light,
+    .free-trial--premium .right .btn-light i,
+    .free-trial--premium .trial-close {
+        transition: none;
+    }
+}

@@ -1,0 +1,337 @@
+@extends('layouts.admin.app')
+
+@section('title', translate('Email template'))
+@push('css_or_js')
+<link rel="stylesheet" href="{{ asset('public/assets/admin/css/third-party-setup.css') }}?v={{ @filemtime(public_path('assets/admin/css/third-party-setup.css')) }}">
+<link rel="stylesheet" href="{{ asset('public/assets/admin/css/view-pages/email-templates.css') }}?v={{ @filemtime(public_path('assets/admin/css/view-pages/email-templates.css')) }}">
+@endpush
+
+
+@section('content')
+    <div class="content container-fluid tps">
+        <div class="page-header">
+            @include('admin-views.business-settings.email-format-setting.partials.email-template-header')
+            @include('admin-views.business-settings.email-format-setting.partials.admin-email-template-setting-links')
+        </div>
+        <div class="tab-content">
+            <div class="tab-pane fade show active">
+                @php($mail_status=\App\Models\BusinessSetting::where('key','login_mail_status_admin')->first())
+                    @php($mail_status = $mail_status ? json_decode($mail_status->value,true) : '')
+                <div class="tps-card mb-3">
+                    <div class="tps-card__head align-items-center">
+                        <span class="tps-card__brand"><i class="tio-email-outlined"></i></span>
+                        <div class="tps-card__titles">
+                            <h2 class="tps-card__title">{{translate('Receive Login Notification via Mail?')}}</h2>
+                            <p class="tps-card__subtitle">{{ translate('If a user login from their respective system, the Admin gets notified via email.') }}</p>
+                        </div>
+                        <div class="tps-card__aside">
+                            <label class="toggle-switch toggle-switch-sm">
+                                <input type="checkbox" class="status toggle-switch-input dynamic-checkbox"
+                                       data-id="mail-status"
+                                       data-type="status"
+                                       data-image-on='{{asset('/public/assets/admin/img/modal')}}/place-order-on.png'
+                                       data-image-off="{{asset('/public/assets/admin/img/modal')}}/place-order-off.png"
+                                       data-title-on="{{translate('Want to enable Login mail?')}}"
+                                       data-title-off="{{translate('Want to disable Login mail?')}}"
+                                       data-text-on="<p>{{translate('If enabled, Admin will receive an automated email on every login from all users')}}</p>"
+                                       data-text-off="<p>{{translate('If disabled, Admin will not receive an automated email on every login of users')}}</p>"
+                                       id="mail-status" {{$mail_status == '1'?'checked':''}}>
+                                <span class="toggle-switch-label text mb-0">
+                                    <span class="toggle-switch-indicator"></span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                    <form action="{{route('admin.business-settings.email-status',['admin','login',$mail_status == '1'?0:1])}}" method="get" id="mail-status_form">
+                        </form>
+                </div>
+                @php($data=\App\Models\EmailTemplate::where('type','admin')->where('email_type', 'login')->first())
+                @php($template= $template ?? $data?->email_template ?? 2)
+                <form action="{{ route('admin.business-settings.email-setup-update', ['admin','login']) }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    <div class="tps-card tps-card--sticky-foot">
+                        <div class="tps-card__head">
+                            <span class="tps-card__brand"><i class="tio-edit"></i></span>
+                            <div class="tps-card__titles">
+                                <h2 class="tps-card__title">{{ translate('Email content') }}</h2>
+                                <p class="tps-card__subtitle">{{ translate('Edit the text and images on the right; the preview on the left updates as you type.') }}</p>
+                            </div>
+                        </div>
+                        <div class="tps-card__body">
+                            <div class="email-format-wrapper">
+                                <div class="left-content">
+                                    <div class="d-inline-block">
+                                        @include('admin-views.business-settings.email-format-setting.partials.email-template-section')
+                                    </div>
+                                    <div class="card">
+                                        <div class="card-body">
+                                            @include('admin-views.business-settings.email-format-setting.templates.email-format-'.$template)
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="right-content">
+                                    <div class="d-flex flex-wrap justify-content-between __gap-15px mt-2 mb-5">
+                                        @php($data=\App\Models\EmailTemplate::withoutGlobalScope('translate')->where('type','admin')->where('email_type', 'login')->first())
+                                        @php($language = \App\CentralLogics\Helpers::get_business_settings('language', false) ?? null)
+                                        @if($language)
+                                            <ul class="nav nav-tabs m-0 border-0">
+                                                <li class="nav-item">
+                                                    <a class="nav-link lang_link active"
+                                                    href="#"
+                                                    id="default-link">{{translate('Default')}}</a>
+                                                </li>
+                                                @foreach (json_decode($language) as $lang)
+                                                    <li class="nav-item">
+                                                        <a class="nav-link lang_link"
+                                                            href="#"
+                                                            id="{{ $lang }}-link">{{ \App\CentralLogics\Helpers::get_language_name($lang) . ' (' . strtoupper($lang) . ')' }}</a>
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        @endif
+                                        <div class="d-flex justify-content-end">
+                                            <div class="text--primary-2 py-1 d-flex flex-wrap align-items-center py-1" type="button" data-toggle="modal" data-target="#instructions">
+                                                <strong class="mr-2">{{translate('Read Instructions')}}</strong>
+                                                <div class="blinkings">
+                                                    <i class="tio-info-outined"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tps-group">
+                                        <h5 class="tps-group__label">{{translate('Logo')}}</h5>
+                                        <label class="custom-file">
+                                            <input type="file" name="logo" id="mail-logo" class="custom-file-input" accept=".webp, .jpg, .png, .jpeg, .gif, .bmp, .tif, .tiff|image/*">
+                                            <span class="custom-file-label">{{ translate('Choose file') }}</span>
+                                        </label>
+                                    </div>
+                                    <div class="tps-group">
+                                        <h5 class="tps-group__label">{{translate('Header Content')}}</h5>
+                                        @if ($language)
+                                            <div class="__bg-F8F9FC-card default-form lang_form" id="default-form">
+                                                <div class="form-group">
+                                                    <label class="form-label">{{translate('Main Title')}} ({{ translate('Default') }})</label>
+                                                    <input type="text" name="title[]" value="{{ $data?->getRawOriginal('title') }}" data-id="mail-title" placeholder="Order has been placed successfully !" class="form-control">
+                                                </div>
+                                                <div class="form-group mb-0">
+                                                    <label class="form-label">
+                                                        {{ translate('Mail Body Message') }} ({{ translate('Default') }})
+
+                                                    </label>
+                                                    <textarea class="form-control" id="ckeditor" data-id="mail-body" name="body[]">
+                                                        {!! $data?->getRawOriginal('body') !!}
+                                                    </textarea>
+                                                </div>
+                                            </div>
+                                            <input type="hidden" name="lang[]" value="default">
+                                            @foreach(json_decode($language) as $lang)
+                                            <?php
+                                            if($data && count($data['translations'])){
+                                                $translate = [];
+                                                foreach($data['translations'] as $t)
+                                                {
+                                                    if($t->locale == $lang && $t->key=="title"){
+                                                        $translate[$lang]['title'] = $t->value;
+                                                    }
+                                                    if($t->locale == $lang && $t->key=="body"){
+                                                        $translate[$lang]['body'] = $t->value;
+                                                    }
+                                                }
+                                            }
+                                                ?>
+                                                <div class="__bg-F8F9FC-card d-none lang_form" id="{{$lang}}-form">
+                                                    <div class="form-group">
+                                                        <label class="form-label">{{translate('Main Title')}} ({{strtoupper($lang)}})</label>
+                                                        <input type="text" name="title[]" placeholder="Order has been placed successfully !" class="form-control" value="{{$translate[$lang]['title']??''}}">
+                                                    </div>
+                                                    <div class="form-group mb-0">
+                                                        <label class="form-label">
+                                                            {{ translate('Mail Body Message') }} ({{strtoupper($lang)}})
+
+                                                        </label>
+                                                        <textarea class="ckeditor form-control" name="body[]">
+                                                           {!! $translate[$lang]['body']??'' !!}
+                                                        </textarea>
+                                                    </div>
+                                                </div>
+                                                <input type="hidden" name="lang[]" value="{{$lang}}">
+                                            @endforeach
+                                        @else
+                                            <div class="__bg-F8F9FC-card default-form">
+                                                <div class="form-group">
+                                                    <label class="form-label">{{translate('Main Title')}}</label>
+                                                    <input type="text" name="title[]" placeholder="Order has been placed successfully !" class="form-control" data-id="mail-title" value="{{ $data?->getRawOriginal('title') }}">
+                                                </div>
+                                                <div class="form-group mb-0">
+                                                    <label class="form-label">
+                                                        {{ translate('Mail Body Message') }}
+
+                                                    </label>
+                                                    <textarea class="form-control" id="ckeditor" data-id="mail-body" name="body[]">{!! $data?->getRawOriginal('body') !!}</textarea>
+                                                </div>
+                                            </div>
+                                            <input type="hidden" name="lang[]" value="default">
+                                        @endif
+
+                                    </div>
+                                    <div class="tps-group">
+                                        <h5 class="tps-group__label">{{translate('Button content')}}</h5>
+                                        <div class="__bg-F8F9FC-card">
+                                            <div class="row g-3">
+                                                <div class="col-sm-6">
+                                                    @if ($language)
+                                                        <div class="form-group m-0 lang_form default-form">
+                                                            <label class="form-label text-capitalize">
+                                                                {{translate('Button name')}} ({{ translate('Default') }})
+
+                                                            </label>
+                                                            <input type="text" data-id="mail-button" name="button_name[]"  placeholder="{{translate('Ex') . ': ' . translate('Order now')}}" class="form-control h--45px" value="{{ $data?->getRawOriginal('button_name') }}">
+                                                        </div>
+                                                    @foreach(json_decode($language) as $lang)
+                                                    <?php
+                                                    if($data && count($data['translations'])){
+                                                        $translate = [];
+                                                        foreach($data['translations'] as $t)
+                                                        {
+                                                            if($t->locale == $lang && $t->key=="button_name"){
+                                                                $translate[$lang]['button_name'] = $t->value;
+                                                            }
+                                                        }
+                                                        }
+                                                        ?>
+                                                        <div class="form-group m-0 d-none lang_form" id="{{$lang}}-form1">
+                                                            <label class="form-label text-capitalize">
+                                                                {{translate('Button name')}} ({{strtoupper($lang)}})
+
+                                                            </label>
+                                                            <input type="text" name="button_name[]"  placeholder="{{translate('Ex') . ': ' . translate('Order now')}}" class="form-control h--45px" value="{{ $translate[$lang]['button_name']??'' }}">
+                                                        </div>
+                                                    @endforeach
+                                                @else
+                                                <div class="form-group m-0">
+                                                    <label class="form-label text-capitalize">
+                                                        {{translate('Button name')}}
+
+                                                    </label>
+                                                    <input type="text" placeholder="{{translate('Ex') . ': ' . translate('Order now')}}" class="form-control h--45px" name="button_name[]" data-id="mail-button" value="{{ $data?->getRawOriginal('button_name') }}">
+                                                </div>
+                                                @endif
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <div class="form-group m-0">
+                                                        <label class="form-label">
+                                                            {{translate('Redirect Link')}}
+
+                                                        </label>
+                                                        <input type="text" name="button_url" placeholder="{{ translate('Ex') }}: https://www.example.com" class="form-control" value="{{ $data['button_url']??'' }}">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tps-group">
+                                        <h5 class="tps-group__label">{{translate('Footer Content')}}</h5>
+                                        <div class="__bg-F8F9FC-card">
+                                                @if ($language)
+                                                        <div class="form-group lang_form default-form">
+                                                            <label class="form-label">
+                                                                {{translate('Section Text')}} ({{ translate('Default') }})
+                                                            </label>
+                                                            <input type="text" data-id="mail-footer" name="footer_text[]"  placeholder="{{ translate('Please contact us for any queries; we\'re always happy to help.') }}" class="form-control" value="{{ $data?->getRawOriginal('footer_text') }}">
+                                                        </div>
+                                                    @foreach(json_decode($language) as $lang)
+                                                    <?php
+                                                    if($data && count($data['translations'])){
+                                                        $translate = [];
+                                                        foreach($data['translations'] as $t)
+                                                        {
+                                                            if($t->locale == $lang && $t->key=="footer_text"){
+                                                                $translate[$lang]['footer_text'] = $t->value;
+                                                            }
+                                                        }
+                                                        }
+                                                        ?>
+                                                        <div class="form-group d-none lang_form" id="{{$lang}}-form2">
+                                                            <label class="form-label">
+                                                                {{translate('Section Text')}} ({{strtoupper($lang)}})
+                                                            </label>
+                                                            <input type="text" name="footer_text[]"  placeholder="{{ translate('Please contact us for any queries; we\'re always happy to help.') }}" class="form-control" value="{{ $translate[$lang]['footer_text']??'' }}">
+                                                        </div>
+                                                    @endforeach
+                                                @else
+                                                <div class="form-group">
+                                                    <label class="form-label">
+                                                        {{translate('Section Text')}}
+
+                                                    </label>
+                                                    <input type="text" placeholder="{{ translate('Please contact us for any queries; we\'re always happy to help.') }}" class="form-control" name="footer_text[]" data-id="mail-footer" value="{{ $data?->getRawOriginal('footer_text') }}">
+                                                </div>
+                                                @endif
+
+                                                    @include('admin-views.business-settings.email-format-setting.partials.social-media-and-footer-section')
+
+
+
+
+                                                    <div class="form-group mb-0">
+                                                @if ($language)
+                                                        <div class="form-group lang_form default-form">
+                                                            <label class="form-label">
+                                                                {{translate('Copyright Content')}} ({{ translate('Default') }})
+                                                            </label>
+                                                            <input type="text" data-id="mail-copyright" name="copyright_text[]"  placeholder="{{ \App\CentralLogics\Helpers::copyright_placeholder() }}" class="form-control" value="{{ $data?->getRawOriginal('copyright_text') }}">
+                                                        </div>
+                                                    @foreach(json_decode($language) as $lang)
+                                                    <?php
+                                           $translate = [];
+                                           if($data && count($data['translations'])){
+                                                        foreach($data['translations'] as $t)
+                                                        {
+                                                            if($t->locale == $lang && $t->key=="copyright_text"){
+                                                                $translate[$lang]['copyright_text'] = $t->value;
+                                                            }
+                                                        }
+                                                        }
+                                                        ?>
+                                                        <div class="form-group d-none lang_form" id="{{$lang}}-form3">
+                                                            <label class="form-label">
+                                                                {{translate('Copyright Content')}} ({{strtoupper($lang)}})
+                                                            </label>
+                                                            <input type="text" name="copyright_text[]"  placeholder="{{ \App\CentralLogics\Helpers::copyright_placeholder() }}" class="form-control" value="{{ $translate[$lang]['copyright_text']??'' }}">
+                                                        </div>
+                                                    @endforeach
+                                                @else
+                                                <div class="form-group">
+                                                    <label class="form-label">
+                                                        {{translate('Copyright Content')}}
+
+                                                    </label>
+                                                    <input type="text" placeholder="{{ \App\CentralLogics\Helpers::copyright_placeholder() }}" class="form-control" name="copyright_text[]" data-id="mail-copyright" value="{{ $data?->getRawOriginal('copyright_text') }}">
+                                                </div>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+                                    </div>
+                            </div>
+                        </div>
+                        <div class="tps-card__foot">
+                            <button type="reset" id="reset_btn" class="btn btn--reset min-w-120px"><i class="tio-refresh"></i> {{ translate('messages.Reset') }}</button>
+                            <button type="submit" class="btn btn--primary min-w-120px"><i class="tio-save"></i> {{ translate('Save information') }}</button>
+                        </div>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+
+
+        @include('admin-views.business-settings.email-format-setting.partials.email-template-instructions')
+
+    </div>
+
+@endsection
+@push('script_2')
+    <script src="{{asset('public/assets/admin/ckeditor/ckeditor.js')}}"></script>
+    <script src="{{ asset('public/assets/admin/js/view-pages/email-templates.js') }}?v={{ @filemtime(public_path('assets/admin/js/view-pages/email-templates.js')) }}"></script>
+@endpush

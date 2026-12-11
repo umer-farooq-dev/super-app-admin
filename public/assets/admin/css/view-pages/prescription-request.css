@@ -1,0 +1,356 @@
+.rx-thumb {
+    width: 40px;
+    height: 52px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid #e7eaf3;
+}
+
+.rx-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.rx-customer {
+    min-width: 140px;
+    max-width: 220px;
+    padding-inline-end: 12px;
+}
+
+.rx-customer--wide {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+}
+
+.rx-customer-name {
+    overflow-wrap: anywhere;
+}
+
+.rx-info {
+    background: #f7f8fa;
+    border-radius: 8px;
+    padding: 12px 16px;
+}
+
+.rx-panel {
+    background: #f7f8fa;
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.rx-card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+/* The builder's flex columns carry min-w-0 so long names truncate, but that utility lives in
+   pharmacy-item.css, which this page does not load -- without it the text refused to shrink and
+   pushed the stepper and delete button out of the card. */
+#rx-offer-builder .min-w-0 {
+    min-width: 0;
+}
+
+/* A picked medicine: image, details, then quantity + delete. When the card is too narrow for
+   all three, the controls drop to their own line instead of overflowing. */
+.rx-line-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.rx-line-row > .min-w-0 {
+    flex: 1 1 120px;
+}
+
+.rx-line-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+/* Offer line (_offer-line.blade.php): name, bold price, then "per <unit>" muted. */
+.rx-line__name {
+    font-size: 13px;
+    color: #334257;
+}
+
+.rx-line__price {
+    margin-top: 2px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1e2a3b;
+    line-height: 1.3;
+}
+
+.rx-line__was {
+    margin-left: 4px;
+    font-size: 12px;
+    font-weight: 400;
+    color: #8a94a6;
+}
+
+.rx-line__unit {
+    font-size: 12px;
+    color: #8a94a6;
+    line-height: 1.3;
+}
+
+.rx-line__qty {
+    flex: 0 0 auto;
+    min-width: 28px;
+    padding: 2px 8px;
+    border: 1px solid #e7eaf3;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334257;
+}
+
+.rx-line-img {
+    width: 44px;
+    height: 44px;
+    border-radius: 6px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+/* Summary facts: label | value rows, a hairline between them, and the delivery group set off
+   by a rule of its own. */
+.rx-facts {
+    margin: 0;
+}
+
+.rx-facts--group {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e7eaf3;
+}
+
+.rx-facts__row {
+    display: grid;
+    grid-template-columns: minmax(96px, 38%) minmax(0, 1fr);
+    gap: 12px;
+    padding: 5px 0;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.rx-facts__row dt {
+    margin: 0;
+    font-weight: 400;
+    color: #8a94a6;
+}
+
+.rx-facts__row dd {
+    margin: 0;
+    color: #334257;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+/* Image slider: every image is fitted into one fixed frame, so neither the box nor its arrows
+   move as the slides change. */
+.rx-slider {
+    --rx-frame-height: 300px;
+}
+
+.rx-slider__frame {
+    position: relative;
+    height: var(--rx-frame-height);
+    background: #eef1f5;
+    border: 1px solid #e7eaf3;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.rx-slide,
+.rx-slide__link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.rx-slide.d-none {
+    display: none !important;
+}
+
+.rx-slide__link {
+    cursor: zoom-in;
+}
+
+.rx-slide img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.rx-download {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+
+.rx-nav {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 0;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
+}
+
+.rx-nav:disabled {
+    opacity: .35;
+    cursor: default;
+}
+
+.rx-nav--prev {
+    left: 8px;
+}
+
+.rx-nav--next {
+    right: 8px;
+}
+
+.rx-slider__count {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(17, 24, 39, .6);
+    color: #fff;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.rx-slider__thumbs {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+}
+
+.rx-slider__thumb {
+    flex: 0 0 auto;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    background: #eef1f5;
+    overflow: hidden;
+    opacity: .7;
+}
+
+.rx-slider__thumb.is-active {
+    border-color: var(--primary, #107980);
+    opacity: 1;
+}
+
+.rx-slider__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.rx-picker {
+    position: relative;
+}
+
+.rx-picker-results {
+    position: absolute;
+    z-index: 20;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    max-height: 340px;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .12);
+    padding: 8px;
+}
+
+.rx-picker-results--up {
+    top: auto;
+    bottom: calc(100% + 4px);
+}
+
+.rx-result {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
+    border: 1px solid #eef0f4;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    cursor: pointer;
+}
+
+.rx-result:hover {
+    background: #f7f8fa;
+}
+
+.rx-result.is-disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.rx-result-group {
+    font-size: 12px;
+    font-weight: 600;
+    margin: 6px 4px;
+}
+
+.rx-stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #e7eaf3;
+    border-radius: 6px;
+}
+
+.rx-stepper button {
+    border: 0;
+    background: transparent;
+    width: 28px;
+    height: 28px;
+}
+
+.rx-stepper span {
+    min-width: 28px;
+    text-align: center;
+}
+
+.rx-remove {
+    color: #ff6d6d;
+    border: 1px solid #ff6d6d;
+    background: transparent;
+    border-radius: 6px;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 auto;
+}
+
+.rx-pane-body {
+    padding-bottom: 96px;
+}

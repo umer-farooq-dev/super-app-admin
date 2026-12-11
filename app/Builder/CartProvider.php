@@ -1,0 +1,424 @@
+<?php
+
+namespace App\Builder;
+
+use App\CentralLogics\Helpers;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use App\Services\Item\ItemService;
+use App\Http\Resources\Common\Item\CartProductResource;
+use App\Models\Cart;
+use App\Models\Item;
+use App\Models\ItemCampaign;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Validation\ValidationException;
+use Modules\Builder\Contracts\CartProvider as CartProviderContract;
+use Modules\Builder\Services\StorefrontContext;
+use Modules\Builder\ValueObjects\StorefrontScope;
+use App\Builder\Support\PharmacyStorefront;
+
+class CartProvider implements CartProviderContract
+{
+    private const MODEL_MAP = [
+        'Item'         => Item::class,
+        'ItemCampaign' => ItemCampaign::class,
+    ];
+
+    public function __construct(private StorefrontContext $context) {}
+
+    public function list(): array
+    {
+        $this->healMissingStoreId();
+        $rows = $this->baseQuery()->get();
+
+        if ($scope = $this->pharmacyScope()) {
+            $rows->load('item');
+            PharmacyStorefront::overlay($scope, $rows->pluck('item'));
+        }
+
+        $rows = $rows->map(fn ($row) => $this->formatRow($row))->values()->all();
+        return $this->withTotals($rows);
+    }
+
+    private function healMissingStoreId(): void
+    {
+        [$shopperId, $isGuest, $moduleId, $storeId] = $this->shopperContext();
+        if ($shopperId === null || $moduleId === null || $storeId === null) {
+            return;
+        }
+
+        // A medicine has no store, so a pharmacy row without carts.store_id cannot be matched
+        // to this one; pharmacy rows are always written with it (add() below, and the app's cart).
+        if ($this->pharmacyScope()) {
+            return;
+        }
+
+        $ids = Cart::query()
+            ->where('user_id', $shopperId)
+            ->where('is_guest', $isGuest)
+            ->where('module_id', $moduleId)
+            ->whereNull('store_id')
+            ->whereHasMorph(
+                'item',
+                [Item::class, ItemCampaign::class],
+                fn ($q) => $q->where('store_id', $storeId),
+            )
+            ->pluck('id');
+
+        if ($ids->isNotEmpty()) {
+            Cart::query()->whereIn('id', $ids)->update(['store_id' => (int) $storeId]);
+        }
+    }
+
+    public function add(array $payload): array
+    {
+        [$shopperId, $isGuest, $moduleId, $storeId] = $this->shopperContext();
+        $modelClass = $this->resolveModel($payload['model']);
+        $itemId     = (int) $payload['item_id'];
+        $item       = $modelClass::find($itemId);
+
+        if (!$item) {
+            throw ValidationException::withMessages(['item_id' => translate('No data found')]);
+        }
+
+        if ($pharmacyScope = $this->pharmacyScope()) {
+            // A medicine belongs to no store; this store sells it when it has an active listing.
+            // The listing's stock and cart limit then apply, not the catalogue row's.
+            if ($modelClass !== Item::class || ! PharmacyStorefront::sells($pharmacyScope, $itemId)) {
+                throw ValidationException::withMessages(['item_id' => __('Item does not belong to this store')]);
+            }
+            PharmacyStorefront::overlay($pharmacyScope, [$item]);
+        } elseif ((int) ($item->store_id ?? 0) !== (int) $storeId) {
+            throw ValidationException::withMessages(['item_id' => __('Item does not belong to this store')]);
+        }
+
+        $variation = $this->arrayPayload($payload['variation'] ?? []);
+        $addOnIds = \array_values($this->arrayPayload($payload['add_on_ids'] ?? []));
+        $addOnQtys = \array_values($this->arrayPayload($payload['add_on_qtys'] ?? []));
+        $qtyDelta = \max(1, (int) ($payload['quantity'] ?? 1));
+        $priceDelta = (float) ($payload['price'] ?? 0);
+
+        $existing = $this->findMatchingLine($shopperId, $isGuest, $moduleId, $itemId, $modelClass, $variation, $addOnIds, $addOnQtys);
+
+        if ($existing) {
+            $newQty = (int) $existing->quantity + $qtyDelta;
+            $this->assertQtyAllowed($item, $newQty);
+            $existing->quantity = $newQty;
+            $existing->price    = (float) $existing->price + $priceDelta;
+            $existing->save();
+        } else {
+            $this->assertQtyAllowed($item, $qtyDelta);
+            $cart = new Cart;
+            $cart->user_id = $shopperId;
+            $cart->is_guest = $isGuest;
+            $cart->module_id = $moduleId;
+            $cart->store_id = (int) $storeId;
+            $cart->item_id = $itemId;
+            $cart->item_type = $modelClass;
+            $cart->quantity = $qtyDelta;
+            $cart->price = $priceDelta;
+            $cart->variation   = \json_encode($variation);
+            $cart->add_on_ids  = \json_encode($addOnIds);
+            $cart->add_on_qtys = \json_encode($addOnQtys);
+            $cart->save();
+            $item->carts()->save($cart);
+        }
+
+        return $this->list();
+    }
+
+    public function update(int $cartId, array $payload): array
+    {
+        [$shopperId, $isGuest, $moduleId, $storeId] = $this->shopperContext();
+        $cart = $this->ownedRow($cartId, $shopperId, $isGuest, $moduleId, $storeId);
+
+        $modelClass = $this->normalizeStoredItemType($cart->item_type);
+        $item       = $modelClass::find($cart->item_id);
+        if (!$item) {
+            throw ValidationException::withMessages(['cart_id' => __('Cart item not found')]);
+        }
+
+        if ($pharmacyScope = $this->pharmacyScope()) {
+            PharmacyStorefront::overlay($pharmacyScope, [$item]);
+        }
+
+        $variation = \array_key_exists('variation', $payload)
+            ? $this->arrayPayload($payload['variation'] ?? [])
+            : ($this->decodeJson($cart->variation));
+        $addOnIds = \array_key_exists('add_on_ids', $payload)
+            ? \array_values($this->arrayPayload($payload['add_on_ids'] ?? []))
+            : \array_values($this->decodeJson($cart->add_on_ids));
+        $addOnQtys = \array_key_exists('add_on_qtys', $payload)
+            ? \array_values($this->arrayPayload($payload['add_on_qtys'] ?? []))
+            : \array_values($this->decodeJson($cart->add_on_qtys));
+
+        $newQty = \max(1, (int) ($payload['quantity'] ?? $cart->quantity));
+        $this->assertQtyAllowed($item, $newQty);
+
+        $cart->quantity    = $newQty;
+        $cart->variation   = \json_encode($variation);
+        $cart->add_on_ids  = \json_encode($addOnIds);
+        $cart->add_on_qtys = \json_encode($addOnQtys);
+        if (\array_key_exists('price', $payload)) {
+            $cart->price = (float) $payload['price'];
+        }
+        $cart->save();
+
+        return $this->list();
+    }
+
+    public function remove(int $cartId): array
+    {
+        [$shopperId, $isGuest, $moduleId, $storeId] = $this->shopperContext();
+        $this->ownedRow($cartId, $shopperId, $isGuest, $moduleId, $storeId)->delete();
+        return $this->list();
+    }
+
+    public function clear(): array
+    {
+        $this->baseQuery()->get()->each->delete();
+        return $this->list();
+    }
+
+    public function count(): int
+    {
+        return $this->baseQuery()->count();
+    }
+
+    /* ─── query helpers ───────────────────────────────────── */
+
+    private function baseQuery()
+    {
+        [$shopperId, $isGuest, $moduleId, $storeId] = $this->shopperContext();
+
+        if ($shopperId === null || $moduleId === null || $storeId === null) {
+            return Cart::query()->whereRaw('1 = 0');
+        }
+
+        $query = Cart::query()
+            ->where('user_id', $shopperId)
+            ->where('is_guest', $isGuest)
+            ->where('module_id', $moduleId);
+
+        return $this->whereThisStore($query, (int) $storeId);
+    }
+
+    /**
+     * A cart row belongs to this storefront when its item is this store's. A medicine has no
+     * store of its own, so a pharmacy row is matched on the store the row was added for.
+     */
+    private function whereThisStore($query, int $storeId)
+    {
+        if ($this->pharmacyScope()) {
+            return $query->where('carts.store_id', $storeId);
+        }
+
+        return $query->whereHasMorph(
+            'item',
+            [Item::class, ItemCampaign::class],
+            fn ($q) => $q->where('store_id', $storeId),
+        );
+    }
+
+    private function pharmacyScope(): ?StorefrontScope
+    {
+        $scope = $this->context->getScope();
+
+        return PharmacyStorefront::isPharmacy($scope) ? $scope : null;
+    }
+
+    private function ownedRow(int $cartId, int $shopperId, int $isGuest, int $moduleId, int $storeId): Cart
+    {
+        $cart = $this->whereThisStore(
+            Cart::query()
+                ->where('id', $cartId)
+                ->where('user_id', $shopperId)
+                ->where('is_guest', $isGuest)
+                ->where('module_id', $moduleId),
+            $storeId,
+        )->first();
+
+        if (!$cart) {
+            throw ValidationException::withMessages(['cart_id' => __('Cart item not found')]);
+        }
+        return $cart;
+    }
+
+    private function findMatchingLine(int $shopperId, int $isGuest, int $moduleId, int $itemId, string $modelClass, array $variation, array $addOnIds, array $addOnQtys): ?Cart
+    {
+        $needle = $this->variationMatchKey($variation);
+
+        return Cart::query()
+            ->where('user_id', $shopperId)
+            ->where('is_guest', $isGuest)
+            ->where('module_id', $moduleId)
+            ->where('item_id', $itemId)
+            ->whereIn('item_type', $this->itemTypeAliases($modelClass))
+            // One medicine id is shared by every pharmacy, so a line is only this store's own.
+            ->when($this->pharmacyScope(), fn ($query) => $query->where('carts.store_id', (int) $this->context->getStoreId()))
+            ->get()
+            ->first(function ($row) use ($needle, $addOnIds, $addOnQtys) {
+                return $this->variationMatchKey($this->decodeJson($row->variation)) === $needle
+                    && $this->decodeJson($row->add_on_ids)  == $addOnIds
+                    && $this->decodeJson($row->add_on_qtys) == $addOnQtys;
+            });
+    }
+
+    private function variationMatchKey(array $variation): string
+    {
+        $normalized = \array_map(static function ($entry) {
+            if (!\is_array($entry)) return $entry;
+            $copy = $entry;
+            unset($copy['price'], $copy['stock'], $copy['oldPrice'], $copy['discountPercent'], $copy['inStock']);
+            return $copy;
+        }, $variation);
+
+        return \json_encode($normalized) ?: '';
+    }
+
+    private function tracksStock($itemModel): bool
+    {
+        $moduleType = $itemModel?->module?->module_type;
+
+        return $moduleType ? (bool) config("module.{$moduleType}.stock", false) : false;
+    }
+
+    private function remainingStock($itemModel, array $variation): int
+    {
+        if (!$itemModel || !$this->tracksStock($itemModel)) {
+            return 0;
+        }
+
+        $type = $variation[0]['type'] ?? null;
+        if ($type !== null) {
+            foreach ($this->decodeJson($itemModel->getAttributes()['variations'] ?? null) as $combo) {
+                if (\is_array($combo) && (string) ($combo['type'] ?? '') === (string) $type) {
+                    return (int) ($combo['stock'] ?? 0);
+                }
+            }
+        }
+
+        return (int) ($itemModel->getAttributes()['stock'] ?? 0);
+    }
+
+    /* ─── formatting ──────────────────────────────────────── */
+
+    private function formatRow(Cart $row): array
+    {
+        $variation = $this->decodeJson($row->variation);
+        $addOnIds  = $this->decodeJson($row->add_on_ids);
+        $addOnQtys = $this->decodeJson($row->add_on_qtys);
+
+        $itemModel = $row->item;
+        $formatted = $itemModel ? $this->formatCartItem($itemModel, $variation, $addOnIds, $addOnQtys) : null;
+
+        return [
+            'id'          => $row->id,
+            'item_id'     => $row->item_id,
+            'item_type'   => $row->item_type === ItemCampaign::class ? 'ItemCampaign' : 'Item',
+            'price'       => (float) $row->price,
+            'quantity'    => (int) $row->quantity,
+            'variation'   => $variation,
+            'add_on_ids'  => $addOnIds,
+            'add_on_qtys' => $addOnQtys,
+            'item'        => $formatted,
+            'tracksStock' => $this->tracksStock($itemModel),
+            'stock'       => $this->remainingStock($itemModel, $variation),
+        ];
+    }
+
+    private function withTotals(array $rows): array
+    {
+        $count    = \count($rows);
+        $quantity = 0;
+        $subtotal = 0.0;
+        foreach ($rows as $r) {
+            $quantity += (int) $r['quantity'];
+            $subtotal += (float) $r['price'];
+        }
+        return [
+            'items'  => $rows,
+            'totals' => [
+                'count'    => $count,
+                'quantity' => $quantity,
+                'subtotal' => \round($subtotal, $this->context->getDigitAfterDecimalPoint()),
+            ],
+        ];
+    }
+
+    /* ─── small helpers ───────────────────────────────────── */
+
+    private function shopperContext(): array
+    {
+        return [
+            (int) $this->context->getShopperId(),
+            $this->context->shopperIsGuestFlag(),
+            $this->context->getModuleId(),
+            $this->context->getStoreId(),
+        ];
+    }
+
+    private function resolveModel(string $alias): string
+    {
+        if (!isset(self::MODEL_MAP[$alias])) {
+            throw ValidationException::withMessages(['model' => __('Invalid item model')]);
+        }
+        return self::MODEL_MAP[$alias];
+    }
+
+    private function normalizeStoredItemType(?string $stored): string
+    {
+        if ($stored === ItemCampaign::class || $stored === 'ItemCampaign') {
+            return ItemCampaign::class;
+        }
+        return Item::class;
+    }
+
+    private function itemTypeAliases(string $modelClass): array
+    {
+        return $modelClass === ItemCampaign::class
+            ? [ItemCampaign::class, 'ItemCampaign']
+            : [Item::class, 'Item'];
+    }
+
+    private function assertQtyAllowed(Model $item, int $qty): void
+    {
+        $max = (int) ($item->maximum_cart_quantity ?? 0);
+        if ($max > 0 && $qty > $max) {
+            throw ValidationException::withMessages([
+                'quantity' => __('messages.Maximum cart quantity exceeded'),
+            ]);
+        }
+
+        if ($this->pharmacyScope() && $qty > (int) ($item->stock ?? 0)) {
+            throw ValidationException::withMessages([
+                'quantity' => (int) ($item->stock ?? 0) > 0
+                    ? translate('Left in stock').': '.(int) $item->stock
+                    : translate('Out of stock'),
+            ]);
+        }
+    }
+
+    private function arrayPayload($value): array
+    {
+        return \is_array($value) ? $value : [];
+    }
+
+    private function decodeJson($value): array
+    {
+        if (\is_array($value)) {
+            return $value;
+        }
+        if (\is_string($value) && $value !== '') {
+            $decoded = \json_decode($value, true);
+            return \is_array($decoded) ? $decoded : [];
+        }
+        return [];
+    }
+
+    private function formatCartItem(Model $item, array $variation, array $addOnIds, array $addOnQtys): array
+    {
+        app(ItemService::class)->loadCartProductRelations(new EloquentCollection([$item]));
+
+        return (new CartProductResource($item, $variation, $addOnIds, $addOnQtys))->toArray(request());
+    }
+}

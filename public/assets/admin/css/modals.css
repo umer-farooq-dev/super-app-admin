@@ -1,0 +1,265 @@
+.modal-content {
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 24px 48px -12px rgba(16, 24, 40, 0.24);
+}
+
+.modal-header.modal-header--pro {
+    --mdl-ink: var(--tbl-text, #334257);
+    --mdl-muted: var(--tbl-text-muted, #7c8ba1);
+    --mdl-rule: var(--tbl-row-rule, #eef2f5);
+    --mdl-surface: #f7f9fb;
+    --mdl-accent: var(--primary-clr, #107980);
+    --mdl-accent-rgb: var(--primary-clr-rgb, 16, 121, 128);
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 1.125rem 1.5rem;
+    border-block-end: 1px solid var(--mdl-rule);
+    border-start-start-radius: 16px;
+    border-start-end-radius: 16px;
+    background-color: #fff;
+}
+
+.modal-header--pro .modal-header__icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: 10px;
+    background-color: rgba(var(--mdl-accent-rgb), 0.1);
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--mdl-accent);
+}
+
+.modal-header--pro .modal-title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--mdl-ink);
+}
+
+.modal-header--pro > .modal-title,
+.modal-header--pro > div:not(.modal-header__icon) {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+}
+
+.modal-header--pro .modal-title + p,
+.modal-header--pro .modal-title + small,
+.modal-header--pro .modal-title + span {
+    margin: 0.125rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--mdl-muted);
+}
+
+.modal-header--pro .modal-header__close {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    inline-size: 36px;
+    block-size: 36px;
+    margin: 0;
+    margin-inline-start: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: var(--mdl-surface);
+    font-size: 1rem;
+    line-height: 1;
+    color: var(--mdl-muted);
+    text-shadow: none;
+    opacity: 1;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.modal-header--pro .modal-header__close:hover,
+.modal-header--pro .modal-header__close:focus-visible {
+    background: var(--mdl-rule);
+    color: var(--mdl-ink);
+    opacity: 1;
+}
+
+.modal-header--pro ~ .modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    border-block-start: 1px solid var(--tbl-row-rule, #eef2f5);
+}
+
+.modal-header--pro ~ .modal-footer > * {
+    margin: 0;
+}
+
+@media (max-width: 575.98px) {
+    .modal-header.modal-header--pro {
+        gap: 0.75rem;
+        padding: 1rem;
+    }
+
+    .modal-header--pro .modal-header__icon {
+        inline-size: 2.25rem;
+        block-size: 2.25rem;
+        font-size: 1.125rem;
+    }
+
+    .modal-header--pro ~ .modal-footer {
+        padding-inline: 1rem;
+    }
+}
+
+.modal-header:not(.modal-header--pro) > .close:not([class*="__close"]) {
+    display: grid;
+    place-items: center;
+    inline-size: 32px;
+    block-size: 32px;
+    padding: 0;
+    margin: 0;
+    margin-inline-start: auto;
+    border-radius: 50%;
+    background-color: #f0f2f5;
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--tbl-text-muted, #7c8ba1);
+    text-shadow: none;
+    opacity: 1;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.modal-header:not(.modal-header--pro) > .close:not([class*="__close"]):hover,
+.modal-header:not(.modal-header--pro) > .close:not([class*="__close"]):focus-visible {
+    background-color: var(--tbl-row-rule, #e4e9ef);
+    color: var(--tbl-text, #334257);
+    opacity: 1;
+}
+
+.sfa-modal__dialog {
+    max-width: 452px;
+}
+
+.sfa-modal .modal-header.modal-header--pro {
+    --mdl-accent: var(--danger-dark, #cb2020);
+    --mdl-accent-rgb: var(--bs-danger-rgb, 255, 64, 64);
+}
+
+.sfa-modal__icon {
+    position: relative;
+}
+
+.sfa-modal__icon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 0 rgba(var(--mdl-accent-rgb), 0.4);
+    animation: sfa-modal-pulse 2s ease-out infinite;
+}
+
+@keyframes sfa-modal-pulse {
+    70%,
+    100% {
+        box-shadow: 0 0 0 10px rgba(var(--mdl-accent-rgb), 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sfa-modal__icon::after {
+        animation: none;
+    }
+}
+
+.sfa-modal__body {
+    padding: 1.25rem 1.5rem;
+}
+
+.sfa-modal__message {
+    margin: 0;
+    padding: 0.8125rem 1rem;
+    border-radius: 12px;
+    border-inline-start: 3px solid var(--danger-clr, #ff6d6d);
+    background-color: #fff4f4;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--danger-dark, #cb2020);
+}
+
+.sfa-modal__message:empty {
+    display: none;
+}
+
+.sfa-modal__kv {
+    margin-block-start: 1rem;
+    border: 1px solid var(--tbl-row-rule, #eef2f5);
+    border-radius: 12px;
+}
+
+.sfa-modal__message:empty + .sfa-modal__kv {
+    margin-block-start: 0;
+}
+
+.sfa-modal__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.625rem 1rem;
+}
+
+.sfa-modal__row + .sfa-modal__row {
+    border-block-start: 1px solid var(--tbl-row-rule, #eef2f5);
+}
+
+.sfa-modal__row:has(.sfa-modal__value:empty) {
+    display: none;
+}
+
+.sfa-modal__label {
+    flex: 0 0 auto;
+    font-size: 0.8125rem;
+    color: var(--tbl-text-muted, #7c8ba1);
+}
+
+.sfa-modal__value {
+    min-inline-size: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--tbl-text, #334257);
+    text-align: end;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 575.98px) {
+    .sfa-modal__body {
+        padding-inline: 1rem;
+    }
+}
+
+/* Warning rather than alarm (QA Vendor-67): the same shape, in the theme's warning colour. The red
+   `.sfa-modal` accent is for something that has gone wrong for good; a payment that did not go
+   through is something to act on. Overrides the accent variables only, so the pulse, the rows and
+   the spacing above are shared. Four classes deep to beat `.sfa-modal .modal-header.modal-header--pro`. */
+.sfa-modal.sfa-modal--warning .modal-header.modal-header--pro {
+    --mdl-accent: var(--warning-clr, #ff7500);
+    --mdl-accent-rgb: 255, 117, 0;
+}
+
+.sfa-modal--warning .sfa-modal__message {
+    border-inline-start-color: var(--warning-clr, #ff7500);
+    background-color: #fff7ed;
+    color: #9a4a00;
+}
+
+/* The plain sentence under the rows: what to do next. */
+.sfa-modal__advice {
+    margin: 1rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--tbl-text-muted, #7c8ba1);
+}

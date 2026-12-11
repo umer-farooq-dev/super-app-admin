@@ -1,0 +1,163 @@
+@extends('layouts.admin.app')
+@section('title',translate('Withdraw information view'))
+@push('css_or_js')
+    <link href="{{ asset('public/assets/admin/vendor/datatables/dataTables.bootstrap4.min.css') }}" rel="stylesheet">
+    <link href="{{asset('public/assets/admin/css/croppie.css')}}" rel="stylesheet">
+
+@endpush
+
+@section('content')
+<div class="content container-fluid">
+    <div class="page-header">
+        <h1 class="page-header-title">
+            <span class="page-header-icon">
+                <img src="{{asset('public/assets/admin/img/withdraw.png')}}" alt="">
+            </span>
+            <span>
+                {{translate($vendor.'_withdraw_information')}}
+            </span>
+        </h1>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-4">
+                            <h5 class="d-flex __gap-5px text-capitalize">
+                                <span>{{translate('Amount')}}</span>
+                                <span>:</span>
+                                <span>{{\App\CentralLogics\Helpers::format_currency($wr->amount)}}</span>
+                            </h5>
+                            <h5 class="d-flex __gap-5px">
+                                <span>{{ translate('messages.Request time') }}</span><span>:</span><span>{{$wr->created_at}}</span>
+                            </h5>
+                        </div>
+                        <div class="col-4">
+                            <div class="d-flex __gap-5px">
+                                <span>{{ translate('messages.Note') }}</span><span>:</span><span> {{translate($wr->transaction_note)}}</span>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            @if ($wr->approved== 0)
+                                <button type="button" class="btn btn-success float-right" data-toggle="modal"
+                                        data-target="#exampleModal">{{translate('messages.Proceed')}}
+                                    <i class="tio-arrow-forward"></i>
+                                </button>
+                            @else
+                                <div class="text-center float-right text-capitalize">
+                                    @if($wr->approved==1)
+                                        <label class="badge badge-success p-2 rounded-bottom">
+                                            {{translate('Approved')}}
+                                        </label>
+                                    @else
+                                        <label class="badge badge-danger p-2 rounded-bottom">
+                                            {{translate('Denied')}}
+                                        </label>
+                                    @endif
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+        @if ($wr->method)
+        <div class="col-md-4">
+            <div class="card min-height-260px">
+                <div class="card-header">
+                    <h3 class="h3 mb-0 text-capitalize">{{ $wr->method->method_name }} </h3>
+                    <i class="tio tio-dollar-outlined"></i>
+                </div>
+                <div class="card-body">
+                    <div class="col-md-8 mt-2">
+                    @forelse(json_decode($wr->withdrawal_method_fields, true) as $key=> $item)
+                    <h5 class="text-capitalize "> {{  translate($key) }}: {{$item}}</h5>
+                    @empty
+                    <h5 class="text-capitalize"> {{translate('No data found')}}</h5>
+                    @endforelse
+                    </div>
+                </div>
+            </div>
+        </div>
+        @endif
+        @if($wr->vendor && $wr->vendor->stores[0])
+            <div class="col-md-4">
+                <div class="card min-height-260">
+                    <div class="card-header">
+                        <h3 class="h3 mb-0">{{translate($vendor.'_info')}}</h3>
+                        <i class="tio tio-shop-outlined"></i>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="d-flex __gap-5px"><span>{{translate($vendor)}}</span> <span>:</span> <span>{{$wr->vendor->stores[0]->name}}</span></h5>
+                        <h5 class="d-flex __gap-5px"><span>{{translate('Phone')}}</span> <span>:</span> <span>{{$wr->vendor?->stores->first()?->contact}}</span></h5>
+                        <h5 class="d-flex __gap-5px"><span>{{translate('messages.Address')}}</span> <span>:</span> <span>{{$wr->vendor?->stores->first()?->address}}</span></h5>
+                        <h5 class="text-capitalize badge badge-success d-flex __gap-5px"><span>{{translate('messages.balance')}}</span> <span>:</span> <span>{{$wr->vendor?->wallet?->balance}}</span></h5>
+                    </div>
+                </div>
+            </div>
+        @endif
+        <div class="col-md-4">
+            <div class="card min-height-260">
+                <div class="card-header">
+                    <h3 class="h3 mb-0 "> {{translate('Owner information')}}</h3>
+                    <i class="tio tio-user-big-outlined"></i>
+                </div>
+                <div class="card-body">
+                    @if ($wr->vendor)
+                        <h5 class="d-flex __gap-5px"><span>{{translate('Name')}}</span> <span>:</span> <span>{{$wr->vendor->f_name}} {{$wr->vendor->l_name}}</span></h5>
+                        <h5 class="d-flex __gap-5px"><span>{{translate('messages.email')}}</span> <span>:</span> <span>{{$wr->vendor->email}}</span></h5>
+                        <h5 class="d-flex __gap-5px"><span>{{translate('Phone')}}</span> <span>:</span> <span>{{$wr->vendor->phone}}</span></h5>
+                    @else
+                        <h5>{{translate('messages.'.$vendor.' deleted!')}}</h5>
+                    @endif
+
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+             aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header modal-header--pro">
+                        <span class="modal-header__icon" aria-hidden="true"><i class="tio-money-vs"></i></span>
+                        <h5 class="modal-title" id="exampleModalLabel">{{translate('Withdraw request process')}}</h5>
+                        <button type="button" class="close modal-header__close" data-dismiss="modal" aria-label="Close"><span class="tio-clear" aria-hidden="true"></span></button>
+                    </div>
+                    <form action="{{route('admin.transactions.store.withdraw_status',[$wr->id])}}" method="POST">
+                        @csrf
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">{{translate('messages.request')}}:</label>
+                                <select name="approved" class="custom-select" id="inputGroupSelect02">
+                                    <option value="1">{{translate('Approve')}}</option>
+                                    <option value="2">{{translate('Deny')}}</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="message-text" class="col-form-label">{{translate('Note about transaction or request')}}:</label>
+                                <textarea class="form-control" name="note" id="message-text"></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal"><i class="tio-clear"></i> {{translate('messages.Close')}}</button>
+                            <button type="submit" class="btn btn-primary"><i class="tio-checkmark-circle-outlined"></i> {{translate('messages.Submit')}}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@endsection
+
+@push('script')
+
+@endpush

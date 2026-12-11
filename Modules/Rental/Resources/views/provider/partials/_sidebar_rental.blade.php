@@ -1,0 +1,567 @@
+<div id="sidebarMain" class="d-none">
+    <aside
+        class="js-navbar-vertical-aside navbar navbar-vertical-aside navbar-vertical navbar-vertical-fixed navbar-expand-xl navbar-bordered">
+        <div class="navbar-vertical-container">
+            <div class="navbar-brand-wrapper justify-content-between">
+
+                @php($store_data = \App\CentralLogics\Helpers::get_store_data())
+                <a class="navbar-brand" href="{{ route('vendor.dashboard') }}" aria-label="Front">
+                    <img class="navbar-brand-logo initial--36  onerror-image"
+                        data-onerror-image="{{ asset('public/assets/admin/img/160x160/img2.jpg') }}"
+                        src="{{ $store_data->logo_full_url }}" alt="Logo">
+                    <img class="navbar-brand-logo-mini initial--36 onerror-image"
+                        data-onerror-image="{{ asset('public/assets/admin/img/160x160/img2.jpg') }}"
+                        src="{{ $store_data->logo_full_url }}" alt="Logo">
+                </a>
+
+                
+                <button type="button"
+                    class="js-navbar-vertical-aside-toggle-invoker navbar-vertical-aside-toggle btn btn-icon btn-xs btn-ghost-dark">
+                    <i class="tio-clear tio-lg"></i>
+                </button>
+
+                <div class="navbar-nav-wrap-content-left">
+                    
+                    <button type="button" class="js-navbar-vertical-aside-toggle-invoker close">
+                        <i class="tio-first-page navbar-vertical-aside-toggle-short-align" data-toggle="tooltip"
+                            data-placement="right" title="Collapse"></i>
+                        <i class="tio-last-page navbar-vertical-aside-toggle-full-align"
+                            data-template='<div class="tooltip d-none d-sm-block" role="tooltip"><div class="arrow"></div><div class="tooltip-inner"></div></div>'></i>
+                    </button>
+                    
+                </div>
+
+            </div>
+
+            <div class="navbar-vertical-content text-capitalize bg--005555" id="navbar-vertical-content">
+                <form class="sidebar--search-form">
+                    <div class="search--form-group">
+                        <button type="button" class="btn"><i class="tio-search"></i></button>
+                        <input type="text" class="form-control form--control"
+                            placeholder="{{ translate('Search menu') }}" id="search-sidebar-menu">
+                    </div>
+                </form>
+                <ul class="navbar-nav navbar-nav-lg nav-tabs">
+                    
+                    @if (\App\CentralLogics\Helpers::employee_module_permission_check('dashboard'))
+                    <li class="navbar-vertical-aside-has-menu {{ Request::is('vendor-panel/provider-dashboard*') ? 'active' : '' }}">
+                        <a class="js-navbar-vertical-aside-menu-link nav-link" href="{{ route('vendor.providerDashboard') }}"
+                            title="{{ translate('Dashboard') }}">
+                            <i class="tio-home-vs-1-outlined nav-icon"></i>
+                            <span class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate">
+                                {{ translate('Dashboard') }}
+                            </span>
+                        </a>
+                    </li>
+                    @endif
+
+                    <?php
+                    // Supplied by RentalServiceProvider's view composer, shared with the v2
+                    // partial. The query below is the fallback for a render outside that
+                    // composer and is byte-identical to the composed one.
+                    if (!isset($tripCount)) {
+                    $tripCount = Illuminate\Support\Facades\DB::select("SELECT
+                            COUNT(*) AS total_trips,
+                            COALESCE(SUM(CASE WHEN scheduled = 1 THEN 1 ELSE 0 END), 0) AS scheduled_trips,
+                            COALESCE(SUM(CASE WHEN trip_status = 'pending' THEN 1 ELSE 0 END), 0) AS pending_trips,
+                            COALESCE(SUM(CASE WHEN trip_status = 'confirmed' THEN 1 ELSE 0 END), 0) AS confirmed_trips,
+                            COALESCE(SUM(CASE WHEN trip_status = 'ongoing' THEN 1 ELSE 0 END), 0) AS ongoing_trips,
+                            COALESCE(SUM(CASE WHEN trip_status = 'completed' THEN 1 ELSE 0 END), 0) AS completed_trips,
+                            COALESCE(SUM(CASE WHEN trip_status = 'canceled' THEN 1 ELSE 0 END), 0) AS canceled_trips,
+                            COALESCE(SUM(CASE WHEN trip_status = 'payment_failed' THEN 1 ELSE 0 END), 0) AS payment_failed_trips
+                        FROM trips
+                        WHERE provider_id = :provider_id", ['provider_id' => \App\CentralLogics\Helpers::get_store_id()]);
+
+                    $tripCount = (array) $tripCount[0];
+                    }
+                    ?>
+
+                    @if (\App\CentralLogics\Helpers::employee_module_permission_check('trip'))
+                        <li class="nav-item">
+                            <small class="nav-subtitle">{{ translate('messages.Trip management') }}</small>
+                            <small class="tio-more-horizontal nav-subtitle-replacer"></small>
+                        </li>
+
+                        <li
+                            class="navbar-vertical-aside-has-menu {{ Request::is('vendor-panel/trip*') ? 'active' : '' }}">
+                            <a class="js-navbar-vertical-aside-menu-link nav-link nav-link-toggle" href="javascript:"
+                                title="{{ translate('messages.Trips') }}">
+                                <i class="tio-taxi nav-icon"></i>
+                                <span class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate">
+                                    {{ translate('messages.Trips') }}
+                                </span>
+                            </a>
+                            <ul class="js-navbar-vertical-aside-submenu nav nav-sub">
+                                <li class="nav-item {{ request()->status == 'all' ? 'active' : '' }}">
+                                    <a class="nav-link" href="{{ route('vendor.trip.list') }}?status=all"
+                                        title="{{ translate('All trips') }}">
+                                        <span class="tio-circle nav-indicator-icon"></span>
+                                        <span class="text-truncate sidebar--badge-container">
+                                            {{ translate('All') }}
+                                            <span class="badge badge-soft-info badge-pill ml-1">
+                                                {{ $tripCount['total_trips'] }}
+                                            </span>
+                                        </span>
+                                    </a>
+                                </li>
+                                <li class="nav-item {{ request()->status == 'scheduled' ? 'active' : '' }}">
+                                    <a class="nav-link" href="{{ route('vendor.trip.list') }}?status=scheduled"
+                                        title="{{ translate('messages.Scheduled trips') }}">
+                                        <span class="tio-circle nav-indicator-icon"></span>
+                                        <span class="text-truncate sidebar--badge-container">
+                                            {{ translate('Scheduled') }}
+                                            <span class="badge badge-soft-info badge-pill ml-1">
+                                                {{ $tripCount['scheduled_trips'] }}
+                                            </span>
+                                        </span>
+                                    </a>
+                                </li>
+                                <li class="nav-item {{ request()->status == 'pending' ? 'active' : '' }} @yield('pending')">
+                                    <a class="nav-link " href="{{ route('vendor.trip.list') }}?status=pending"
+                                        title="{{ translate('messages.Pending trips') }}">
+                                        <span class="tio-circle nav-indicator-icon"></span>
+                                        <span class="text-truncate sidebar--badge-container">
+                                            {{ translate('Pending') }}
+                                            <span class="badge badge-soft-info badge-pill ml-1">
+                                                {{ $tripCount['pending_trips'] }}
+                                            </span>
+                                        </span>
+                                    </a>
+                                </li>
+
+                                <li class="nav-item {{ request()->status == 'confirmed' ? 'active' : '' }}  @yield('confirmed')">
+                                    <a class="nav-link " href="{{ route('vendor.trip.list') }}?status=confirmed"
+                                        title="{{ translate('messages.Confirmed trips') }}">
+                                        <span class="tio-circle nav-indicator-icon"></span>
+                                        <span class="text-truncate sidebar--badge-container">
+                                            {{ translate('messages.confirmed') }}
+                                            <span class="badge badge-soft-info badge-pill ml-1">
+                                                {{  $tripCount['confirmed_trips'] }}
+                                            </span>
+                                        </span>
+                                    </a>
+                                </li>
+                                <li class="nav-item {{ request()->status == 'ongoing' ? 'active' : '' }} @yield('ongoing')">
+                                    <a class="nav-link " href="{{ route('vendor.trip.list') }}?status=ongoing"
+                                        title="{{ translate('messages.Ongoing trips') }}">
+                                        <span class="tio-circle nav-indicator-icon"></span>
+                                        <span class="text-truncate sidebar--badge-container">
+                                            {{ translate('Ongoing') }}
+                                            <span class="badge badge-soft-info badge-pill ml-1">
+                                                {{  $tripCount['ongoing_trips'] }}
+                                            </span>
+                                        </span>
+                                    </a>
+                                </li>
+                                <li class="nav-item {{ request()->status == 'completed' ? 'active' : '' }} @yield('completed')">
+                                    <a class="nav-link text-capitalize"
+                                        href="{{ route('vendor.trip.list') }}?status=completed"
+                                        title="{{ translate('messages.Completed trips') }}">
+                                        <span class="tio-circle nav-indicator-icon"></span>
+                                        <span class="text-truncate sidebar--badge-container">
+                                            {{ translate('messages.Completed') }}
+                                            <span class="badge badge-soft-success badge-pill ml-1">
+                                                {{  $tripCount['completed_trips'] }}
+                                            </span>
+                                        </span>
+                                    </a>
+                                </li>
+                                <li class="nav-item {{ request()->status == 'canceled' ? 'active' : '' }} @yield('canceled')">
+                                    <a class="nav-link " href="{{ route('vendor.trip.list') }}?status=canceled"
+                                        title="{{ translate('messages.Canceled trips') }}">
+                                        <span class="tio-circle nav-indicator-icon"></span>
+                                        <span class="text-truncate sidebar--badge-container">
+                                            {{ translate('Canceled') }}
+                                            <span class="badge badge-soft-danger  badge-pill ml-1">
+                                                {{  $tripCount['canceled_trips'] }}
+                                            </span>
+                                        </span>
+                                    </a>
+                                </li>
+                                <li class="nav-item {{ request()->status == 'payment_failed' ? 'active' : '' }}  @yield('payment_failed')">
+                                    <a class="nav-link "
+                                        href="{{ route('vendor.trip.list') }}?status=payment_failed"
+                                        title="{{ translate('messages.Payment failed trips') }}">
+                                        <span class="tio-circle nav-indicator-icon"></span>
+                                        <span class="text-truncate sidebar--badge-container text-capitalize">
+                                            {{ translate('Payment failed') }}
+                                            <span class="badge badge-soft-danger  badge-pill ml-1">
+                                                {{  $tripCount['payment_failed_trips'] }}
+                                            </span>
+                                        </span>
+                                    </a>
+                                </li>
+
+                            </ul>
+                        </li>
+                        
+                    @endif
+
+                    @if (\App\CentralLogics\Helpers::employee_module_permission_check('vehicle'))
+                        <li class="nav-item">
+                            <small class="nav-subtitle">{{ translate('Vehicle management') }}</small>
+                            <small class="tio-more-horizontal nav-subtitle-replacer"></small>
+                        </li>
+                        <li
+                            class="navbar-vertical-aside-has-menu {{ Request::is('vendor-panel/vehicle/*') ? 'active' : '' }}">
+                            <a class="js-navbar-vertical-aside-menu-link nav-link nav-link-toggle" href="javascript:"
+                                title="{{ translate('Vehicle setup') }}">
+                                <i class="tio-car nav-icon"></i>
+                                <span
+                                    class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate text-capitalize">{{ translate('Vehicle setup') }}</span>
+                            </a>
+                            <ul class="js-navbar-vertical-aside-submenu nav nav-sub">
+                                <li
+                                    class="nav-item {{ Request::is('vendor-panel/vehicle/create')  ? 'active' : '' }}">
+                                    <a class="nav-link " href="{{ route('vendor.vehicle.create') }}"
+                                        title="{{ translate('messages.Create new') }}">
+                                        <span class="tio-circle nav-indicator-icon"></span>
+                                        <span class="text-truncate">{{ translate('messages.Create new') }}</span>
+                                    </a>
+                                </li>
+                                <li
+                                    class="nav-item {{ Request::is('vendor-panel/vehicle/list') || Request::is('vendor-panel/vehicle/details/*')|| Request::is('vendor-panel/vehicle/update/*') ? 'active' : '' }}">
+                                    <a class="nav-link " href="{{ route('vendor.vehicle.list') }}"
+                                        title="{{ translate('Vehicle list') }}">
+                                        <span class="tio-circle nav-indicator-icon"></span>
+                                        <span class="text-truncate">{{ translate('messages.list') }}</span>
+                                    </a>
+                                </li>
+                                <li
+                                    class="nav-item {{ Request::is('vendor-panel/vehicle/bulk-import') ? 'active' : '' }}">
+                                    <a class="nav-link " href="{{ route('vendor.vehicle.bulk_import') }}"
+                                        title="{{ translate('Bulk import') }}">
+                                        <span class="tio-circle nav-indicator-icon"></span>
+                                        <span
+                                            class="text-truncate text-capitalize">{{ translate('Bulk import') }}</span>
+                                    </a>
+                                </li>
+                                <li
+                                    class="nav-item {{ Request::is('vendor-panel/vehicle/bulk-export') ? 'active' : '' }}">
+                                    <a class="nav-link " href="{{ route('vendor.vehicle.bulk-export-index') }}"
+                                        title="{{ translate('Bulk export') }}">
+                                        <span class="tio-circle nav-indicator-icon"></span>
+                                        <span
+                                            class="text-truncate text-capitalize">{{ translate('Bulk export') }}</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <li
+                            class="navbar-vertical-aside-has-menu {{ Request::is('vendor-panel/vehicle-category*') ? 'active' : '' }}">
+                            <a class="js-navbar-vertical-aside-menu-link nav-link"
+                                href="{{ route('vendor.vehicle_category.list') }}"
+                                title="{{ translate('Category list') }}">
+                                <i class="tio-category nav-icon"></i>
+                                <span class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate">
+                                    {{ translate('Categories') }}
+                                </span>
+                            </a>
+                        </li>
+
+                        <li class="navbar-vertical-aside-has-menu {{ Request::is('vendor-panel/vehicle-brand*') ? 'active' : '' }}">
+                            <a class="js-navbar-vertical-aside-menu-link nav-link"
+                                href="{{ route('vendor.vehicle_brand.list') }}" title="{{ translate('Brand list') }}">
+                                <i class="tio-medal nav-icon"></i>
+                                <span class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate">
+                                    {{ translate('messages.Brands') }}
+                                </span>
+                            </a>
+                        </li>
+                    @endif
+
+                    @if (\App\CentralLogics\Helpers::employee_module_permission_check('driver'))
+                    
+                        <li class="nav-item">
+                            <small class="nav-subtitle"
+                                title="{{ translate('messages.Driver section') }}">{{ translate('messages.Driver section') }}</small>
+                            <small class="tio-more-horizontal nav-subtitle-replacer"></small>
+                        </li>
+                        <li
+                            class="navbar-vertical-aside-has-menu {{ Request::is('vendor-panel/driver/create') ? 'active' : '' }}">
+                            <a class="js-navbar-vertical-aside-menu-link nav-link"
+                                href="{{ route('vendor.driver.create') }}"
+                                title="{{ translate('messages.Add driver') }}">
+                                <i class="tio-running nav-icon"></i>
+                                <span class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate">
+                                    {{ translate('messages.Add driver') }}
+                                </span>
+                            </a>
+                        </li>
+
+                        <li
+                            class="navbar-vertical-aside-has-menu {{ Request::is('vendor-panel/driver/list') || Request::is('vendor-panel/driver/details/*') || Request::is('vendor-panel/driver/update/*') ? 'active' : '' }}">
+                            <a class="js-navbar-vertical-aside-menu-link nav-link"
+                                href="{{ route('vendor.driver.list') }}" title="{{ translate('messages.Driver') }}">
+                                <i class="tio-filter-list nav-icon"></i>
+                                <span class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate">
+                                    {{ translate('Driver list') }}
+                                </span>
+                            </a>
+                        </li>
+                    @endif
+
+                    @if (\App\CentralLogics\Helpers::employee_module_permission_check('marketing'))
+                        <li class="nav-item">
+                            <small class="nav-subtitle">{{ translate('Marketing section') }}</small>
+                            <small class="tio-more-horizontal nav-subtitle-replacer"></small>
+                        </li>
+
+                        <li
+                            class="navbar-vertical-aside-has-menu {{ Request::is('vendor-panel/rental-coupon*') ? 'active' : '' }}">
+                            <a class="js-navbar-vertical-aside-menu-link nav-link"
+                                href="{{ route('vendor.rental_coupon.list') }}"
+                                title="{{ translate('messages.coupons') }}">
+                                <i class="tio-ticket nav-icon"></i>
+                                <span
+                                    class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate">{{ translate('messages.coupons') }}</span>
+                            </a>
+                        </li>
+                        <li
+                            class="navbar-vertical-aside-has-menu {{ Request::is('vendor-panel/rental-banner*') ? 'active' : '' }}">
+                            <a class="js-navbar-vertical-aside-menu-link nav-link"
+                                href="{{ route('vendor.rental_banner.list') }}"
+                                title="{{ translate('messages.banners') }}">
+                                <i class="tio-image nav-icon"></i>
+                                <span
+                                    class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate">{{ translate('messages.banners') }}</span>
+                            </a>
+                        </li>
+                    @endif
+
+                    @if (
+                        addon_published_status('ReelsModule')
+                        && \App\CentralLogics\Helpers::employee_module_permission_check('reels')
+                        && \App\CentralLogics\Helpers::get_business_settings('vendor_can_upload_reels')
+                        && \Modules\ReelsModule\Support\ReelModuleConfig::isAllowedType(\App\CentralLogics\Helpers::get_store_data()?->module?->module_type)
+                    )
+                        <li class="nav-item">
+                            <small class="nav-subtitle">{{ translate('Reels management') }}</small>
+                            <small class="tio-more-horizontal nav-subtitle-replacer"></small>
+                        </li>
+                        <li class="navbar-vertical-aside-has-menu @yield('vendor_reels_create')">
+                            <a class="js-navbar-vertical-aside-menu-link nav-link"
+                                href="{{ route('vendor.reels.create') }}"
+                                title="{{ translate('Create reels') }}">
+                                <i class="tio-video-camera-outlined nav-icon"></i>
+                                <span class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate">{{ translate('Create reels') }}</span>
+                            </a>
+                        </li>
+                        <li class="navbar-vertical-aside-has-menu @yield('vendor_reels')">
+                            <a class="js-navbar-vertical-aside-menu-link nav-link"
+                                href="{{ route('vendor.reels.index') }}"
+                                title="{{ translate('Reels list') }}">
+                                <i class="tio-format-bullets nav-icon"></i>
+                                <span class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate">{{ translate('Reels list') }}</span>
+                            </a>
+                        </li>
+                    @endif
+
+                    <li class="nav-item">
+                        <small class="nav-subtitle"
+                            title="{{ translate('Business section') }}">{{ translate('Business section') }}</small>
+                        <small class="tio-more-horizontal nav-subtitle-replacer"></small>
+                    </li>
+
+                    @if (\App\CentralLogics\Helpers::employee_module_permission_check('store_setup'))
+                        <li
+                            class="nav-item {{ Request::is('vendor-panel/business-settings/store-setup') ? 'active' : '' }}">
+                            <a class="nav-link " href="{{ route('vendor.business-settings.store-setup') }}"
+                                title="{{ translate('Provider configuration') }}">
+                                <span class="tio-settings nav-icon"></span>
+                                <span class="text-truncate">{{ translate('Provider configuration') }}</span>
+                            </a>
+                        </li>
+                    @endif
+
+                    @if (\App\CentralLogics\Helpers::employee_module_permission_check('notification_setup'))
+                    <li
+                        class="navbar-vertical-aside-has-menu {{ Request::is('vendor-panel/business-settings/notification-setup') ? 'active' : '' }}">
+                        <a class="nav-link " href="{{ route('vendor.business-settings.notification-setup') }}"
+                            title="{{ translate('Notification setup') }}">
+                            <span class="tio-notifications nav-icon"></span>
+                            <span class="text-truncate">{{ translate('Notification setup') }}</span>
+                        </a>
+                    </li>
+                    @endif
+
+                    @if (\App\CentralLogics\Helpers::employee_module_permission_check('my_shop'))
+                        <li
+                            class="navbar-vertical-aside-has-menu {{ Request::is('vendor-panel/store/*') ? 'active' : '' }}">
+                            <a class="js-navbar-vertical-aside-menu-link nav-link"
+                                href="{{ route('vendor.shop.view') }}"
+                                title="{{ translate('messages.My shop') }}">
+                                <i class="tio-home nav-icon"></i>
+                                <span class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate">
+                                    {{ translate('messages.My shop') }}
+                                </span>
+                            </a>
+                        </li>
+                    @endif
+
+                    @if (\App\CentralLogics\Helpers::employee_module_permission_check('business_plan'))
+                    <li class="navbar-vertical-aside-has-menu @yield('subscriberList')">
+                        <a class="js-navbar-vertical-aside-menu-link nav-link"
+                            href="{{ route('vendor.subscriptionackage.subscriberDetail') }}"
+                            title="{{ translate('My subscription') }}">
+                            <i class="tio-crown nav-icon"></i>
+                            <span class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate">
+                                {{ translate('My business plan') }}
+                            </span>
+                        </a>
+                    </li>
+                    @endif
+
+                    {{-- No wallet here: it is the vendor's, one per vendor and no store wallet (plan
+                         decision #17), so it is on the Business sidebar only. --}}
+
+                    @if ($canReviews || \App\CentralLogics\Helpers::employee_module_permission_check('chat'))
+                        <li class="nav-item">
+                            <small class="nav-subtitle"
+                                title="{{ translate('Customer engagement') }}">{{ translate('Customer engagement') }}</small>
+                            <small class="tio-more-horizontal nav-subtitle-replacer"></small>
+                        </li>
+                    @endif
+
+                    @if ($canReviews)
+                        <li
+                            class="navbar-vertical-aside-has-menu {{ Request::is('vendor-panel/rental-reviews') ? 'active' : '' }}">
+                            <a class="js-navbar-vertical-aside-menu-link nav-link"
+                                href="{{ route('vendor.rental.reviews') }}" title="{{ translate('messages.Reviews') }}">
+                                <i class="tio-star-outlined nav-icon"></i>
+                                <span class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate">
+                                    {{ translate('messages.Reviews') }}
+                                </span>
+                            </a>
+                        </li>
+                    @endif
+
+                    @if (\App\CentralLogics\Helpers::employee_module_permission_check('chat'))
+                        <li
+                            class="navbar-vertical-aside-has-menu {{ Request::is('vendor-panel/message*') ? 'active' : '' }}">
+                            <a class="js-navbar-vertical-aside-menu-link nav-link"
+                                href="{{ route('vendor.message.list') }}"
+                                title="{{ translate('messages.Chat') }}">
+                                <i class="tio-chat nav-icon"></i>
+                                <span class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate">
+                                    {{ translate('messages.Chat') }}
+                                </span>
+                            </a>
+                        </li>
+                    @endif
+
+                    @if (\App\CentralLogics\Helpers::employee_module_permission_check('report') || \App\CentralLogics\Helpers::employee_module_permission_check('expense_report') || \App\CentralLogics\Helpers::employee_module_permission_check('disbursement_report'))
+                        <li class="nav-item">
+                            <small class="nav-subtitle"
+                                       title="{{ translate('Report section') }}">{{ translate('Report section') }}</small>
+                            <small class="tio-more-horizontal nav-subtitle-replacer"></small>
+                        </li>
+
+                        @if (\App\CentralLogics\Helpers::employee_module_permission_check('expense_report'))
+                        <li
+                            class="navbar-vertical-aside-has-menu {{ Request::is('vendor-panel/report/expense-report') ? 'active' : '' }}">
+                            <a class="nav-link " href="{{ route('vendor.report.expense-report') }}"
+                                title="{{ translate('Expense report') }}">
+                                <span class="tio-money nav-icon"></span>
+                                <span class="text-truncate">{{ translate('Expense report') }}</span>
+                            </a>
+                        </li>
+                        @endif
+
+                        @if (\App\CentralLogics\Helpers::employee_module_permission_check('disbursement_report'))
+                        <li
+                            class="navbar-vertical-aside-has-menu {{ Request::is('vendor-panel/report/disbursement-report') ? 'active' : '' }}">
+                            <a class="nav-link " href="{{ route('vendor.report.disbursement-report') }}"
+                                title="{{ translate('Disbursement report') }}">
+                                <span class="tio-saving nav-icon"></span>
+                                <span class="text-truncate">{{ translate('Disbursement report') }}</span>
+                            </a>
+                        </li>
+                        @endif
+                        @if (\App\CentralLogics\Helpers::employee_module_permission_check('report'))
+                        <li class="navbar-vertical-aside-has-menu {{ Request::is('vendor-panel/report/earning-report') ? 'active' : '' }}">
+                            <a class="nav-link " href="{{ route('vendor.report.earning-report') }}"
+                               title="{{ translate('Earning report') }}">
+                                <span class="tio-money nav-icon"></span>
+                                <span class="text-truncate">{{ translate('Earning report') }}</span>
+                            </a>
+                        </li>
+                        <li class="navbar-vertical-aside-has-menu {{ Request::is('vendor-panel/report/trip-report') ? 'active' : '' }}">
+                            <a class="nav-link " href="{{ route('vendor.report.trip-report') }}"
+                               title="{{ translate('Trip report') }}">
+                                <span class="tio-chart-bar-4 nav-icon"></span>
+                                <span class="text-truncate">{{ translate('Trip report') }}</span>
+                            </a>
+                        </li>
+                           <li class="navbar-vertical-aside-has-menu @yield('vendor_tax_report')">
+                        <a class="nav-link " href="{{ route('vendor.report.providerTax') }}"
+                           title="{{ translate('VAT report') }}">
+                            <span class="tio-saving nav-icon"></span>
+                            <span class="text-truncate">{{ translate('VAT report') }}</span>
+                        </a>
+                    </li>
+                        @endif
+                    @endif
+
+                    @if (\App\CentralLogics\Helpers::employee_module_permission_check('role') || \App\CentralLogics\Helpers::employee_module_permission_check('employee'))
+                        <li class="nav-item">
+                            <small class="nav-subtitle"
+                                title="{{ translate('Employee section') }}">{{ translate('Employee section') }}</small>
+                            <small class="tio-more-horizontal nav-subtitle-replacer"></small>
+                        </li>
+                    @endif
+                    @if (\App\CentralLogics\Helpers::employee_module_permission_check('role'))
+                        <li
+                            class="navbar-vertical-aside-has-menu {{ Request::is('vendor-panel/custom-role*') ? 'active' : '' }}">
+                            <a class="js-navbar-vertical-aside-menu-link nav-link"
+                                href="{{ route('vendor.custom-role.list') }}"
+                                title="{{ translate('messages.Employee role') }}">
+                                <i class="tio-incognito nav-icon"></i>
+                                <span
+                                    class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate">{{ translate('messages.Employee role') }}</span>
+                            </a>
+                        </li>
+                    @endif
+                    @if (\App\CentralLogics\Helpers::employee_module_permission_check('employee'))
+                        <li
+                            class="navbar-vertical-aside-has-menu {{ Request::is('vendor-panel/employee*') ? 'active' : '' }}">
+                            <a class="js-navbar-vertical-aside-menu-link nav-link nav-link-toggle" href="javascript:"
+                                title="{{ translate('Employees') }}">
+                                <i class="tio-user nav-icon"></i>
+                                <span
+                                    class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate">{{ translate('Employees') }}</span>
+                            </a>
+                            <ul class="js-navbar-vertical-aside-submenu nav nav-sub">
+                                <li class="nav-item {{ Request::is('vendor-panel/employee/add-new') ? 'active' : '' }}">
+                                    <a class="nav-link " href="{{ route('vendor.employee.add-new') }}"
+                                        title="{{ translate('messages.Add new employee') }}">
+                                        <span class="tio-circle nav-indicator-icon"></span>
+                                        <span class="text-truncate">{{ translate('Add new') }}</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item {{ Request::is('vendor-panel/employee/list') ? 'active' : '' }}">
+                                    <a class="nav-link " href="{{ route('vendor.employee.list') }}"
+                                        title="{{ translate('messages.Employee list') }}">
+                                        <span class="tio-circle nav-indicator-icon"></span>
+                                        <span class="text-truncate">{{ translate('messages.list') }}</span>
+                                    </a>
+                                </li>
+
+                            </ul>
+                        </li>
+                    @endif
+                </ul>
+            </div>
+            
+        </div>
+    </aside>
+</div>
+
+<div id="sidebarCompact" class="d-none">
+
+</div>
+
+@push('script_2')
+    <script src="{{ asset('Modules/Rental/public/assets/js/view-pages/provider/sidebar.js') }}"></script>
+@endpush

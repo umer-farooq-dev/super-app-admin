@@ -1,0 +1,76 @@
+.cbk .cbk-aside {
+    position: sticky;
+    inset-block-start: 5rem;
+}
+
+.cbk .cbk-unit {
+    font-weight: 600;
+    color: var(--tps-accent);
+}
+
+.cbk .cbk-sum__hero {
+    padding: 1.125rem 1.25rem;
+    border-radius: var(--tps-radius);
+    background: rgba(var(--tps-accent-rgb), 0.07);
+    border: 1px solid rgba(var(--tps-accent-rgb), 0.16);
+}
+
+.cbk .cbk-sum__hero-label {
+    display: block;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--tps-accent);
+}
+
+.cbk .cbk-sum__hero-value {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 1.625rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--tps-title);
+    font-variant-numeric: tabular-nums;
+    word-break: break-word;
+}
+
+.cbk .cbk-sum__rows {
+    margin-top: 0.875rem;
+}
+
+.cbk .cbk-sum__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.5rem;
+    font-size: 0.8125rem;
+}
+
+.cbk .cbk-sum__row + .cbk-sum__row {
+    border-top: 1px dashed var(--tps-border);
+}
+
+.cbk .cbk-sum__label {
+    color: var(--tps-muted);
+}
+
+.cbk .cbk-sum__value {
+    font-weight: 600;
+    color: var(--tps-title);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+
+.cbk .select2-container--default .select2-selection--multiple {
+    height: auto;
+    min-height: 44px;
+    padding-block: 0.25rem;
+}
+
+@media (max-width: 1199.98px) {
+    .cbk .cbk-aside {
+        position: static;
+    }
+}

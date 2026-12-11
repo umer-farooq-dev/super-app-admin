@@ -1,0 +1,241 @@
+@extends('layouts.admin.app')
+
+@section('title', translate('Terms & conditions'))
+@section('pro_customer_additional_setup', 'active')
+
+@push('css_or_js')
+    <link rel="stylesheet" href="{{ asset('public/assets/admin/css/third-party-setup.css') }}?v={{ @filemtime(public_path('assets/admin/css/third-party-setup.css')) }}">
+@endpush
+
+@section('content')
+<div class="content container-fluid tps">
+    <div class="page-header">
+        <h1 class="page-header-title">
+            <i class="tio-star"></i>
+            <span>{{ translate('Terms & conditions') }}</span>
+        </h1>
+    </div>
+
+    @include('admin-views.pro-customer.partials._additional-tabs')
+
+    <form action="{{ route('admin.pro-customer.terms-and-conditions.update') }}" method="post" id="pro-terms-form" enctype="multipart/form-data" class="row g-3">
+        @csrf
+        <div class="col-12">
+            <div class="tps-card">
+                <div class="tps-card__head align-items-center">
+                    <span class="tps-card__brand"><i class="tio-visible-outlined"></i></span>
+                    <div class="tps-card__titles">
+                        <h2 class="tps-card__title">{{ translate('messages.Availability') }}</h2>
+                        <p class="tps-card__subtitle">{{ translate('messages.If you turn off the availability status this page will not show in the Subscription Plan') }}</p>
+                    </div>
+                    <div class="tps-card__aside">
+                        <div class="tps-field form-group mb-0">
+                            <label class="toggle-switch h--45px toggle-switch-sm d-flex justify-content-between border rounded px-3 py-0 form-control">
+                                <span class="pr-1 d-flex align-items-center switch--label">
+                                    <span class="line--limit-1">{{ translate('messages.Status') }}</span>
+                                </span>
+                                <input type="checkbox" name="page_status" value="1"
+                                    class="toggle-switch-input" {{ $termsStatus ? 'checked' : '' }}>
+                                <span class="toggle-switch-label text">
+                                    <span class="toggle-switch-indicator"></span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="tps-card">
+                <div class="tps-card__head">
+                    <span class="tps-card__brand"><i class="tio-image"></i></span>
+                    <div class="tps-card__titles">
+                        <h2 class="tps-card__title">{{ translate('messages.Title Background Image') }}</h2>
+                    </div>
+                </div>
+                <div class="tps-card__body text-center">
+                    @include('admin-views.partials._image-uploader', [
+                        'name'          => 'page_image',
+                        'id'            => 'pro-terms-image',
+                        'existingImage' => $termsImageUrl,
+                        'ratio'         => '7:1',
+                        'isRequired'    => false,
+                        'imageExtension'=> IMAGE_EXTENSION,
+                        'imageFormat'   => IMAGE_FORMAT,
+                        'maxSize'       => MAX_FILE_SIZE,
+                        'textPosition'  => 'bottom',
+                        'show_clear_button' => false,
+                    ])
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="tps-card">
+                <div class="tps-card__head">
+                    <span class="tps-card__brand"><i class="tio-document-text-outlined"></i></span>
+                    <div class="tps-card__titles">
+                        <h2 class="tps-card__title">{{ translate('Terms & conditions') }}</h2>
+                        <p class="tps-card__subtitle">{{ translate('The terms a customer agrees to when they go Pro.') }}</p>
+                    </div>
+                </div>
+                <div class="tps-card__body">
+                    @if ($language)
+                        <div class="js-nav-scroller hs-nav-scroller-horizontal">
+                            <ul class="nav nav-tabs mb-3 border-0">
+                                <li class="nav-item">
+                                    <a class="nav-link lang_link active" href="#" id="default-link-terms">{{ translate('Default') }}</a>
+                                </li>
+                                @foreach ($language as $lang)
+                                    <li class="nav-item">
+                                        <a class="nav-link lang_link" href="#" id="{{ $lang }}-link-terms">
+                                            {{ \App\CentralLogics\Helpers::get_language_name($lang) . ' (' . strtoupper($lang) . ')' }}
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <input type="hidden" name="lang[]" value="default">
+                    <div class="lang_form" id="default-form-terms">
+                        <div class="row g-1">
+                            <div class="col-md-12">
+                                <div class="tps-field form-group mb-3">
+                                    <label class="tps-field__label" for="default_terms_title">
+                                        {{ translate('messages.Page Title') }} ({{ translate('Default') }})
+                                        <span class="tps-req">*</span>
+                                        <span data-toggle="tooltip" data-placement="right"
+                                            data-original-title="{{ translate('Character limit') }}: 100">
+                                            <i class="tio-info text-muted fs-16"></i>
+                                        </span>
+                                    </label>
+                                    <input type="text" name="page_title[]" id="default_terms_title" maxlength="100"
+                                        class="form-control pro-terms-title-input"
+                                        placeholder="{{ translate('Pro Customer Terms and Conditions') }}"
+                                        value="{{ $termsTitleRow?->getRawOriginal('value') }}" required>
+                                    <div class="d-flex justify-content-end">
+                                        <span class="text-right text-counting color-A7A7A7 d-block mt-1 pro-terms-title-counter">0/100</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="tps-field form-group mb-0">
+                                    <label class="tps-field__label">
+                                        {{ translate('messages.Page Description') }} ({{ translate('Default') }})
+                                        <span class="tps-req">*</span>
+                                    </label>
+                                    <textarea class="pro-terms-editor form-control" id="pro-terms-desc-default" name="page_description[]" required>{{ $termsDescRow?->getRawOriginal('value') }}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if ($language)
+
+                        @foreach ($language as $lang)
+                            @php($titleTrans = $termsTranslations->first(fn($t) => $t->locale === $lang && $t->key === 'pro_terms_page_title'))
+                            @php($descTrans = $termsTranslations->first(fn($t) => $t->locale === $lang && $t->key === 'pro_terms_page_description'))
+                            <input type="hidden" name="lang[]" value="{{ $lang }}">
+                            <div class="d-none lang_form" id="{{ $lang }}-form-terms">
+                                <div class="row g-1">
+                                    <div class="col-md-12">
+                                        <div class="tps-field form-group mb-3">
+                                            <label class="tps-field__label">
+                                                {{ translate('messages.Page Title') }} ({{ strtoupper($lang) }})
+                                            </label>
+                                            <input type="text" name="page_title[]" maxlength="100" class="form-control"
+                                                value="{{ $titleTrans?->value }}">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="tps-field form-group mb-0">
+                                            <label class="tps-field__label">
+                                                {{ translate('messages.Page Description') }} ({{ strtoupper($lang) }})
+                                            </label>
+                                            <textarea class="pro-terms-editor form-control" id="pro-terms-desc-{{ $lang }}" name="page_description[]">{{ $descTrans?->value }}</textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 tps-actions--sticky">
+            <div class="tps-card">
+                <div class="tps-card__foot">
+                    <button type="reset" class="btn btn--reset min-w-120px"><i class="tio-refresh"></i> {{ translate('messages.Reset') }}</button>
+                    <button type="submit" class="btn btn--primary min-w-120px"><i class="tio-save"></i> {{ translate('Save information') }}</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+@endsection
+
+@push('css_or_js')
+<style>
+    .cke_dialog_container,
+    .cke_dialog_background_cover,
+    .cke_dialog,
+    .cke_panel,
+    .cke_combopanel { z-index: 2147483640 !important; }
+</style>
+@endpush
+
+@push('script_2')
+<script src="{{ asset('public/assets/admin/ckeditor/ckeditor.js') }}"></script>
+<script>
+    "use strict";
+
+    const PRO_TERMS_CKEDITOR_CONFIG = {
+        toolbarGroups: [
+            { name: 'clipboard', groups: ['undo'] },
+            { name: 'basicstyles', groups: ['basicstyles'] },
+            { name: 'paragraph', groups: ['list', 'align'] },
+            { name: 'insert' },
+            { name: 'styles' }
+        ],
+        removeButtons: 'Cut,Copy,Paste,PasteText,PasteFromWord,Find,Replace,SelectAll,Scayt,'
+            + 'Anchor,Image,Iframe,Table,HorizontalRule,PageBreak,'
+            + 'Form,Checkbox,Radio,TextField,Textarea,Select,Button,ImageButton,HiddenField,'
+            + 'Strike,Subscript,Superscript,RemoveFormat,Outdent,Indent,Blockquote,CreateDiv,'
+            + 'BidiLtr,BidiRtl,Language,Source,Maximize,ShowBlocks,About,Templates,Preview,Print,'
+            + 'NewPage,Save,Styles,Font,FontSize,TextColor,BGColor',
+        removePlugins: 'elementspath',
+        resize_enabled: false,
+        height: 220,
+        baseFloatZIndex: 2000000000
+    };
+
+    const proTermsOriginalContent = {};
+
+    $(document).ready(function () {
+        $('.pro-terms-editor').each(function () {
+            var id = this.id;
+            if (!id) return;
+            proTermsOriginalContent[id] = $(this).val();
+            if (!CKEDITOR.instances[id]) {
+                CKEDITOR.replace(id, PRO_TERMS_CKEDITOR_CONFIG);
+            }
+        });
+    });
+
+    $('#pro-terms-form').on('reset', function () {
+        setTimeout(function () {
+            Object.keys(proTermsOriginalContent).forEach(function (id) {
+                var editor = CKEDITOR.instances[id];
+                if (editor) editor.setData(proTermsOriginalContent[id] || '');
+            });
+        }, 0);
+    });
+
+    $('.pro-terms-title-input').on('input', function () {
+        $(this).closest('.form-group').find('.pro-terms-title-counter').text($(this).val().length + '/100');
+    }).trigger('input');
+</script>
+@endpush

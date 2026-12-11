@@ -1,0 +1,171 @@
+.dmrv {
+    --dmrv-ink: var(--tbl-text, #334257);
+    --dmrv-muted: var(--tbl-text-muted, #7c8ba1);
+    --dmrv-rule: #e9ecf1;
+    --dmrv-surface: #f7f9fb;
+    --dmrv-star: #ffb400;
+    --dmrv-star-off: #dfe3ea;
+    display: grid;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.dmrv .dmrv-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dmrv-muted);
+}
+
+.dmrv .dmrv-score {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.125rem;
+    border-radius: 12px;
+    background: rgba(255, 180, 0, 0.08);
+    border: 1px solid rgba(255, 180, 0, 0.24);
+}
+
+.dmrv .dmrv-score__value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--dmrv-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.dmrv .dmrv-score__scale {
+    margin-inline-start: 0.125rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--dmrv-muted);
+}
+
+.dmrv .dmrv-stars {
+    display: inline-flex;
+    gap: 0.25rem;
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--dmrv-star-off);
+}
+
+.dmrv .dmrv-stars .is-on {
+    color: var(--dmrv-star);
+}
+
+.dmrv .dmrv-people {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.75rem;
+}
+
+.dmrv .dmrv-person {
+    min-width: 0;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--dmrv-rule);
+    border-radius: 12px;
+}
+
+.dmrv .dmrv-person__row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.dmrv .dmrv-avatar {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--dmrv-surface);
+}
+
+.dmrv .dmrv-avatar--icon {
+    display: grid;
+    place-items: center;
+    font-size: 1.25rem;
+    color: var(--dmrv-muted);
+}
+
+.dmrv .dmrv-person__text {
+    min-width: 0;
+}
+
+.dmrv .dmrv-person__name {
+    overflow: hidden;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--dmrv-ink);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dmrv .dmrv-person__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.125rem;
+    font-size: 0.75rem;
+    color: var(--dmrv-muted);
+}
+
+.dmrv .dmrv-person__meta:hover {
+    color: var(--primary-clr, #107980);
+}
+
+.dmrv .dmrv-quote {
+    margin: 0;
+    padding: 0.875rem 1rem;
+    border-inline-start: 3px solid var(--primary-clr, #107980);
+    border-radius: 0 10px 10px 0;
+    background: var(--dmrv-surface);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--dmrv-ink);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.dmrv .dmrv-quote--empty {
+    font-style: italic;
+    color: var(--dmrv-muted);
+}
+
+.dmrv .dmrv-attachments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.dmrv .dmrv-attachments a {
+    display: block;
+    width: 72px;
+    height: 72px;
+    overflow: hidden;
+    border: 1px solid var(--dmrv-rule);
+    border-radius: 10px;
+}
+
+.dmrv .dmrv-attachments img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.15s ease;
+}
+
+.dmrv .dmrv-attachments a:hover img {
+    transform: scale(1.05);
+}
+
+@media (max-width: 479.98px) {
+    .dmrv .dmrv-people {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

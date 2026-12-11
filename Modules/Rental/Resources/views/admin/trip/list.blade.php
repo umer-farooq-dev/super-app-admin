@@ -1,0 +1,430 @@
+@extends('layouts.admin.app')
+
+@section('title', translate('All trips'))
+
+@push('css_or_js')
+<link rel="stylesheet" href="{{asset('Modules/Rental/public/assets/css/admin/trip-list.css')}}">
+@endpush
+
+@section('content')
+    <div class="content container-fluid">
+        <div class="page-header">
+            <div class="d-flex justify-content-between flex-wrap gap-3">
+                <div>
+                    <h1 class="page-header-title text-break">
+                        <span class="page-header-icon">
+                            <img src="{{ asset('public/assets/admin/img/outline/zone.svg') }}" alt="">
+                        </span>
+                        <span>{{ translate('All trips') }}
+                            <span class="badge badge-soft-dark ml-2" id="itemCount">{{ $total }}</span>
+                        </span>
+                    </h1>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header justify-content-between gap-3 py-2 flex-wrap">
+                <form action="" method="get" class="search-form flex-grow-1 max-w-450px">
+                    <input type="hidden" value="{{request()?->status  }}" name="status" >
+                    @include('rental::shared._trip-list-keep-filters')
+                    <div class="input-group input--group">
+                        <input id="datatableSearch_" type="search" value="{{ request()?->search ?? null }}"
+                               name="search" class="form-control"
+                               placeholder="{{ translate('messages.Search by trip ID, customer name, phone, email or vendor') }}"
+                               aria-label="{{ translate('messages.Search by trip ID, customer name, phone, email or vendor') }}">
+                        <button type="submit" class="btn btn--secondary bg--primary"><i class="tio-search"></i></button>
+                    </div>
+                </form>
+                @if (request()->input('search'))
+                    <button type="reset" class="btn btn--primary ml-2 location-reload-to-base"
+                            data-url="{{ url()->full() }}"><i class="tio-refresh"></i> {{ translate('messages.Reset') }}</button>
+                @endif
+                <div class="search--button-wrapper justify-content-end gap-20px">
+                    <div class="hs-unfold m-0">
+                        <a class="js-hs-unfold-invoker btn btn-sm btn-white dropdown-toggle min-height-40"
+                           href="javascript:;"
+                           data-hs-unfold-options='{
+                            "target": "#usersExportDropdown",
+                            "type": "css-animation"
+                        }'>
+                            <i class="tio-download-to mr-1"></i> {{ translate('messages.Export') }}
+                        </a>
+
+                        <div id="usersExportDropdown"
+                             class="hs-unfold-content dropdown-unfold dropdown-menu dropdown-menu-sm-right">
+
+                            <span class="dropdown-header">{{ translate('messages.Download options') }}</span>
+                            <a id="export-excel" class="dropdown-item"
+                               href="{{ route('admin.rental.trip.export', ['type' => 'excel', request()->getQueryString()]) }}">
+                                <img class="avatar avatar-xss avatar-4by3 mr-2"
+                                     src="{{ asset('public/assets/admin') }}/svg/components/excel.svg"
+                                     alt="Image Description">
+                                Excel
+                            </a>
+                            <a id="export-csv" class="dropdown-item"
+                               href="{{ route('admin.rental.trip.export', ['type' => 'csv', request()->getQueryString()]) }}">
+                                <img class="avatar avatar-xss avatar-4by3 mr-2"
+                                     src="{{ asset('public/assets/admin') }}/svg/components/placeholder-csv-format.svg"
+                                     alt="Image Description">
+                                CSV
+                            </a>
+
+                        </div>
+                    </div>
+                    <div class="hs-unfold mr-2">
+                        <a class="btn btn-sm btn-white min-height-40 js-hs-unfold-invoker filter-button-show" href="javascript:;">
+                            <i class="tio-filter-list mr-1"></i> {{ translate('messages.Filter') }} <span class="badge badge-success badge-pill ml-1" id="filter_count"></span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive datatable-custom">
+                <table id="columnSearchDatatable"
+                       class="table table-borderless table-thead-bordered table-nowrap table-align-middle card-table table--sticky-actions"
+                       data-hs-datatables-options='{
+                            "order": [],
+                            "orderCellsTop": true,
+                            "paging":false
+
+                       }'>
+                    <thead class="thead-light">
+                    <tr>
+                        <th class="border-0">{{ translate('SL') }}</th>
+                        @include('rental::shared._trip-list-sort-th', ['column' => 'id', 'title' => translate('messages.Trip ID')])
+                        @include('rental::shared._trip-list-sort-th', ['column' => 'created_at', 'title' => translate('Booking date')])
+                        @include('rental::shared._trip-list-sort-th', ['column' => 'schedule_at', 'title' => translate('Schedule at')])
+                        @include('rental::shared._trip-list-sort-th', ['column' => 'customer', 'title' => translate('Customer information')])
+                        @include('rental::shared._trip-list-sort-th', ['column' => 'provider', 'title' => translate('messages.vendor')])
+                        <th class="border-0">{{ translate('Driver information') }}</th>
+                        <th class="border-0">{{ translate('Vehicle information') }}</th>
+                        @include('rental::shared._trip-list-sort-th', ['column' => 'item_quantity', 'title' => translate('messages.Item quantity'), 'thClass' => 'text-center'])
+                        @include('rental::shared._trip-list-sort-th', ['column' => 'driven_by', 'title' => translate('Rent type')])
+                        @include('rental::shared._trip-list-sort-th', ['column' => 'trip_type', 'title' => translate('Trip type')])
+                        @include('rental::shared._trip-list-sort-th', ['column' => 'trip_amount', 'title' => translate('Trip amount'), 'thClass' => 'text-end'])
+                        @include('rental::shared._trip-list-sort-th', ['column' => 'trip_status', 'title' => translate('Trip status'), 'thClass' => 'text-center'])
+                        <th class="text-center border-0">{{ translate('messages.Action') }}</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="set-rows">
+                    @foreach($trips as $key=> $trip)
+                    <tr>
+                        <td>{{$key+$trips->firstItem()}}</td>
+                        <td class="text--title font-semibold">
+                            <a href="{{ route('admin.rental.trip.details', $trip->id) }}">{{ $trip->id }}</a>
+                        </td>
+                        <td>
+                            <div class="text--title">
+                                {{ \App\CentralLogics\Helpers::date_format($trip?->created_at)  }}
+                                <br>
+                                {{ \App\CentralLogics\Helpers::time_format($trip?->created_at)  }}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="text--title">
+                                {{ \App\CentralLogics\Helpers::date_format($trip?->schedule_at)  }}
+                                <br>
+                                {{ \App\CentralLogics\Helpers::time_format($trip?->schedule_at)  }}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="text--title">
+                                @if ($trip->customer)
+                                    <a href="{{ route('admin.users.customer.rental.view', $trip->user_id) }}?module=1" class="font-medium">
+                                        {{ $trip->customer->fullName }}
+                                    </a>
+                                    <div class="opacity-lg">
+                                        {{ $trip->customer->email }}
+                                    </div>
+                                @elseif($trip?->user_info['contact_person_name'])
+                                    <div class="font-medium">
+                                        {{$trip?->user_info['contact_person_name'] }}
+                                    </div>
+                                    <div class="opacity-lg">
+                                        {{ $trip?->user_info['contact_person_email'] }}
+                                    </div>
+                                @else
+                                    {{ translate('messages.Guest user') }}
+                                @endif
+                            </div>
+                        </td>
+                        <td>
+                            @if(isset($trip?->provider))
+                                <a href="{{ route('admin.rental.provider.details', $trip->provider_id) }}" class="text--title font-medium w--150px white--space-initial">
+                                    {{  Str::limit($trip?->provider?->name, 12,'...')  }}
+                                </a>
+                            @else
+                                <span>{{translate('No data found')}}</span>
+                            @endif
+                        </td>
+                        @php
+                            $maxDisplay = 3;
+                            $totalVehicle = count($trip->assignedVehicle);
+                            $totalDriver = count($trip->assignedDriver);
+                            $totalTripe = count($trip->trip_details);
+                        @endphp
+                        <td>
+                            @if($totalDriver)
+                                @if($totalDriver > 1)
+                                    <div class="d-flex align-items-center gap-2" data-html="true" data-toggle="tooltip"
+                                         title="<div class='d-flex flex-column p-2'>
+                                             @foreach($trip->assignedDriver as $index => $tooltipDriver)
+                                                @continue(! $tooltipDriver->driver)
+                                                <div class='media gap-3 {{ !$loop->last ? 'border-bottom mb-2 pb-2' : '' }}'>
+                                                    <img height='40' src='{{ $tooltipDriver->driver['imageFullUrl'] }}'  class='rounded ratio-1-1' width='40' alt='...'>
+                                                    <div class='media-body'>
+                                                        <h5 class='d-flex align-items-center gap-2 text-white mb-0'>
+                                                            <a href='{{ route('admin.rental.provider.driver.details', $tooltipDriver->driver?->id) }}' class='text-white'>{{ Str::limit($tooltipDriver->driver['fullName'],12,'...')  }}</a>
+                                                        </h5>
+                                                        <div class='d-flex align-items-center gap-2 fs-10'>{{Str::limit( $tooltipDriver->driver?->email,12,'...') }}</div>
+                                                    </div>
+                                                </div>
+                                             @endforeach
+                                         </div>">
+                                        <div class="d-flex">
+                                            @foreach ($trip->assignedDriver->take($maxDisplay) as $key => $assignedDriver)
+                                                @continue(! $assignedDriver->driver)
+                                                <img width="35"  class="rounded-circle aspect-1-1 border border-white shadow-sm {{ $key > 0 ? 'ml-n2' : '' }}" src="{{ $assignedDriver->driver['imageFullUrl'] }}" alt="">
+                                            @endforeach
+                                        </div>
+                                        @if ($totalDriver > $maxDisplay)
+                                            <span>+{{ $totalDriver - $maxDisplay }}</span>
+                                        @endif
+                                        <span class="fs-12 text--title">{{ $totalDriver }} {{ translate('messages.Drivers assigned') }}</span>
+                                    </div>
+                                @else
+                                    <div class="text--title">
+                                        @if ($trip->assignedDriver->first()?->driver)
+                                            <a href="{{ route('admin.rental.provider.driver.details', $trip->assignedDriver->first()?->driver->id) }}" class="font-medium">
+                                                {{ Str::limit($trip->assignedDriver->first()?->driver?->fullName,12,'...')  }}
+                                            </a>
+                                            <div class="opacity-lg">
+                                                {{ Str::limit($trip->assignedDriver->first()?->driver?->email,12,'...' )  }}
+                                            </div>
+                                        @endif
+                                    </div>
+                                @endif
+                            @elseif($trip->driven_by === \Modules\Rental\Support\RentalTripTypes::SELF)
+                                {{-- The customer drives a self-driven trip, so there is no driver to assign. --}}
+                                <div class="text-muted">-</div>
+                            @else
+                                <div class="text-muted fs-12 mt-1">
+                                    {{ translate('messages.Unassigned') }}
+                                </div>
+                            @endif
+                        </td>
+
+                        <td>
+                            @if($totalVehicle > 0)
+                                <div class="text-primary text-underline font-weight-medium" data-html="true" data-toggle="tooltip"
+                                     title="<div class='d-flex flex-column p-2'>
+                                         @foreach($trip->trip_details as $index => $detail)
+                                             @if($detail?->vehicle)
+                                                 <div class='media gap-3 {{ !$loop->last ? 'border-bottom mb-2 pb-2' : '' }}'>
+                                                     <img src='{{  \Modules\Rental\Support\RentalTripPresenter::vehicleImage($detail) }}' class='rounded ratio-1-1' width='40' alt='...'>
+                                                     <div class='media-body'>
+                                                         <h5 class='d-flex align-items-center gap-2 text-white mb-0'>
+                                                            <a href='{{ route('admin.rental.provider.vehicle.details', $detail->vehicle_id) }}' class='text-white'>{{ Str::limit($detail->vehicle_details['name'],12,'...')  }}</a>
+                                                         </h5>
+                                                         <div class='d-flex align-items-center gap-2 fs-10'>{{ translate('Car assigned') }}: {{ $detail->tripVehicleDetails->count() }}</div>
+                                                     </div>
+                                                 </div>
+                                             @else
+                                                 <div class='media gap-3 {{ !$loop->last ? 'border-bottom mb-2 pb-2' : '' }}'>
+                                                     <img src='{{  \Modules\Rental\Support\RentalTripPresenter::vehicleImage($detail) }}' class='rounded ratio-1-1' width='40' alt='...'>
+                                                     <div class='media-body'>
+                                                         <h5 class='d-flex align-items-center gap-2 text-white mb-0'>
+                                                            <span class='text-white'>{{ Str::limit($detail->vehicle_details['name'],12,'...')  }}</span>
+                                                        </h5>
+                                                         <div class='d-flex align-items-center text-danger gap-2 fs-10'>{{ translate('No data found') }}</div>
+                                                     </div>
+                                                 </div>
+                                             @endif
+                                         @endforeach
+                                    </div>">
+                                    {{ $totalVehicle }} {{ $totalVehicle === 1 ? translate('messages.vehicle') : translate('messages.vehicles') }}
+                                </div>
+                            @else
+                                <div class="text--warning font-medium">
+                                    {{ translate('messages.Unassigned') }}
+                                </div>
+                            @endif
+
+                        </td>
+                        <td class="text-center text--title">{{ (int) $trip->item_quantity }}</td>
+                        <td class="text-capitalize">{{ \Modules\Rental\Support\RentalTripTypes::flowLabel($trip->driven_by) }}</td>
+                        <td>
+                            <div class="text--title">
+                                <div class="font-medium">
+                                    {{ \Modules\Rental\Support\RentalTripTypes::label($trip->trip_type) }}
+                                </div>
+                                <div class="opacity-lg">
+                                    {{ $trip->scheduled ?translate('Scheduled'): translate('messages.Instant')  }}
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="text--title text-end">
+                                <div class="font-semobold">
+                                    {{ \App\CentralLogics\Helpers::format_currency($trip->trip_amount) }}
+                                </div>
+                                <div class="opacity-lg font-medium {{ $trip->payment_status  == 'paid' ? 'text--success' : 'text--danger' }} ">
+                                    {{ translate($trip->payment_status) }}
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex justify-content-center">
+
+                                @php
+                                $statusClasses = [
+                                    'pending' => 'badge-soft-info',
+                                    'confirmed' => 'badge-soft-primary',
+                                    'completed' => 'badge-soft-success',
+                                    'canceled' => 'badge-soft-danger',
+                                    'ongoing' => 'badge-soft-warning',
+                                    'payment_failed' => 'badge-soft-danger',
+                                ];
+
+                                $badgeClass = $statusClasses[$trip->trip_status] ?? 'badge-soft-info';
+                            @endphp
+                            <label class="badge {{ $badgeClass }} border-0">
+                                {{ translate($trip->trip_status) }}
+                            </label>
+
+
+                            </div>
+                        </td>
+                        <td>
+                            <div class="btn--container justify-content-center">
+                                <a class="btn action-btn btn--primary btn-outline-primary" href="{{route("admin.rental.trip.generate-invoice",["id" => $trip->id])}}"
+                                   title="{{ translate('messages.Download invoice') }}"><i class="tio-download-to"></i>
+                                </a>
+                                <a class="btn action-btn action-btn--view" href="{{ route('admin.rental.trip.details', $trip->id) }}"
+                                   title="{{ translate('messages.View') }}"><i class="tio-visible-outlined"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+
+            </div>
+            @if(count($trips) !== 0)
+                <hr>
+                @include('rental::shared._trip-list-pagination')
+            @endif
+            @if(count($trips) === 0)
+                <div class="empty--data">
+                    <img src="{{asset('/public/assets/admin/svg/illustrations/sorry.svg')}}" alt="public">
+                    <h5>
+                        {{translate('No data found')}}
+                    </h5>
+                </div>
+            @endif
+        </div>
+    </div>
+
+    <div id="datatableFilterSidebar" class="hs-unfold-content_ sidebar sidebar-bordered sidebar-box-shadow initial-hidden">
+        <div class="card card-lg sidebar-card sidebar-footer-fixed">
+            <div class="card-header">
+                <h4 class="card-header-title">{{translate('messages.Trip filter')}}</h4>
+
+                <a class="js-hs-unfold-invoker_ btn btn-icon btn-sm btn-ghost-dark ml-2 filter-button-hide" href="javascript:;">
+                    <i class="tio-clear tio-lg"></i>
+                </a>
+            </div>
+            <form class="card-body sidebar-body sidebar-scrollbar" action="" method="get" id="order_filter_form">
+                <input type="hidden" name="status" value="{{ request()->status }}">
+                <input type="hidden" name="search" value="{{ request('search') }}">
+                @include('rental::shared._trip-list-keep-sort')
+                <small class="text-cap mb-3">{{translate('messages.Zone')}}</small>
+
+                <div class="mb-2 initial--21">
+                    <select name="zone_ids[]" id="zone_ids" class="form-control js-select2-custom" multiple="multiple">
+                        @foreach(\App\CentralLogics\Helpers::zones_dropdown() as $zone)
+                            <option value="{{$zone->id}}" {{isset($zone_ids)?(in_array($zone->id, $zone_ids)?'selected':''):''}}>{{$zone->name}}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <hr class="my-4">
+                <small class="text-cap mb-3">{{translate('messages.Provider')}}</small>
+                <div class="mb-2 initial--21">
+                    <select name="provider_ids[]" id="provider_ids" data-get-provider-url="{{route('admin.store.get-providers')}}" class="form-control js-select2-custom" multiple="multiple">
+                        @foreach($selected_providers as $store)
+                            <option value="{{$store->id}}" data-verified="{{ (int) $store->verified_seller }}" selected>{{$store->name}}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <hr class="my-4">
+                <small class="text-cap mb-3">{{translate('messages.Vehicle')}}</small>
+                <div class="mb-2 initial--21">
+                    <select name="vehicle_ids[]" id="vehicle_ids" data-get-vehicle-url="{{route('admin.rental.provider.vehicle.get-vehicles')}}" class="form-control js-select2-custom" multiple="multiple">
+                        @foreach($selected_vehicles as $vehicle)
+                            <option value="{{$vehicle->id}}" selected>{{$vehicle->name}}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+
+                <hr class="my-4">
+                @include('rental::shared._report-rent-type-filter')
+                @if(in_array($status, [null, '', 'all', 'scheduled'], true))
+                    <small class="text-cap mb-3">{{translate('Trip status')}}</small>
+
+                    <div class="custom-control custom-radio mb-2">
+                        <input type="checkbox" id="orderStatus2" name="tripStatus[]" class="custom-control-input" value="pending" {{isset($tripStatus)?(in_array('pending', $tripStatus)?'checked':''):''}}>
+                        <label class="custom-control-label" for="orderStatus2">{{translate('Pending')}}</label>
+                    </div>
+                    <div class="custom-control custom-radio mb-2">
+                        <input type="checkbox" id="orderStatus1" name="tripStatus[]" class="custom-control-input" value="confirmed" {{isset($tripStatus)?(in_array('confirmed', $tripStatus)?'checked':''):''}}>
+                        <label class="custom-control-label" for="orderStatus1">{{translate('messages.confirmed')}}</label>
+                    </div>
+                    <div class="custom-control custom-radio mb-2">
+                        <input type="checkbox" id="orderStatus3" name="tripStatus[]" class="custom-control-input" value="ongoing" {{isset($tripStatus)?(in_array('ongoing', $tripStatus)?'checked':''):''}}>
+                        <label class="custom-control-label" for="orderStatus3">{{translate('Ongoing')}}</label>
+                    </div>
+                    <div class="custom-control custom-radio mb-2">
+                        <input type="checkbox" id="orderStatus5" name="tripStatus[]" class="custom-control-input" value="completed" {{isset($tripStatus)?(in_array('completed', $tripStatus)?'checked':''):''}}>
+                        <label class="custom-control-label" for="orderStatus5">{{translate('messages.Completed')}}</label>
+                    </div>
+                    <div class="custom-control custom-radio mb-2">
+                        <input type="checkbox" id="orderStatus8" name="tripStatus[]" class="custom-control-input" value="canceled" {{isset($tripStatus)?(in_array('canceled', $tripStatus)?'checked':''):''}}>
+                        <label class="custom-control-label" for="orderStatus8">{{translate('Canceled')}}</label>
+                    </div>
+                    <div class="custom-control custom-radio mb-2">
+                        <input type="checkbox" id="orderStatus7" name="tripStatus[]" class="custom-control-input" value="payment_failed" {{isset($tripStatus)?(in_array('payment_failed', $tripStatus)?'checked':''):''}}>
+                        <label class="custom-control-label" for="orderStatus7">{{translate('messages.failed')}}</label>
+                    </div>
+                @endif
+
+                <hr class="my-4">
+                @include('rental::shared._trip-list-filters')
+
+                <div class="card-footer sidebar-footer">
+                    <div class="row gx-2">
+                        <div class="col">
+                            <button type="reset" data-url="{{route('admin.rental.trip.list',['status' => 'all'])}}" class="btn btn-block btn-white" id="reset"><i class="tio-clear-circle-outlined"></i> {{ translate('Clear all filters') }}</button>
+                        </div>
+                        <div class="col">
+                            <button type="submit" class="btn btn-block btn-primary"><i class="tio-save"></i> {{ translate('messages.Save') }}</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <input type="hidden" id="get-default-filter-count" value="{{ $filterCount > 0 ? $filterCount : '' }}">
+@endsection
+
+
+@push('script_2')
+    <script src="{{asset('public/assets/admin')}}/js/view-pages/order-list.js"></script>
+    <script src="{{asset('Modules/Rental/public/assets/js/admin/view-pages/trip-list.js')}}"></script>
+
+@endpush

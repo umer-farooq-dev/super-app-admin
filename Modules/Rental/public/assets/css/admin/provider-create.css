@@ -1,0 +1,26 @@
+.password-feedback {
+    display: none;
+    width: 100%;
+    margin-top: .25rem;
+    font-size: .875em;
+    /* color: #35dc80; */
+}
+
+.invalid-feedback {
+    display: none;
+    width: 100%;
+    margin-top: .25rem;
+    font-size: .875em;
+    /* color: #35dc80; */
+}
+
+.valid {
+    color: green;
+}
+
+.invalid {
+    color: red;
+}
+.display-none{
+    display: none;
+}
