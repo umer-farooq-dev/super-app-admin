@@ -162,6 +162,10 @@
                             <span class="v2-dot v2-dot--blue"></span><span class="v2-label">{{ translate('Live Moderation') }}</span>
                             <button type="button" class="v2-pin" data-pin="biz-live-mod" title="{{ translate('Pin') }}">@include('layouts.admin.partials._v2_pin_icon')</button>
                         </a>
+                        <a class="v2-nav-item {{ $is('admin/escrow*') ? 'is-active' : '' }}" href="{{ route('admin.escrow.index') }}" data-id="biz-escrow">
+                            <span class="v2-dot v2-dot--blue"></span><span class="v2-label">{{ translate('Escrow & BF Pay') }}</span>
+                            <button type="button" class="v2-pin" data-pin="biz-escrow" title="{{ translate('Pin') }}">@include('layouts.admin.partials._v2_pin_icon')</button>
+                        </a>
                         @endif
                         @if($can_zone)
                         {{-- Delivery Management moved to its own prefix, so `zone*` no longer
