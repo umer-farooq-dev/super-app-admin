@@ -1,0 +1,13 @@
+{
+    "name": "Escrow",
+    "alias": "escrow",
+    "description": "SuperApp Burkina Faso Mobile Money Gateways, Escrow OTP & Intercity Bus Hub",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Escrow\\Providers\\EscrowServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
