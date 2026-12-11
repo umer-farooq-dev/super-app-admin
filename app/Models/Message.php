@@ -19,8 +19,24 @@ class Message extends Model
         'order_id' => 'integer',
         'details_count' => 'integer',
         'order_amount' => 'float',
-
+        'voice_duration_sec' => 'integer',
+        'offer_amount' => 'float',
+        'offer_percent' => 'integer',
+        'classified_listing_id' => 'integer',
     ];
+
+    protected $appends = ['voice_full_url'];
+
+    public function getVoiceFullUrlAttribute(): ?string
+    {
+        if (! $this->voice_file) {
+            return null;
+        }
+
+        return Helpers::getDisk() === 's3'
+            ? \Illuminate\Support\Facades\Storage::disk('s3')->url('conversation/voice/' . $this->voice_file)
+            : asset('storage/app/public/conversation/voice/' . $this->voice_file);
+    }
 
     public function sender()
     {

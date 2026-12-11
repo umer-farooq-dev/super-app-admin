@@ -749,6 +749,7 @@ Route::middleware('localization')->group(function () {
                     Route::put('update/{id}', 'update');
                     Route::delete('delete', 'destroy');
                 });
+                Route::post('voice-direction/{id}', [\App\Http\Controllers\Api\V1\Customer\VoiceInteractionController::class, 'saveVoiceAddress']);
             });
             Route::prefix('message')->group(function () {
                 Route::controller(ConversationController::class)->group(function () {
@@ -756,6 +757,11 @@ Route::middleware('localization')->group(function () {
                     Route::get('search-list', 'search');
                     Route::get('details', 'show');
                     Route::post('send', 'store');
+                });
+                Route::controller(\App\Http\Controllers\Api\V1\Customer\VoiceInteractionController::class)->group(function () {
+                    Route::post('send-voice', 'sendVoice');
+                    Route::post('send-offer', 'sendOffer');
+                    Route::post('respond-offer/{id}', 'respondOffer');
                 });
             });
             Route::prefix('wish-list')->group(function () {
