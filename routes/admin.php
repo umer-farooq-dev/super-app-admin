@@ -557,6 +557,7 @@ Route::name('admin.')->controller(ZoneController::class)->group(function () {
                     Route::post('update-store', 'update_store')->name('update-store');
                     Route::post('update-order', 'update_order')->name('update-order');
                     Route::post('update-priority', 'update_priority')->name('update-priority');
+                    Route::post('update-superapp-features', 'update_superapp_features')->name('update-superapp-features');
                     Route::get('toggle-settings/{key}/{value}', 'toggle_settings')->name('toggle-settings');
                     Route::get('site_direction', 'site_direction')->name('site_direction');
                 });
