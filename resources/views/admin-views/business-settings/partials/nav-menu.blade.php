@@ -40,6 +40,9 @@
                 <li class="nav-item">
                     <a class="nav-link {{ Request::is('admin/business-settings/business-setup/automated-message') ?'active':'' }}" href="{{ route('admin.business-settings.business-setup',  ['tab' => 'automated-message']) }}"  aria-disabled="true">{{translate('Automated message')}}</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ Request::is('admin/business-settings/business-setup/superapp-features') ?'active':'' }}" href="{{ route('admin.business-settings.business-setup',  ['tab' => 'superapp-features']) }}"  aria-disabled="true">{{translate('SuperApp Features')}}</a>
+                </li>
             </ul>
              <div class="arrow-area">
                 <div class="button-prev top-18 align-items-center">

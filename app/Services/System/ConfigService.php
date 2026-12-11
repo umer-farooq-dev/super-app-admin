@@ -567,6 +567,20 @@ class ConfigService extends BaseService
             ];
         }
 
+        $businessSettings = app(BusinessSettingService::class);
+        $data['superapp_features'] = [
+            'voice_first_ux' => (bool) ($businessSettings->value('superapp_voice_first_ux') ?? 1),
+            'c2c_classifieds' => (bool) ($businessSettings->value('superapp_c2c_classifieds') ?? 1),
+            'live_selling' => (bool) ($businessSettings->value('superapp_live_selling') ?? 1),
+            'escrow_enabled' => (bool) ($businessSettings->value('superapp_escrow_enabled') ?? 1),
+            'escrow_hold_hours' => (int) ($businessSettings->value('superapp_escrow_hold_hours') ?? 48),
+            'low_data_video' => (bool) ($businessSettings->value('superapp_low_data_video') ?? 1),
+            'voice_address_max_sec' => (int) ($businessSettings->value('superapp_voice_address_max_sec') ?? 15),
+            'quick_offer_enabled' => (bool) ($businessSettings->value('superapp_quick_offer_enabled') ?? 1),
+            'intercity_hub_enabled' => (bool) ($businessSettings->value('superapp_intercity_hub_enabled') ?? 1),
+            'default_voice_lang' => (string) ($businessSettings->value('superapp_default_voice_lang') ?? 'fr'),
+        ];
+
         return $data;
     }
 
