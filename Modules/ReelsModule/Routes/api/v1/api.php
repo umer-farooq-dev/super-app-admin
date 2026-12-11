@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\ReelsModule\Http\Controllers\Api\V1\Customer\Reel\ReelController;
+use Modules\ReelsModule\Http\Controllers\Api\V1\LiveStreamApiController;
 use Modules\ReelsModule\Http\Controllers\Api\V1\Vendor\Reel\ReelController as VendorReelController;
 
 /*
@@ -41,5 +42,16 @@ Route::middleware(['vendor.api', 'actch:vendor_app'])->prefix('vendor')->group(f
             Route::delete('delete', 'destroy');
             Route::put('status', 'updateStatus');
         });
+    });
+});
+
+Route::prefix('live-streams')->group(function () {
+    Route::get('/', [LiveStreamApiController::class, 'index']);
+    Route::get('/{id}', [LiveStreamApiController::class, 'show']);
+
+    Route::middleware('auth:api')->group(function () {
+        Route::post('/start', [LiveStreamApiController::class, 'start']);
+        Route::post('/{id}/pin-item', [LiveStreamApiController::class, 'pinItem']);
+        Route::post('/{id}/end', [LiveStreamApiController::class, 'end']);
     });
 });

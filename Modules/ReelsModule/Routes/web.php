@@ -1,10 +1,15 @@
 <?php
 
+use Modules\ReelsModule\Http\Controllers\Admin\LiveStreamAdminController;
 use Modules\ReelsModule\Http\Controllers\Admin\ReelController;
 use Modules\ReelsModule\Http\Controllers\Vendor\ReelController as VendorReelController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['admin', 'module:reels', 'current-module', 'actch:admin_panel'])->prefix('admin/reels')->name('admin.reels.')->group(function () {
+    Route::controller(LiveStreamAdminController::class)->prefix('live')->name('live.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/{id}/kill', 'kill')->name('kill');
+    });
     Route::controller(ReelController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/items', 'items')->name('items');
