@@ -15,6 +15,9 @@ $countryCode = strtolower($country ? $country : 'auto');
     @if (!isset($module_type))
     @php $module_type = Config::get('module.current_module_type'); @endphp
     @endif
+    @if(Request::is('admin/voice-packs*') || Request::is('admin/classifieds*') || Request::is('admin/reels/live*') || Request::is('admin/escrow*') || Request::is('admin/monetization*'))
+    @php $module_type = 'settings'; @endphp
+    @endif
     @php
         $layout_version  = config('layout.version', 'auto');
         $layout_features = config('layout.features', []);
@@ -166,6 +169,9 @@ $countryCode = strtolower($country ? $country : 'auto');
     @if (!isset($module_type))
     @php $module_type = Config::get('module.current_module_type'); @endphp
     @endif
+    @if(Request::is('admin/voice-packs*') || Request::is('admin/classifieds*') || Request::is('admin/reels/live*') || Request::is('admin/escrow*') || Request::is('admin/monetization*'))
+    @php $module_type = 'settings'; @endphp
+    @endif
 
     @include('layouts.admin.partials._header')
 
@@ -173,7 +179,7 @@ $countryCode = strtolower($country ? $country : 'auto');
         @include('layouts.admin.partials._header_v2')
     @endif
 
-    @if(Request::is('admin/payment/configuration*') || Request::is('admin/sms/configuration*') || Request::is('taxvat/*') || Request::is('admin/pro-customer*'))
+    @if(Request::is('admin/payment/configuration*') || Request::is('admin/sms/configuration*') || Request::is('taxvat/*') || Request::is('admin/pro-customer*') || Request::is('admin/voice-packs*') || Request::is('admin/classifieds*') || Request::is('admin/reels/live*') || Request::is('admin/escrow*') || Request::is('admin/monetization*'))
         @php $module_type = 'settings'; @endphp
     @endif
 
