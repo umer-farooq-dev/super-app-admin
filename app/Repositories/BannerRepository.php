@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Contracts\Repositories\BannerRepositoryInterface;
+use App\Models\Banner;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Storage;
+use App\Support\Storage\FileStorage;
+
+class BannerRepository implements BannerRepositoryInterface
+{
+    public function __construct(protected Banner $banner)
+    {
+    }
+
+    public function add(array $data): string|object
+    {
+        $banner = $this->banner->newInstance();
+        foreach ($data as $key => $column) {
+            $banner[$key] = $column;
+        }
+        $banner->save();
+        return $banner;
+    }
+
+    public function getFirstWhere(array $params, array $relations = []): ?Model
+    {
+        return $this->banner->with($relations)->where($params)->first();
+    }
+
+    public function getList(array $orderBy = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
+    {
+        return $this->banner->with($relations)->paginate($dataLimit);
+    }
+
+    public function getListWhere(?string $searchValue = null, array $filters = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
+    {
+        $key = explode(' ', $searchValue ?? '');
+        return $this->banner->with($relations)->where($filters)
+        ->when($searchValue , function($q) use($key){
+            $q->where(function ($q) use ($key) {
+                foreach ($key as $value) {
+                    $q->orWhere('title', 'like', "%{$value}%");
+                }
+            });
+        })
+        ->latest()->paginate($dataLimit);
+    }
+
+    public function update(string $id, array $data): bool|string|object
+    {
+        $banner = $this->banner->find($id);
+        foreach ($data as $key => $column) {
+            $banner[$key] = $column;
+        }
+        $banner->save();
+        return $banner;
+    }
+
+    public function delete(string $id): bool
+    {
+        $banner = $this->banner->find($id);
+        if (! $banner) {
+            return false;
+        }
+        FileStorage::delete('banner/' , $banner['image']);
+        $banner->translations()->delete();
+        $banner->delete();
+
+        return true;
+    }
+
+    public function getFirstWithoutGlobalScopeWhere(array $params, array $relations = []): ?Model
+    {
+        return $this->banner->with($relations)->withoutGlobalScope('translate')->with(['translations', 'storage'])->where($params)->first();
+    }
+
+    public function getSearchedList(?string $searchValue = null, int|string $dataLimit = DEFAULT_DATA_LIMIT): Collection
+    {
+        $key = explode(' ', $searchValue ?? '');
+
+        // The same relations the list loads, because both render `partials/_table`, which prints
+        // the banner's image, its store's name and its zone's name. The search loaded none of
+        // them, so with lazy loading disabled every search threw (D-98).
+        return $this->banner->with(['storage', 'module.storage', 'zone:id,name', 'store:id,name'])
+            ->where('module_id', Config::get('module.current_module_id'))->where(function ($q) use ($key) {
+                foreach ($key as $value) {
+                    $q->orWhere('title', 'like', "%{$value}%");
+                }
+            })->limit($dataLimit)->get();
+    }
+}

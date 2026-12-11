@@ -1,0 +1,1414 @@
+:root {
+    --mdb-radius: 14px;
+    --mdb-radius-sm: 10px;
+    --mdb-border: #e9ecf1;
+    --mdb-surface: #ffffff;
+    --mdb-surface-muted: #f7f9fb;
+    --mdb-title: var(--text-title, #334257);
+    --mdb-muted: #7a879b;
+    --mdb-accent: var(--primary-clr, #107980);
+    --mdb-accent-rgb: var(--primary-clr-rgb, 16, 121, 128);
+    --mdb-shadow: 0 1px 2px rgba(51, 66, 87, 0.04), 0 6px 20px -12px rgba(51, 66, 87, 0.18);
+    --mdb-shadow-hover: 0 2px 4px rgba(51, 66, 87, 0.05), 0 14px 28px -14px rgba(51, 66, 87, 0.28);
+}
+
+.mdb-tone--teal { --tone: var(--mdb-accent); --tone-rgb: var(--mdb-accent-rgb); }
+.mdb-tone--blue { --tone: #3f8ce8; --tone-rgb: 63, 140, 232; }
+.mdb-tone--amber { --tone: #e8a33d; --tone-rgb: 232, 163, 61; }
+.mdb-tone--violet { --tone: #7c5cdb; --tone-rgb: 124, 92, 219; }
+.mdb-tone--green { --tone: #1f9d6b; --tone-rgb: 31, 157, 107; }
+.mdb-tone--red { --tone: #e5484d; --tone-rgb: 229, 72, 77; }
+.mdb-tone--orange { --tone: #f2774b; --tone-rgb: 242, 119, 75; }
+.mdb-tone--slate { --tone: #5b6b82; --tone-rgb: 91, 107, 130; }
+
+.mdb-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--mdb-surface);
+    border: 1px solid var(--mdb-border);
+    border-radius: var(--mdb-radius);
+    box-shadow: var(--mdb-shadow);
+}
+
+.mdb-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    border-block-end: 1px solid var(--mdb-border);
+}
+
+.mdb-card__heading {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+}
+
+.mdb-card__heading-icon {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: rgba(var(--tone-rgb, var(--mdb-accent-rgb)), 0.1);
+    color: var(--tone, var(--mdb-accent));
+    font-size: 16px;
+}
+
+.mdb-card__title {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--mdb-title);
+}
+
+.mdb-card__body {
+    flex: 1 1 auto;
+    padding: 1.25rem;
+}
+
+.mdb-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--mdb-accent);
+    white-space: nowrap;
+}
+
+.mdb-link:hover {
+    color: var(--mdb-accent);
+    text-decoration: none;
+}
+
+.mdb-link i {
+    font-size: 0.875rem;
+    transition: transform 0.15s ease;
+}
+
+.mdb-link:hover i {
+    transform: translateX(2px);
+}
+
+[dir="rtl"] .mdb-link i,
+[dir="rtl"] .mdb-kpi__go {
+    transform: scaleX(-1);
+}
+
+[dir="rtl"] .mdb-link:hover i {
+    transform: scaleX(-1) translateX(2px);
+}
+
+.mdb-segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--mdb-radius-sm);
+    background: #f1f4f8;
+}
+
+.mdb-segmented label {
+    margin: 0;
+}
+
+.mdb-segmented span {
+    display: block;
+    padding: 0.375rem 0.875rem;
+    border-radius: 8px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--mdb-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mdb-segmented span:hover {
+    color: var(--mdb-title);
+}
+
+.mdb-segmented input:checked + span {
+    background: var(--mdb-surface);
+    color: var(--mdb-accent);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(51, 66, 87, 0.12);
+}
+
+.mdb-segmented input:focus-visible + span {
+    outline: 2px solid rgba(var(--mdb-accent-rgb), 0.45);
+    outline-offset: 1px;
+}
+
+.mdb-select.custom-select {
+    width: auto;
+    min-width: 128px;
+    height: 34px;
+    padding-block: 0;
+    padding-inline-start: 0.75rem;
+    border: 1px solid var(--mdb-border);
+    border-radius: 8px;
+    background-color: var(--mdb-surface);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--mdb-title);
+    box-shadow: none;
+}
+
+.mdb-select.custom-select:focus {
+    border-color: rgba(var(--mdb-accent-rgb), 0.5);
+    box-shadow: 0 0 0 3px rgba(var(--mdb-accent-rgb), 0.12);
+}
+
+.mdb-zone-select {
+    min-width: 260px;
+}
+
+.mdb-grid {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.mdb-grid--charts {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.mdb-grid--lists {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.mdb-grid--halves {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mdb-grid--quarters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (min-width: 1200px) {
+    .mdb-grid--lists > .mdb-card:last-child:nth-child(3n + 2) {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 1199.98px) {
+    .mdb-grid--charts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mdb-grid--lists {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mdb-grid--lists > .mdb-card:last-child:nth-child(odd) {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 1199.98px) {
+    .mdb-grid--quarters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767.98px) {
+    .mdb-grid--lists,
+    .mdb-grid--halves,
+    .mdb-grid--quarters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mdb-zone-select {
+        min-width: 0;
+        width: 100%;
+    }
+}
+
+.mdb-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+@media (max-width: 1199.98px) {
+    .mdb-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .mdb-kpis {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.mdb-kpi {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1.125rem 1.25rem;
+    overflow: hidden;
+    border: 1px solid var(--mdb-border);
+    border-radius: var(--mdb-radius);
+    background: linear-gradient(180deg, rgba(var(--tone-rgb), 0.06) 0%, rgba(var(--tone-rgb), 0) 70%), var(--mdb-surface);
+    color: var(--mdb-title);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.mdb-kpi::after {
+    content: "";
+    position: absolute;
+    inset-block-start: -38px;
+    inset-inline-end: -38px;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: rgba(var(--tone-rgb), 0.07);
+    pointer-events: none;
+}
+
+.mdb-kpi:hover {
+    border-color: rgba(var(--tone-rgb), 0.35);
+    box-shadow: var(--mdb-shadow-hover);
+    color: var(--mdb-title);
+    text-decoration: none;
+    transform: translateY(-1px);
+}
+
+.mdb-kpi__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.625rem;
+}
+
+.mdb-kpi__icon {
+    position: relative;
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: var(--tone);
+    color: #fff;
+    font-size: 20px;
+    box-shadow: 0 6px 14px -6px rgba(var(--tone-rgb), 0.7);
+}
+
+.mdb-kpi__go {
+    position: relative;
+    z-index: 1;
+    color: var(--mdb-muted);
+    font-size: 1rem;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.mdb-kpi:hover .mdb-kpi__go {
+    opacity: 1;
+    color: var(--tone);
+}
+
+.mdb-kpi__label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--mdb-muted);
+}
+
+.mdb-kpi__value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--mdb-title);
+    font-variant-numeric: tabular-nums;
+}
+
+.mdb-kpi__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 0.375rem;
+    font-size: 0.75rem;
+    color: var(--mdb-muted);
+}
+
+.mdb-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 0.125rem 0.4375rem;
+    border-radius: 999px;
+    background: rgba(31, 157, 107, 0.1);
+    color: #1f9d6b;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.mdb-delta--flat {
+    background: #f1f4f8;
+    color: var(--mdb-muted);
+}
+
+.mdb-status-group {
+    margin-top: 1.25rem;
+}
+
+.mdb-status-group__label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--mdb-muted);
+}
+
+.mdb-status-group__label::after {
+    content: "";
+    flex: 1 1 auto;
+    height: 1px;
+    background: var(--mdb-border);
+}
+
+/* A side note at the end of a group's label line (Business overview: the scheduled orders,
+   already counted in the tiles). */
+.mdb-status-group__note {
+    order: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.mdb-statuses {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+@media (max-width: 1199.98px) {
+    .mdb-statuses {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .mdb-statuses {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.mdb-status {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--mdb-border);
+    border-radius: 12px;
+    background: var(--mdb-surface);
+    color: var(--mdb-title);
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mdb-status:hover {
+    border-color: rgba(var(--tone-rgb), 0.4);
+    background: rgba(var(--tone-rgb), 0.03);
+    box-shadow: var(--mdb-shadow);
+    color: var(--mdb-title);
+    text-decoration: none;
+}
+
+.mdb-status__row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.mdb-status__icon {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: rgba(var(--tone-rgb), 0.12);
+    color: var(--tone);
+    font-size: 17px;
+}
+
+.mdb-status__label {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--mdb-title);
+}
+
+.mdb-status__count {
+    /* Never squeezed: when the tile is narrow the label wraps instead, rather
+       than the number being drawn on top of it. */
+    flex: 0 0 auto;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--tone);
+    font-variant-numeric: tabular-nums;
+}
+
+.mdb-status__bar {
+    height: 4px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #eef1f5;
+}
+
+.mdb-status__bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--tone);
+}
+
+.mdb-status__share {
+    font-size: 0.6875rem;
+    color: var(--mdb-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.mdb-sales-sum {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.mdb-sales-sum--pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 575.98px) {
+    .mdb-sales-sum {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.mdb-sales-sum__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.75rem 0.875rem;
+    border-radius: 12px;
+    background: var(--mdb-surface-muted);
+    border-inline-start: 3px solid var(--tone);
+}
+
+.mdb-sales-sum__label {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--mdb-muted);
+}
+
+.mdb-sales-sum__value {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--mdb-title);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.mdb-sales-sum__item--lead .mdb-sales-sum__value {
+    color: var(--tone);
+}
+
+.mdb-chart--sales {
+    min-height: 330px;
+    margin-inline: -0.5rem;
+}
+
+.mdb-chart .apexcharts-tooltip {
+    border: 1px solid var(--mdb-border) !important;
+    border-radius: 10px !important;
+    box-shadow: var(--mdb-shadow-hover) !important;
+}
+
+.mdb-chart .apexcharts-tooltip-title {
+    background: var(--mdb-surface-muted) !important;
+    border-bottom: 1px solid var(--mdb-border) !important;
+    font-weight: 600;
+}
+
+.mdb-donut {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    min-height: 220px;
+}
+
+.mdb-donut__center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.mdb-donut__total {
+    font-size: 1.625rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--mdb-title);
+    font-variant-numeric: tabular-nums;
+}
+
+.mdb-donut__caption {
+    font-size: 0.75rem;
+    color: var(--mdb-muted);
+}
+
+.mdb-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mdb-legend__item {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 10px;
+    background: var(--mdb-surface-muted);
+    font-size: 0.8125rem;
+}
+
+.mdb-dot {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--tone);
+    box-shadow: 0 0 0 3px rgba(var(--tone-rgb), 0.15);
+}
+
+.mdb-legend__label {
+    flex: 1 1 auto;
+    color: var(--mdb-title);
+}
+
+.mdb-legend__value {
+    font-weight: 700;
+    color: var(--mdb-title);
+    font-variant-numeric: tabular-nums;
+}
+
+.mdb-legend__share {
+    min-width: 44px;
+    text-align: end;
+    font-size: 0.75rem;
+    color: var(--mdb-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.mdb-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem 0.75rem;
+    list-style: none;
+}
+
+.mdb-list__item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5625rem 0.5rem;
+    border-radius: 10px;
+    color: var(--mdb-title);
+    transition: background-color 0.15s ease;
+}
+
+.mdb-list__item:hover {
+    background: var(--mdb-surface-muted);
+    color: var(--mdb-title);
+    text-decoration: none;
+}
+
+.mdb-rank {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f1f4f8;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: var(--mdb-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.mdb-list > li:nth-child(1) .mdb-rank {
+    background: #fdf1d6;
+    color: #b7791f;
+}
+
+.mdb-list > li:nth-child(2) .mdb-rank {
+    background: #eceff3;
+    color: #5b6b82;
+}
+
+.mdb-list > li:nth-child(3) .mdb-rank {
+    background: #fbe7dc;
+    color: #b4572b;
+}
+
+.mdb-list__media {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--mdb-border);
+    border-radius: 10px;
+    background: var(--mdb-surface-muted);
+    object-fit: cover;
+}
+
+.mdb-list__media--round {
+    border-radius: 50%;
+}
+
+.mdb-list__text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.mdb-list__name {
+    overflow: hidden;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--mdb-title);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mdb-list__item:hover .mdb-list__name {
+    color: var(--mdb-accent);
+}
+
+.mdb-list__sub {
+    overflow: hidden;
+    font-size: 0.75rem;
+    color: var(--mdb-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mdb-metric {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5625rem;
+    border-radius: 999px;
+    background: rgba(var(--tone-rgb, var(--mdb-accent-rgb)), 0.1);
+    color: var(--tone, var(--mdb-accent));
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.mdb-metric i {
+    font-size: 0.8125rem;
+}
+
+.mdb-empty {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 240px;
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.mdb-empty__icon {
+    width: 52px;
+    height: 52px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f1f4f8;
+    color: #9aa6b8;
+    font-size: 22px;
+}
+
+.mdb-empty__text {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--mdb-muted);
+}
+
+/* ============================================================
+ * Business overview empty states (QA Vendor-4)
+ * Measured off the design frame. Three cards -- store wise earning, top
+ * selling, top rated -- drop the tinted chip for a bare glyph, make the first
+ * line a bold dark heading and add a muted second line.
+ *
+ * Scoped to `--rich`: `.mdb-empty` is used in ~60 other views that must keep
+ * the chip and the single muted line they already draw.
+ * ============================================================ */
+.mdb-empty--rich {
+    gap: 0.375rem;
+}
+
+.mdb-empty--rich .mdb-empty__icon {
+    width: auto;
+    height: auto;
+    margin-bottom: 0.5rem;
+    background: none;
+    border-radius: 0;
+    font-size: 2.5rem;
+    color: #b9c1cd;
+}
+
+.mdb-empty--rich .mdb-empty__text {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--mdb-title);
+}
+
+.mdb-empty__sub {
+    /* Wide enough never to force a break at a real card width: the design wraps the earnings
+       line because that card is narrow, and keeps the item line on one. The card does the
+       wrapping, this only stops a long string spanning a full-width card edge to edge. */
+    max-width: 30rem;
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--mdb-muted);
+}
+
+/* The store wise earning card stacks this under the ring, so it brings no
+   height floor of its own. */
+.mdb-empty--inline {
+    min-height: 0;
+    padding-top: 0;
+}
+
+/* The ring the empty donut keeps: same footprint as the rendered chart, drawn
+   in the track colour with nothing filled in. */
+.mdb-donut--empty {
+    align-items: center;
+    min-height: 0;
+    padding-top: 0.25rem;
+}
+
+/* Store wise earning's empty state, sized off its design frame (2026-11-02): a 118px ring with a
+   14px track, an 18px total, a 16px heading 28px below the ring and a 14px line wrapping under
+   it. Kept to this card; the two item cards keep the `--rich` sizes above. */
+.mdb-donut__ring {
+    width: 118px;
+    height: 118px;
+    border: 14px solid #eef1f5;
+    border-radius: 50%;
+}
+
+.mdb-donut--empty .mdb-donut__total {
+    font-size: 1.125rem;
+}
+
+.mdb-empty--inline {
+    gap: 0.5rem;
+    padding-top: 1.75rem;
+}
+
+.mdb-empty--inline .mdb-empty__text {
+    font-size: 1rem;
+    line-height: 1.375;
+}
+
+.mdb-empty--inline .mdb-empty__sub {
+    max-width: 18rem;
+    font-size: 0.875rem;
+    line-height: 1.43;
+}
+
+.card > .mdb-card__head {
+    border-radius: var(--mdb-radius) var(--mdb-radius) 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mdb-kpi,
+    .mdb-status,
+    .mdb-link i {
+        transition: none;
+    }
+
+    .mdb-kpi:hover {
+        transform: none;
+    }
+}
+
+.mdb-delta--down {
+    background: rgba(229, 72, 77, 0.1);
+    color: #e5484d;
+}
+
+.mdb-delta--tone {
+    background: rgba(var(--tone-rgb), 0.12);
+    color: var(--tone);
+}
+
+div.mdb-kpi:hover,
+div.mdb-status:hover {
+    border-color: var(--mdb-border);
+    background-color: var(--mdb-surface);
+    box-shadow: none;
+    transform: none;
+}
+
+div.mdb-kpi:hover .mdb-kpi__go {
+    opacity: 0;
+}
+
+.mdb-kpi__value {
+    overflow-wrap: anywhere;
+}
+
+.mdb-kpis--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Three to five cards (stores, items / services / vehicles, orders): as many to a row as fit. */
+.mdb-kpis--fit {
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+.mdb-sales-sum--quad {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.mdb-list--scroll {
+    max-height: 420px;
+    overflow-y: auto;
+}
+
+.mdb-card .map-warper.map-wrapper-2 {
+    height: 380px;
+    border-radius: var(--mdb-radius-sm);
+}
+
+@media (max-width: 1199.98px) {
+    .mdb-sales-sum--quad {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 991.98px) {
+    .mdb-kpis--three {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .mdb-sales-sum--quad {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.mdb-statuses--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.mdb-status__amount {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--mdb-title);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.mdb-kpi__label .tio-info-outined {
+    position: relative;
+    z-index: 1;
+    margin-inline-start: 0.125rem;
+    cursor: help;
+}
+
+@media (max-width: 991.98px) {
+    .mdb-statuses--three {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .mdb-statuses--three {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.mdb-kpis--fluid {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.mdb-kpi.is-active {
+    border-color: var(--tone);
+    box-shadow: 0 0 0 1px var(--tone), var(--mdb-shadow);
+}
+
+.mdb-kpi.is-active .mdb-kpi__go {
+    opacity: 1;
+    color: var(--tone);
+}
+
+[dir="rtl"] .mdb-kpi.is-active .mdb-kpi__go,
+[dir="rtl"] .mdb-kpis--fluid .mdb-kpi__go {
+    transform: none;
+}
+
+.mdb-kpi--wide {
+    grid-column: span 2;
+}
+
+.mdb-kpi__actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.mdb-kpi__actions .btn {
+    margin: 0;
+}
+
+.mdb-kpi__actions .btn:disabled {
+    pointer-events: none;
+}
+
+@media (min-width: 768px) {
+    .mdb-kpi--action.mdb-kpi--wide {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas: "icon label actions" "icon value actions";
+        column-gap: 1rem;
+        align-items: center;
+    }
+
+    .mdb-kpi--action.mdb-kpi--wide .mdb-kpi__top {
+        grid-area: icon;
+        margin: 0;
+    }
+
+    .mdb-kpi--action.mdb-kpi--wide .mdb-kpi__label {
+        grid-area: label;
+        align-self: end;
+    }
+
+    .mdb-kpi--action.mdb-kpi--wide .mdb-kpi__value {
+        grid-area: value;
+        align-self: start;
+    }
+
+    .mdb-kpi--action.mdb-kpi--wide .mdb-kpi__actions {
+        grid-area: actions;
+        margin: 0;
+        justify-content: flex-end;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .mdb-kpis--three .mdb-kpi--wide {
+        grid-column: auto;
+    }
+}
+
+/* A KPI card whose figure and buttons share a row while they fit; when they don't, the
+   buttons wrap under the figure instead of squeezing it (vendor wallet balance card). */
+.mdb-kpi__main {
+    position: relative;
+    z-index: 1;
+}
+
+.mdb-kpi__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.mdb-kpi--split {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+}
+
+.mdb-kpi--split .mdb-kpi__main {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.mdb-kpi--split .mdb-kpi__top {
+    margin-bottom: 0;
+}
+
+.mdb-kpi--split .mdb-kpi__value {
+    white-space: nowrap;
+    overflow-wrap: normal;
+}
+
+.mdb-kpi--split .mdb-kpi__actions {
+    margin-top: 0;
+}
+
+@media (max-width: 575.98px) {
+    .mdb-kpi--wide {
+        grid-column: auto;
+    }
+}
+
+.mdb-statuses--fluid {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+/* Four tiles in a column whose width the viewport does not predict (it depends on
+   the side panel and the chart grid): 4 across when every tile gets ~220px, else
+   2x2 — never the 3+1 an auto-fit grid lands on. Sized off the parent, since a
+   grid cannot query its own width. */
+.mdb-card__body:has(> .mdb-statuses--balanced) {
+    container-type: inline-size;
+}
+
+.mdb-statuses--balanced {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@container (min-width: 920px) {
+    .mdb-statuses--balanced {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@container (max-width: 440px) {
+    .mdb-statuses--balanced {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Below ~240px a status tile cannot hold icon, label and count on one line: "Unassigned" plus
+   "1,046" alone need ~125px of the ~76px left, and the label was drawn under the count. There
+   the label drops to its own full-width line beneath icon and count. Keyed on the tile's own
+   width because the same tile sits in 2-, 3- and 4-column grids inside columns whose width the
+   viewport does not predict. Every tile lives in a grid track, so size containment is safe. */
+.mdb-status {
+    container: mdb-status / inline-size;
+}
+
+@container mdb-status (max-width: 240px) {
+    .mdb-status__row:has(> .mdb-status__count) {
+        flex-wrap: wrap;
+        row-gap: 0.5rem;
+    }
+
+    .mdb-status__row:has(> .mdb-status__count) > .mdb-status__label {
+        order: 1;
+        flex-basis: 100%;
+    }
+
+    .mdb-status__row:has(> .mdb-status__count) > .mdb-status__count {
+        margin-inline-start: auto;
+    }
+}
+
+.mdb-kpi__icon--asset {
+    background: rgba(var(--tone-rgb), 0.12);
+    box-shadow: none;
+}
+
+.mdb-kpi__icon--asset img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+}
+
+.mdb-empty__img {
+    width: 145px;
+    max-width: 100%;
+    height: auto;
+}
+
+.mdb-actions--sticky {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 9;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.625rem;
+    margin-top: 1rem;
+    padding: 0.9375rem 1.25rem;
+    border: 1px solid var(--mdb-border);
+    border-radius: var(--mdb-radius);
+    background: rgba(255, 255, 255, 0.94);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 -2px 20px -12px rgba(51, 66, 87, 0.5), var(--mdb-shadow);
+}
+
+.mdb-sticky-foot {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 9;
+}
+
+@media (max-width: 575.98px) {
+    .mdb-actions--sticky {
+        justify-content: stretch;
+    }
+
+    .mdb-actions--sticky .btn {
+        flex: 1 1 auto;
+    }
+}
+
+.mdb-actions--sticky,
+.mdb-sticky-foot,
+.tps-actions--sticky,
+.tps-card--sticky-foot > .tps-card__foot {
+    transition: transform 0.25s ease, opacity 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.mdb-actions--sticky.is-tucked,
+.mdb-sticky-foot.is-tucked,
+.tps-actions--sticky.is-tucked,
+.tps-card--sticky-foot > .tps-card__foot.is-tucked {
+    transform: translateY(calc(100% + 1.5rem));
+    opacity: 0;
+    pointer-events: none;
+}
+
+.mdb-actions--sticky:not(.is-stuck) {
+    margin-top: 0;
+    padding-inline: 0;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.mdb-sticky-foot.is-stuck {
+    background: rgba(255, 255, 255, 0.94);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 -8px 20px -14px rgba(51, 66, 87, 0.5);
+}
+
+.tps .tps-actions--sticky:not(.is-stuck) .tps-card {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+}
+
+.tps .tps-actions--sticky:not(.is-stuck) .tps-card__foot {
+    padding-inline: 0;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.tps .tps-card--sticky-foot > .tps-card__foot:not(.is-stuck) {
+    background: var(--tps-surface-muted);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.tps .tps-card--sticky-foot > .tps-card__foot.is-stuck {
+    box-shadow: 0 -8px 20px -14px rgba(51, 66, 87, 0.5);
+}
+
+/*
+   Item cards (vendor Business overview: Top performer, Most rated), in the POS item card's design:
+   a square picture with the metric as a badge on it, the name in up to two lines and the store
+   under it; each card is a link to the item. At most ten per rail, so two rows at a half-width card.
+*/
+.mdb-icards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 1rem 1.25rem 1.25rem;
+    list-style: none;
+}
+
+.mdb-icards > li {
+    min-width: 0;
+}
+
+.mdb-icard {
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--mdb-surface);
+    border: 1px solid var(--mdb-border);
+    border-radius: var(--mdb-radius-sm);
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.mdb-icard:hover,
+.mdb-icard:focus-visible {
+    color: inherit;
+    text-decoration: none;
+    border-color: rgba(var(--mdb-accent-rgb), 0.45);
+    box-shadow: 0 6px 16px rgba(51, 66, 87, 0.1);
+    transform: translateY(-2px);
+}
+
+.mdb-icard:focus-visible {
+    outline: 2px solid var(--mdb-accent);
+    outline-offset: 2px;
+}
+
+.mdb-icard__media {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background: var(--mdb-surface-muted);
+    overflow: hidden;
+}
+
+.mdb-icard__media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.mdb-icard__metric {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--tone, var(--mdb-accent));
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.5;
+    box-shadow: 0 2px 6px rgba(51, 66, 87, 0.18);
+}
+
+.mdb-icard__metric i {
+    font-size: 0.75rem;
+}
+
+.mdb-icard__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px 10px;
+}
+
+.mdb-icard__name {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--mdb-title);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+    min-height: calc(0.8125rem * 1.35 * 2);
+}
+
+.mdb-icard__sub {
+    margin: 0;
+    font-size: 0.6875rem;
+    color: var(--mdb-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/*
+   The item rails' empty state (Top selling / Top rated items, Top performer / Most rated, Top
+   services): a plain grey glyph, a medium dark-grey title and a lighter grey line, centred in the
+   card. Its own modifier, so the other rich empty states keep their look.
+*/
+.mdb-empty--rail {
+    gap: 0.25rem;
+    min-height: 300px;
+}
+
+.mdb-empty--rail .mdb-empty__icon {
+    width: auto;
+    height: auto;
+    margin-bottom: 0.5rem;
+    background: none;
+    border-radius: 0;
+    font-size: 2rem;
+    line-height: 1;
+    color: #a3a3a3;
+}
+
+.mdb-empty--rail .mdb-empty__text {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #4a4a4a;
+}
+
+.mdb-empty--rail .mdb-empty__sub {
+    max-width: 30rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: #9e9e9e;
+}

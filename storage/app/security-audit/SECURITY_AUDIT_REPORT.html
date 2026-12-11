@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Audit — Backend-6amMart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font-display: 'Instrument Serif', Georgia, serif;
+    --font-body: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+
+    --bg: #f6f1ea;
+    --surface: #fffdf9;
+    --surface-2: #f1e9df;
+    --surface-3: #e9dfd2;
+    --ink: #1b1815;
+    --ink-soft: #4a423a;
+    --ink-dim: #7d7167;
+    --rule: rgba(27, 24, 21, 0.10);
+    --rule-strong: rgba(27, 24, 21, 0.20);
+    --crimson: #9f1239;
+    --crimson-soft: rgba(159, 18, 57, 0.08);
+    --amber: #b45309;
+    --amber-soft: rgba(180, 83, 9, 0.09);
+    --slate: #475569;
+    --slate-soft: rgba(71, 85, 105, 0.08);
+    --teal: #0f766e;
+    --teal-soft: rgba(15, 118, 110, 0.08);
+    --green: #3f6212;
+    --green-soft: rgba(63, 98, 18, 0.09);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141210;
+      --surface: #1d1a17;
+      --surface-2: #26211d;
+      --surface-3: #302923;
+      --ink: #f2ece4;
+      --ink-soft: #c8beb3;
+      --ink-dim: #93877b;
+      --rule: rgba(242, 236, 228, 0.10);
+      --rule-strong: rgba(242, 236, 228, 0.20);
+      --crimson: #fb7185;
+      --crimson-soft: rgba(251, 113, 133, 0.12);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.10);
+      --slate: #94a3b8;
+      --slate-soft: rgba(148, 163, 184, 0.10);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.10);
+      --green: #a3e635;
+      --green-soft: rgba(163, 230, 53, 0.10);
+    }
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 56px 56px;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 70% 50% at 15% 0%, var(--crimson-soft), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 95% 100%, var(--teal-soft), transparent 60%);
+    z-index: 0;
+  }
+
+  .page { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 34px 26px 80px; }
+
+  /* ---------- top nav ---------- */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    padding-bottom: 18px; border-bottom: 1px solid var(--rule-strong); margin-bottom: 34px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 30px; height: 30px; border: 1.5px solid var(--ink); display: grid; place-items: center;
+    font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: -1px;
+    background: var(--surface); box-shadow: 3px 3px 0 var(--ink);
+  }
+  .brand-text { font-family: var(--font-mono); font-size: 10px; letter-spacing: 1.8px; text-transform: uppercase; color: var(--ink-dim); }
+  .topnav { display: flex; gap: 18px; flex-wrap: wrap; }
+  .topnav a {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 1.1px; text-transform: uppercase;
+    color: var(--ink-dim); text-decoration: none; padding: 4px 0; border-bottom: 1px solid transparent;
+  }
+  .topnav a:hover { color: var(--crimson); border-bottom-color: var(--crimson); }
+
+  /* ---------- hero ---------- */
+  .hero { display: grid; grid-template-columns: 1.55fr .85fr; gap: 34px; align-items: end; margin-bottom: 38px; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase;
+    color: var(--crimson); margin-bottom: 16px;
+  }
+  .kicker::before { content: ""; width: 22px; height: 1px; background: var(--crimson); }
+  h1 {
+    font-family: var(--font-display); font-weight: 400; font-size: clamp(42px, 6.4vw, 74px);
+    line-height: .96; letter-spacing: -1.5px; margin-bottom: 16px;
+  }
+  h1 em { font-style: italic; color: var(--crimson); }
+  .lede { font-size: 16px; color: var(--ink-soft); max-width: 60ch; }
+  .meta {
+    border-left: 2px solid var(--crimson); padding-left: 16px;
+    font-family: var(--font-mono); font-size: 10.5px; line-height: 1.9; color: var(--ink-dim);
+  }
+  .meta strong { color: var(--ink); font-weight: 600; }
+  .meta span { display: block; }
+
+  /* ---------- KPI strip ---------- */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 46px; }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--rule-strong); padding: 20px 18px 18px;
+    position: relative; overflow: hidden;
+  }
+  .kpi::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--rule-strong); }
+  .kpi.high::after { background: var(--crimson); }
+  .kpi.med::after { background: var(--amber); }
+  .kpi.low::after { background: var(--slate); }
+  .kpi.dep::after { background: var(--teal); }
+  .kpi-num { font-family: var(--font-display); font-size: 46px; line-height: 1; margin-bottom: 6px; }
+  .kpi.high .kpi-num { color: var(--crimson); }
+  .kpi.med .kpi-num { color: var(--amber); }
+  .kpi.low .kpi-num { color: var(--slate); }
+  .kpi.dep .kpi-num { color: var(--teal); }
+  .kpi-label { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 1.3px; text-transform: uppercase; color: var(--ink-dim); }
+  .kpi-note { font-size: 12px; color: var(--ink-soft); margin-top: 8px; }
+
+  /* ---------- sections ---------- */
+  section { margin-bottom: 54px; scroll-margin-top: 24px; }
+  .section-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 20px; }
+  .section-num {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    color: var(--surface); background: var(--ink); padding: 3px 7px;
+  }
+  h2 { font-family: var(--font-display); font-size: 30px; font-weight: 400; letter-spacing: -.4px; }
+  .section-rule { flex: 1; height: 1px; background: var(--rule-strong); }
+  .section-note { font-family: var(--font-mono); font-size: 10px; color: var(--ink-dim); letter-spacing: .6px; }
+
+  /* ---------- table ---------- */
+  .table-wrap { background: var(--surface); border: 1px solid var(--rule-strong); overflow: hidden; }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    background: var(--surface-2); font-family: var(--font-mono); font-size: 9.5px; font-weight: 600;
+    letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-dim); text-align: left;
+    padding: 12px 14px; border-bottom: 1.5px solid var(--rule-strong); white-space: nowrap;
+  }
+  tbody td { padding: 12px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:nth-child(even) { background: var(--surface-2); }
+  tbody tr:hover { background: var(--crimson-soft); }
+  td.id { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-dim); white-space: nowrap; }
+  td.title { font-weight: 600; color: var(--ink); min-width: 190px; }
+  td.loc { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+  .badge {
+    display: inline-block; font-family: var(--font-mono); font-size: 9px; font-weight: 700;
+    letter-spacing: .9px; text-transform: uppercase; padding: 3px 7px; border: 1px solid currentColor;
+    white-space: nowrap;
+  }
+  .badge.high { color: var(--crimson); background: var(--crimson-soft); }
+  .badge.med { color: var(--amber); background: var(--amber-soft); }
+  .badge.low { color: var(--slate); background: var(--slate-soft); }
+  .badge.info { color: var(--teal); background: var(--teal-soft); }
+  code {
+    font-family: var(--font-mono); font-size: .88em; background: var(--surface-3);
+    padding: 1px 5px; border: 1px solid var(--rule); overflow-wrap: anywhere;
+  }
+
+  /* ---------- finding cards ---------- */
+  .findings { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .finding {
+    background: var(--surface); border: 1px solid var(--rule-strong); padding: 20px 20px 18px;
+    display: flex; flex-direction: column; gap: 10px; position: relative;
+  }
+  .finding::before { content: ""; position: absolute; left: 0; top: 0; width: 3px; height: 100%; background: var(--rule-strong); }
+  .finding.high::before { background: var(--crimson); }
+  .finding.med::before { background: var(--amber); }
+  .finding.low::before { background: var(--slate); }
+  .finding-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .finding-id { font-family: var(--font-mono); font-size: 10px; letter-spacing: 1px; color: var(--ink-dim); }
+  .finding h3 { font-family: var(--font-display); font-size: 23px; font-weight: 400; line-height: 1.1; letter-spacing: -.2px; }
+  .finding p { font-size: 13px; color: var(--ink-soft); }
+  .finding .ref {
+    font-family: var(--font-mono); font-size: 10px; color: var(--ink-dim);
+    border-top: 1px dashed var(--rule-strong); padding-top: 9px; overflow-wrap: anywhere; line-height: 1.7;
+  }
+  .finding .fix { font-size: 12.5px; color: var(--ink); background: var(--teal-soft); border-left: 2px solid var(--teal); padding: 8px 10px; }
+  .fix b { font-family: var(--font-mono); font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--teal); display: block; margin-bottom: 3px; }
+
+  /* ---------- two column blocks ---------- */
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .panel { background: var(--surface); border: 1px solid var(--rule-strong); padding: 20px; }
+  .panel h3 { font-family: var(--font-display); font-size: 22px; font-weight: 400; margin-bottom: 12px; }
+  .panel ul { list-style: none; display: grid; gap: 9px; }
+  .panel li { font-size: 13px; color: var(--ink-soft); padding-left: 18px; position: relative; }
+  .panel li::before { content: "—"; position: absolute; left: 0; color: var(--teal); font-family: var(--font-mono); }
+  .panel.warn li::before { color: var(--crimson); }
+
+  /* ---------- roadmap ---------- */
+  .roadmap { display: grid; gap: 0; border-left: 2px solid var(--rule-strong); margin-left: 6px; }
+  .step { position: relative; padding: 0 0 28px 28px; }
+  .step:last-child { padding-bottom: 0; }
+  .step::before {
+    content: ""; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px;
+    background: var(--surface); border: 2px solid var(--crimson); border-radius: 50%;
+  }
+  .step:nth-child(2)::before { border-color: var(--amber); }
+  .step:nth-child(3)::before { border-color: var(--teal); }
+  .step:nth-child(4)::before { border-color: var(--slate); }
+  .step-label { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 5px; }
+  .step h4 { font-family: var(--font-display); font-size: 21px; font-weight: 400; margin-bottom: 4px; }
+  .step p { font-size: 13px; color: var(--ink-soft); }
+  .step .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .tag { font-family: var(--font-mono); font-size: 9px; letter-spacing: .6px; padding: 2px 6px; border: 1px solid var(--rule-strong); color: var(--ink-dim); }
+
+  /* ---------- footer ---------- */
+  footer { border-top: 1px solid var(--rule-strong); margin-top: 60px; padding-top: 18px; display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+  footer p { font-family: var(--font-mono); font-size: 10px; letter-spacing: .7px; color: var(--ink-dim); }
+
+  /* ---------- animation ---------- */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .animate { animation: fadeUp .4s ease-out both; animation-delay: calc(var(--i, 0) * .015s); }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; } }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 20px; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .findings, .cols { grid-template-columns: 1fr; }
+    .topnav { display: none; }
+  }
+  @media (max-width: 560px) {
+    .page { padding: 22px 16px 60px; }
+    .kpis { grid-template-columns: 1fr; }
+    h1 { font-size: 42px; }
+    .section-head { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">6M</div>
+      <div class="brand-text">Security Dossier / Internal</div>
+    </div>
+    <nav class="topnav">
+      <a href="#overview">Overview</a>
+      <a href="#register">Register</a>
+      <a href="#findings">Findings</a>
+      <a href="#dependencies">Dependencies</a>
+      <a href="#roadmap">Roadmap</a>
+    </nav>
+  </div>
+
+  <header class="hero">
+    <div class="animate" style="--i:0">
+      <div class="kicker">Static Security Audit</div>
+      <h1>Backend-6amMart<br><em>vulnerability report</em></h1>
+      <p class="lede">A full-system review of the Laravel 12 backend, its API surface, admin panel, payment flows, file manager, and add-on modules. Read-only audit — no source code was modified.</p>
+    </div>
+    <div class="meta animate" style="--i:1">
+      <span><strong>Project</strong> backend-6ammart</span>
+      <span><strong>Branch</strong> version_4.3</span>
+      <span><strong>Framework</strong> Laravel 12.70.2</span>
+      <span><strong>Audit date</strong> 2026-10-28</span>
+      <span><strong>Scope</strong> app / Modules / routes / config / deps</span>
+      <span><strong>Method</strong> static review + dependency audit</span>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi high animate" style="--i:2">
+      <div class="kpi-num">03</div>
+      <div class="kpi-label">High severity</div>
+      <div class="kpi-note">Open redirect &amp; zip-slip write paths</div>
+    </div>
+    <div class="kpi med animate" style="--i:3">
+      <div class="kpi-num">09</div>
+      <div class="kpi-label">Medium severity</div>
+      <div class="kpi-note">Mass assignment, throttle, CORS, debug</div>
+    </div>
+    <div class="kpi low animate" style="--i:4">
+      <div class="kpi-num">06</div>
+      <div class="kpi-label">Low severity</div>
+      <div class="kpi-note">Eval, proxy config, secrets, XSS surface</div>
+    </div>
+    <div class="kpi dep animate" style="--i:5">
+      <div class="kpi-num">49</div>
+      <div class="kpi-label">Dependency advisories</div>
+      <div class="kpi-note">48 npm &middot; 1 Composer (php-jwt)</div>
+    </div>
+  </div>
+
+  <section id="overview">
+    <div class="section-head">
+      <span class="section-num">01</span>
+      <h2>Executive read</h2>
+      <span class="section-rule"></span>
+      <span class="section-note">what matters first</span>
+    </div>
+    <div class="cols">
+      <div class="panel animate" style="--i:6">
+        <h3>Posture</h3>
+        <ul>
+          <li>Recent hardening is visible: path-traversal guards, upload extension checks, scoped CSRF exceptions, bearer-token sanitisation.</li>
+          <li>The highest-risk gaps are <strong>open redirect</strong> and <strong>zip-slip</strong> in admin upload flows.</li>
+          <li>Production configuration is the second theme: debug mode, wildcard CORS, and missing security headers.</li>
+          <li>Dependency hygiene needs attention, especially 48 npm advisories (3 critical in the current tree).</li>
+        </ul>
+      </div>
+      <div class="panel warn animate" style="--i:7">
+        <h3>Fix first</h3>
+        <ul>
+          <li><strong>F-01</strong> — validate the payment callback URL.</li>
+          <li><strong>F-02 / F-03</strong> — reject zip entries that escape the extraction root.</li>
+          <li><strong>F-06</strong> — disable <code>APP_DEBUG</code> and Debugbar outside local.</li>
+          <li><strong>F-04 / F-05</strong> — close mass-assignment and brute-force gaps.</li>
+          <li><strong>F-07 / F-08</strong> — narrow CORS and add security headers.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="register">
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <h2>Finding register</h2>
+      <span class="section-rule"></span>
+      <span class="section-note">16 application findings</span>
+    </div>
+    <div class="table-wrap animate" style="--i:8">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Severity</th>
+              <th>Finding</th>
+              <th>Primary location</th>
+              <th>Impact</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="id">F-01</td><td><span class="badge high">High</span></td><td class="title">Open redirect via payment callback</td><td class="loc">app/Http/Controllers/PaymentController.php</td><td>Phishing / credential leakage</td></tr>
+            <tr><td class="id">F-02</td><td><span class="badge high">High</span></td><td class="title">Zip-slip in add-on upload</td><td class="loc">Admin/System/AddonController.php:321</td><td>Arbitrary file write (admin)</td></tr>
+            <tr><td class="id">F-03</td><td><span class="badge high">High</span></td><td class="title">Zip-slip in landing template upload</td><td class="loc">Admin/BusinessSettingsController.php:6619</td><td>Arbitrary file write (admin)</td></tr>
+            <tr><td class="id">F-04</td><td><span class="badge med">Medium</span></td><td class="title">Mass assignment: unguarded models</td><td class="loc">Models/DeliveryMan.php; RideShare RideTransaction.php</td><td>Privilege escalation</td></tr>
+            <tr><td class="id">F-05</td><td><span class="badge med">Medium</span></td><td class="title">No rate limit on login routes</td><td class="loc">routes/web.php; routes/api/v1/api.php</td><td>Brute force / credential stuffing</td></tr>
+            <tr><td class="id">F-06</td><td><span class="badge med">Medium</span></td><td class="title">Debug mode &amp; Debugbar enabled</td><td class="loc">.env: APP_ENV=local, APP_DEBUG=true</td><td>Information disclosure</td></tr>
+            <tr><td class="id">F-07</td><td><span class="badge med">Medium</span></td><td class="title">Wildcard CORS for API</td><td class="loc">config/cors.php</td><td>Cross-origin abuse</td></tr>
+            <tr><td class="id">F-08</td><td><span class="badge med">Medium</span></td><td class="title">Missing security headers</td><td class="loc">nginx / no headers middleware</td><td>Clickjacking, sniffing</td></tr>
+            <tr><td class="id">F-09</td><td><span class="badge med">Medium</span></td><td class="title">Dependency vulnerabilities</td><td class="loc">package-lock.json; composer.lock</td><td>Varies by package</td></tr>
+            <tr><td class="id">F-10</td><td><span class="badge low">Low</span></td><td class="title">Dynamic eval usage</td><td class="loc">AddonController, PaymentController, LanguageVerify</td><td>Potential RCE if input changes</td></tr>
+            <tr><td class="id">F-11</td><td><span class="badge med">Medium</span></td><td class="title">Weak default passwords</td><td class="loc">Admin/VendorController; Admin/POSController</td><td>Account compromise</td></tr>
+            <tr><td class="id">F-12</td><td><span class="badge med">Medium</span></td><td class="title">Client filename used in uploads</td><td class="loc">Services/System/FileManagerService.php</td><td>Path traversal / overwrite (admin)</td></tr>
+            <tr><td class="id">F-13</td><td><span class="badge low">Low</span></td><td class="title">Trusted proxy misconfiguration risk</td><td class="loc">.env; config/trustedproxy.php</td><td>IP spoofing if <code>*</code> used</td></tr>
+            <tr><td class="id">F-14</td><td><span class="badge low">Low</span></td><td class="title">Weak real-time credentials</td><td class="loc">.env: Reverb / Pusher secrets</td><td>Channel access / event injection</td></tr>
+            <tr><td class="id">F-15</td><td><span class="badge low">Low</span></td><td class="title">Archive extraction without entry validation</td><td class="loc">FileManagerService:264</td><td>Zip-slip (admin)</td></tr>
+            <tr><td class="id">F-16</td><td><span class="badge low">Low</span></td><td class="title">Widespread unescaped Blade output</td><td class="loc">resources/ and Modules/ (~729 <code>{!! !!}</code>)</td><td>Stored XSS if data is user-controlled</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="findings">
+    <div class="section-head">
+      <span class="section-num">03</span>
+      <h2>Findings in detail</h2>
+      <span class="section-rule"></span>
+      <span class="section-note">evidence &amp; remediation</span>
+    </div>
+
+    <div class="findings">
+
+      <article class="finding high animate" style="--i:9">
+        <div class="finding-top"><span class="finding-id">F-01</span><span class="badge high">High</span></div>
+        <h3>Open redirect via payment callback</h3>
+        <p>The <code>callback</code> query parameter is persisted to <code>orders.callback</code> without URL validation. It is later concatenated with <code>&amp;status=success|fail</code> and passed to <code>redirect()</code>.</p>
+        <div class="ref">app/Http/Controllers/PaymentController.php — payment(), success(), fail(), cancel()</div>
+        <div class="fix"><b>Recommendation</b>Allow-list trusted callback hosts, or accept relative paths only. Reject absolute external URLs.</div>
+      </article>
+
+      <article class="finding high animate" style="--i:10">
+        <div class="finding-top"><span class="finding-id">F-02</span><span class="badge high">High</span></div>
+        <h3>Zip-slip in add-on upload</h3>
+        <p>An uploaded add-on archive is extracted directly into <code>base_path('Modules/')</code>. Entries containing <code>../</code> can escape the target and overwrite application files.</p>
+        <div class="ref">app/Http/Controllers/Admin/System/AddonController.php — <code>$zip-&gt;extractTo($extractPath)</code></div>
+        <div class="fix"><b>Recommendation</b>Validate every entry path against the resolved extraction root before writing. Reject absolute paths and traversal segments.</div>
+      </article>
+
+      <article class="finding high animate" style="--i:11">
+        <div class="finding-top"><span class="finding-id">F-03</span><span class="badge high">High</span></div>
+        <h3>Zip-slip in landing template upload</h3>
+        <p>The landing-page template archive follows the same unsafe extraction pattern into <code>storage/app/temp/landing_extract</code>.</p>
+        <div class="ref">app/Http/Controllers/Admin/BusinessSettingsController.php — line ~6619</div>
+        <div class="fix"><b>Recommendation</b>Apply the same entry-path validation as F-02; extract into a sandbox and copy only expected files.</div>
+      </article>
+
+      <article class="finding med animate" style="--i:12">
+        <div class="finding-top"><span class="finding-id">F-04</span><span class="badge med">Medium</span></div>
+        <h3>Mass assignment on unguarded models</h3>
+        <p><code>DeliveryMan</code> and the RideShare <code>RideTransaction</code> entity declare <code>$guarded = []</code>. Any controller passing request data wholesale can set privileged fields.</p>
+        <div class="ref">app/Models/DeliveryMan.php; Modules/RideShare/Entities/RideTransaction.php</div>
+        <div class="fix"><b>Recommendation</b>Replace with explicit <code>$fillable</code> allow-lists; never mass-assign status, balance, or token fields.</div>
+      </article>
+
+      <article class="finding med animate" style="--i:13">
+        <div class="finding-top"><span class="finding-id">F-05</span><span class="badge med">Medium</span></div>
+        <h3>No rate limiting on login routes</h3>
+        <p>Admin, vendor, and delivery-man login endpoints lack the <code>throttle</code> middleware that password-reset routes already use.</p>
+        <div class="ref">routes/web.php; routes/api/v1/api.php — auth/login route groups</div>
+        <div class="fix"><b>Recommendation</b>Apply per-IP and per-account throttling to every login endpoint. Add lockout/backoff after repeated failures.</div>
+      </article>
+
+      <article class="finding med animate" style="--i:14">
+        <div class="finding-top"><span class="finding-id">F-06</span><span class="badge med">Medium</span></div>
+        <h3>Debug mode and Debugbar enabled</h3>
+        <p><code>.env</code> ships with <code>APP_ENV=local</code>, <code>APP_DEBUG=true</code>, and <code>LOG_LEVEL=debug</code>. Debugbar loads and exposes queries, logs, and request internals.</p>
+        <div class="ref">.env — APP_ENV, APP_DEBUG, LOG_LEVEL; composer require-dev debugbar</div>
+        <div class="fix"><b>Recommendation</b>Production must use <code>APP_ENV=production</code>, <code>APP_DEBUG=false</code>, and <code>composer install --no-dev</code>.</div>
+      </article>
+
+      <article class="finding med animate" style="--i:15">
+        <div class="finding-top"><span class="finding-id">F-07</span><span class="badge med">Medium</span></div>
+        <h3>Wildcard CORS for API</h3>
+        <p><code>allowed_origins</code>, methods, and headers are all <code>*</code> for <code>api/*</code>. Any origin can call API endpoints; if credentials are ever enabled this becomes critical.</p>
+        <div class="ref">config/cors.php — paths: api/*, broadcasting/auth</div>
+        <div class="fix"><b>Recommendation</b>Restrict origins to known front-ends. Keep <code>supports_credentials=false</code> unless strictly required.</div>
+      </article>
+
+      <article class="finding med animate" style="--i:16">
+        <div class="finding-top"><span class="finding-id">F-08</span><span class="badge med">Medium</span></div>
+        <h3>Missing security headers</h3>
+        <p>Live responses lack CSP, X-Frame-Options, X-Content-Type-Options, HSTS, and Referrer-Policy. PHP version and Debugbar IDs are exposed.</p>
+        <div class="ref">nginx response headers; no app-level security-headers middleware</div>
+        <div class="fix"><b>Recommendation</b>Add a security-headers middleware, disable <code>expose_php</code>, and strip version banners.</div>
+      </article>
+
+      <article class="finding med animate" style="--i:17">
+        <div class="finding-top"><span class="finding-id">F-11</span><span class="badge med">Medium</span></div>
+        <h3>Weak default passwords</h3>
+        <p>New vendor records are created with <code>12345678</code>; POS-created customers use <code>password</code>. Defaults are trivial to guess.</p>
+        <div class="ref">app/Http/Controllers/Admin/VendorController.php; Admin/POSController.php</div>
+        <div class="fix"><b>Recommendation</b>Force a password change on first login; generate random passwords; enforce the <code>StrongPassword</code> rule.</div>
+      </article>
+
+      <article class="finding med animate" style="--i:18">
+        <div class="finding-top"><span class="finding-id">F-12</span><span class="badge med">Medium</span></div>
+        <h3>Client filename used for uploads</h3>
+        <p>The file manager stores images under <code>getClientOriginalName()</code>. Client-supplied names can contain path separators or odd bytes.</p>
+        <div class="ref">app/Services/System/FileManagerService.php — uploadImages()</div>
+        <div class="fix"><b>Recommendation</b>Generate server-side unique names for all uploads, as <code>FileStorage::upload()</code> already does.</div>
+      </article>
+
+      <article class="finding low animate" style="--i:19">
+        <div class="finding-top"><span class="finding-id">F-10</span><span class="badge low">Low</span></div>
+        <h3>Dynamic eval usage</h3>
+        <p><code>eval</code> is used to compose class definitions and parse language files. Inputs are currently internal, but eval is high-risk and obscures review.</p>
+        <div class="ref">AddonController; PaymentController; Console/Commands/LanguageVerify.php</div>
+        <div class="fix"><b>Recommendation</b>Replace with standard trait/class loading or include vetted files only.</div>
+      </article>
+
+      <article class="finding low animate" style="--i:20">
+        <div class="finding-top"><span class="finding-id">F-13</span><span class="badge low">Low</span></div>
+        <h3>Trusted proxy misconfiguration risk</h3>
+        <p><code>TRUSTED_PROXIES=*</code> is documented as an option. If enabled, any client can spoof <code>X-Forwarded-*</code> headers.</p>
+        <div class="ref">.env; config/trustedproxy.php; bootstrap/app.php</div>
+        <div class="fix"><b>Recommendation</b>Never use <code>*</code> in production; list trusted proxy IPs/CIDRs explicitly.</div>
+      </article>
+
+      <article class="finding low animate" style="--i:21">
+        <div class="finding-top"><span class="finding-id">F-14</span><span class="badge low">Low</span></div>
+        <h3>Weak real-time credentials</h3>
+        <p>Reverb and Pusher secrets are set to the project name (<code>6ammart</code>) — guessable and shared.</p>
+        <div class="ref">.env — REVERB_APP_SECRET, PUSHER_APP_SECRET</div>
+        <div class="fix"><b>Recommendation</b>Generate strong per-environment secrets and rotate them on deployment.</div>
+      </article>
+
+      <article class="finding low animate" style="--i:22">
+        <div class="finding-top"><span class="finding-id">F-15</span><span class="badge low">Low</span></div>
+        <h3>Archive extraction without entry validation</h3>
+        <p>The file manager delegates archive extraction to Madzipper without an explicit zip-slip check.</p>
+        <div class="ref">app/Services/System/FileManagerService.php — uploadArchive()</div>
+        <div class="fix"><b>Recommendation</b>Iterate entries and validate resolved paths before extraction.</div>
+      </article>
+
+      <article class="finding low animate" style="--i:23">
+        <div class="finding-top"><span class="finding-id">F-16</span><span class="badge low">Low</span></div>
+        <h3>Widespread unescaped Blade output</h3>
+        <p>About 729 <code>{!! !!}</code> usages exist. Most appear trusted, but any user-controlled value reaching them becomes stored XSS.</p>
+        <div class="ref">resources/; Modules/*/Resources/views</div>
+        <div class="fix"><b>Recommendation</b>Audit each unescaped output; escape user data and reserve raw HTML for sanitised content.</div>
+      </article>
+
+    </div>
+  </section>
+
+  <section id="dependencies">
+    <div class="section-head">
+      <span class="section-num">04</span>
+      <h2>Dependency advisories</h2>
+      <span class="section-rule"></span>
+      <span class="section-note">composer audit &amp; npm audit</span>
+    </div>
+    <div class="table-wrap animate" style="--i:24">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Ecosystem</th><th>Advisories</th><th>Severity mix</th><th>Notable packages</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>npm</strong></td>
+              <td>48</td>
+              <td><span class="badge high">3 critical</span> <span class="badge high">21 high</span> <span class="badge med">19 moderate</span> <span class="badge low">5 low</span></td>
+              <td class="loc">axios, firebase, body-parser, brace-expansion, undici</td>
+              <td>Run <code>npm audit fix</code>; review breaking changes; update build toolchain.</td>
+            </tr>
+            <tr>
+              <td><strong>Composer</strong></td>
+              <td>1</td>
+              <td><span class="badge low">Low</span></td>
+              <td class="loc">firebase/php-jwt &lt; 7.0.0 — CVE-2025-45769 (weak encryption)</td>
+              <td>Upgrade to <code>^7.0</code>; remove the ignored advisory once patched.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p style="font-family:var(--font-mono);font-size:10px;color:var(--ink-dim);margin-top:10px;letter-spacing:.4px;">Note: most npm advisories affect frontend build/dev dependencies; prioritise the critical/high entries reachable from production bundles.</p>
+  </section>
+
+  <section id="roadmap">
+    <div class="section-head">
+      <span class="section-num">05</span>
+      <h2>Remediation roadmap</h2>
+      <span class="section-rule"></span>
+      <span class="section-note">suggested order</span>
+    </div>
+    <div class="roadmap">
+      <div class="step animate" style="--i:25">
+        <div class="step-label">Immediate / this week</div>
+        <h4>Stop the high-impact paths</h4>
+        <p>Fix the open redirect and both zip-slip flows. Turn off debug mode and Debugbar in any shared environment.</p>
+        <div class="tags"><span class="tag">F-01</span><span class="tag">F-02</span><span class="tag">F-03</span><span class="tag">F-06</span></div>
+      </div>
+      <div class="step animate" style="--i:26">
+        <div class="step-label">Short term / 2 weeks</div>
+        <h4>Close access-control gaps</h4>
+        <p>Replace unguarded models, add login throttling, narrow CORS, add security headers, and generate safe upload filenames.</p>
+        <div class="tags"><span class="tag">F-04</span><span class="tag">F-05</span><span class="tag">F-07</span><span class="tag">F-08</span><span class="tag">F-12</span></div>
+      </div>
+      <div class="step animate" style="--i:27">
+        <div class="step-label">Medium term</div>
+        <h4>Reduce dependency and credential risk</h4>
+        <p>Patch npm and Composer advisories, remove default passwords, and retire dynamic eval where possible.</p>
+        <div class="tags"><span class="tag">F-09</span><span class="tag">F-10</span><span class="tag">F-11</span></div>
+      </div>
+      <div class="step animate" style="--i:28">
+        <div class="step-label">Ongoing hygiene</div>
+        <h4>Harden configuration and output</h4>
+        <p>Document trusted-proxy rules, rotate real-time secrets, validate archive entries, and audit unescaped Blade output.</p>
+        <div class="tags"><span class="tag">F-13</span><span class="tag">F-14</span><span class="tag">F-15</span><span class="tag">F-16</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="positives">
+    <div class="section-head">
+      <span class="section-num">06</span>
+      <h2>Controls already in place</h2>
+      <span class="section-rule"></span>
+      <span class="section-note">don't regress these</span>
+    </div>
+    <div class="cols">
+      <div class="panel">
+        <h3>Working protections</h3>
+        <ul>
+          <li>Path-traversal guards in the file manager (<code>PathTraversalDetected</code> / <code>CorruptedPathDetected</code>).</li>
+          <li>Upload size and extension allow-lists via <code>FileStorage::validateFile()</code>.</li>
+          <li>CSRF protection with payment-scoped exceptions.</li>
+          <li>Bearer-token sanitisation removes placeholder tokens.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>More controls</h3>
+        <ul>
+          <li>Admin session token invalidation on login state mismatch.</li>
+          <li>Add-on compatibility checks before extraction.</li>
+          <li><code>escapeshellarg()</code> used in shell commands.</li>
+          <li>Store-level access checks in the vendor API middleware.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Backend-6amMart / security dossier / 2026-10-28</p>
+    <p>Static review only — no authenticated DAST. Full markdown report: SECURITY_AUDIT_REPORT.md</p>
+  </footer>
+
+</div>
+</body>
+</html>

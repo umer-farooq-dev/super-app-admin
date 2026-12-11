@@ -1,0 +1,178 @@
+@php
+    use App\CentralLogics\Helpers;
+
+    $req = request()->path();
+    $is = function($pat) use ($req) { return \Illuminate\Support\Str::is($pat, $req); };
+
+    $admin_user = auth('admin')->user();
+    $can_order = Helpers::module_permission_check('dispatch');
+    $modules = \App\Models\Module::whereNotIn('module_type', ['rental', 'ride-share'])
+        ->when($admin_user?->zone_id, function ($q) use ($admin_user) {
+            $q->whereHas('zones', function ($qq) use ($admin_user) { $qq->where('zone_id', $admin_user->zone_id); });
+        })
+        ->Active()
+        ->get();
+
+    $module_icon_map = [
+        'grocery' => 'shopping-cart',
+        'pharmacy'=> 'pill',
+        'ecommerce'=>'store',
+        'food'    => 'utensils',
+        'parcel'  => 'package-2',
+    ];
+
+    $active_section = null;
+    foreach ($modules as $m) {
+        $is_parcel = $m->module_type === 'parcel';
+        $pat = $is_parcel ? "admin/dispatch/parcel/list/{$m->id}*" : "admin/dispatch/list/{$m->id}*";
+        if ($is($pat)) { $active_section = 'm-' . $m->id; break; }
+    }
+    if ($active_section === null) {
+        $active_section = 'dashboard';
+    }
+@endphp
+
+<aside id="v2-shell" class="v2-shell" data-workspace="dispatch" data-active-section="{{ $active_section }}">
+    <div id="v2-rail" class="v2-rail" role="navigation" aria-label="Sections">
+        <div class="v2-rail-scope d-none">DISPATCH</div>
+        <div class="v2-rail-btns">
+            <button class="v2-rail-btn {{ $active_section === 'dashboard' ? 'is-active' : '' }}" data-section="dashboard" data-label="{{ translate('Dashboard') }}" aria-label="{{ translate('Dashboard') }}">
+                <i data-lucide="layout-dashboard"></i>
+                <span class="v2-pin-dot"></span>
+            </button>
+            @if($can_order)
+                @foreach($modules as $m)
+                    <button class="v2-rail-btn {{ $active_section === 'm-'.$m->id ? 'is-active' : '' }}" data-section="m-{{ $m->id }}" data-label="{{ $m->module_name }}" aria-label="{{ $m->module_name }}">
+                        <i data-lucide="{{ $module_icon_map[$m->module_type] ?? 'route' }}"></i>
+                        <span class="v2-pin-dot"></span>
+                    </button>
+                @endforeach
+            @endif
+        </div>
+        <div class="v2-rail-bottom">
+            <button class="v2-rail-btn v2-rail-profile" id="v2-rail-profile" aria-haspopup="menu" aria-expanded="false" aria-label="{{ $admin_user->f_name ?? 'Admin' }}">
+                <span class="v2-avatar">{{ strtoupper(substr($admin_user->f_name ?? 'A', 0, 1) . substr($admin_user->l_name ?? '', 0, 1)) }}</span>
+            </button>
+        </div>
+    </div>
+
+    <aside id="v2-panel" class="v2-panel" aria-label="{{ translate('Section navigation') }}">
+        <div class="v2-panel-content" data-panel="dashboard" @if($active_section!=='dashboard') hidden @endif>
+            <div class="v2-panel-header">
+                <div class="v2-panel-title"><span class="name">{{ translate('messages.dispatch') }} {{ translate('Dashboard') }}</span></div>
+                <div class="v2-panel-subtitle">{{ translate('Live overview of dispatch operations') }}</div>
+            </div>
+            <div class="v2-panel-body">
+                @include('layouts.admin.partials._v2_pinned_card', ['key' => 'dispatch::dashboard'])
+                <div class="v2-group">
+                    <button type="button" class="v2-group-header" data-group-toggle="dp-dash"><span>{{ translate('messages.Overview') }}</span><i data-lucide="chevron-down" class="v2-chev"></i></button>
+                    <div class="v2-group-items">
+                        <a class="v2-nav-item {{ $is('admin/dispatch') ? 'is-active' : '' }}" href="{{ route('admin.dispatch.dashboard') }}" data-id="dp-dash">
+                            <span class="v2-dot v2-dot--blue"></span><span class="v2-label">{{ translate('Dashboard') }}</span>
+                            <button type="button" class="v2-pin" data-pin="dp-dash" title="{{ translate('Pin') }}">@include('layouts.admin.partials._v2_pin_icon')</button>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @if($can_order)
+        @foreach($modules as $m)
+            @php
+                $is_parcel_m = $m->module_type === 'parcel';
+                // Cache only: a miss renders a placeholder the script below fills, so no page in
+                // this section waits for two order counts per module.
+                $counts = \App\Services\Admin\AdminSidebarCountService::cachedDispatch((int) $m->id);
+                $unassigned = $counts['unassigned'] ?? null;
+                $ongoing    = $counts['ongoing'] ?? null;
+                if ($is_parcel_m) {
+                    $url_un  = route('admin.dispatch.parcel.list', [$m->id, 'searching_for_deliverymen']);
+                    $url_on  = route('admin.dispatch.parcel.list', [$m->id, 'on_going']);
+                    $pat_un  = "admin/dispatch/parcel/list/{$m->id}/searching_for_deliverymen";
+                    $pat_on  = "admin/dispatch/parcel/list/{$m->id}/on_going";
+                } else {
+                    $url_un  = route('admin.dispatch.list', [$m->id, 'searching_for_deliverymen']);
+                    $url_on  = route('admin.dispatch.list', [$m->id, 'on_going']);
+                    $pat_un  = "admin/dispatch/list/{$m->id}/searching_for_deliverymen";
+                    $pat_on  = "admin/dispatch/list/{$m->id}/on_going";
+                }
+            @endphp
+            <div class="v2-panel-content" data-panel="m-{{ $m->id }}" @if($active_section!=='m-'.$m->id) hidden @endif>
+                <div class="v2-panel-header">
+                    <div class="v2-panel-title"><span class="name">{{ $m->module_name }}</span></div>
+                    <div class="v2-panel-subtitle">{{ translate('Unassigned and ongoing orders') }}</div>
+                </div>
+                <div class="v2-panel-body">
+                    @include('layouts.admin.partials._v2_pinned_card', ['key' => 'dispatch::m-'.$m->id])
+                    <div class="v2-group">
+                        <button type="button" class="v2-group-header" data-group-toggle="dp-{{ $m->id }}"><span>{{ translate('Operations') }}</span><i data-lucide="chevron-down" class="v2-chev"></i></button>
+                        <div class="v2-group-items">
+                            <a class="v2-nav-item {{ $is($pat_un) ? 'is-active' : '' }}" href="{{ $url_un }}" data-id="dp-{{ $m->id }}-un">
+                                <span class="v2-dot v2-dot--amber"></span><span class="v2-label">{{ translate('messages.Unassigned orders') }}</span>
+                                <span class="v2-count" @if($counts === null) data-dispatch-count="unassigned" data-module-id="{{ $m->id }}" @endif>{{ $unassigned ?? '…' }}</span>
+                                <button type="button" class="v2-pin" data-pin="dp-{{ $m->id }}-un" title="{{ translate('Pin') }}">@include('layouts.admin.partials._v2_pin_icon')</button>
+                            </a>
+                            <a class="v2-nav-item {{ $is($pat_on) ? 'is-active' : '' }}" href="{{ $url_on }}" data-id="dp-{{ $m->id }}-on">
+                                <span class="v2-dot v2-dot--green"></span><span class="v2-label">{{ translate('Ongoing orders') }}</span>
+                                <span class="v2-count" @if($counts === null) data-dispatch-count="ongoing" data-module-id="{{ $m->id }}" @endif>{{ $ongoing ?? '…' }}</span>
+                                <button type="button" class="v2-pin" data-pin="dp-{{ $m->id }}-on" title="{{ translate('Pin') }}">@include('layouts.admin.partials._v2_pin_icon')</button>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+        @endif
+    </aside>
+</aside>
+
+@include('layouts.admin.partials._v2_profile_pop')
+@include('layouts.admin.partials._v2_sidebar_script')
+
+@push('script_2')
+<script>
+    "use strict";
+    $(function () {
+        const $pending = $('[data-dispatch-count]');
+        if (!$pending.length) {
+            return;
+        }
+
+        const failed = function ($badges) {
+            $badges.text('–').attr('title', @json(translate('messages.Could not load this data. Please try again.')));
+        };
+        // A module answered null is still being counted by another request: asked for once more
+        // after 10 s, then given up on.
+        const load = function ($badges, attempt) {
+            const moduleIds = $badges.map(function () { return $(this).data('module-id'); }).get()
+                .filter(function (id, index, all) { return all.indexOf(id) === index; });
+            $.get({
+                url: @json(route('admin.dispatch.sidebar-counts')),
+                data: {modules: moduleIds},
+                // A login redirect answers 200 with HTML; as JSON that is an error, not a string to index.
+                dataType: 'json',
+                success: function (counts) {
+                    if (!counts || typeof counts !== 'object') {
+                        failed($badges);
+                        return;
+                    }
+                    const $building = $badges.filter(function () {
+                        const id = $(this).data('module-id');
+                        return id in counts && counts[id] === null;
+                    });
+                    $badges.not($building).each(function () {
+                        const module = counts[$(this).data('module-id')];
+                        $(this).text(module ? module[$(this).data('dispatch-count')] : '–');
+                    });
+                    if ($building.length && attempt === 0) {
+                        setTimeout(function () { load($building, 1); }, 10000);
+                    } else if ($building.length) {
+                        failed($building);
+                    }
+                },
+                error: function () { failed($badges); },
+            });
+        };
+        load($pending, 0);
+    });
+</script>
+@endpush

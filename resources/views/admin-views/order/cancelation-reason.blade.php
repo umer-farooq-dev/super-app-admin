@@ -1,0 +1,202 @@
+@extends('layouts.admin.app')
+
+@section('title', translate('messages.order_cancellation_reasons'))
+
+@push('css_or_js')
+@endpush
+
+@section('content')
+    <div class="content container-fluid">
+        <div class="page-header">
+            <h1 class="page-header-title">
+                <span class="page-header-icon">
+                    <img src="{{ asset('/public/assets/admin/img/email.png') }}" alt="">
+                </span>
+                <span>
+                    {{ translate('messages.order_cancellation_reasons') }}
+                </span>
+            </h1>
+        </div>
+
+        <div class="col-lg-12 pt-sm-3">
+            <div class="report-card-inner mb-4 pt-3 mw-100">
+                <form action="{{ route('admin.business-settings.order-cancel-reasons.store') }}" method="post">
+                    @csrf
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-md-0 mb-3">
+                        <div class="mx-1">
+                            <h5 class="form-label mb-0">
+                                {{ translate('messages.Add an order cancellation reason') }}
+                            </h5>
+                        </div>
+                    </div>
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-7">
+                            <div>
+                                <label for="order_cancellation"></label>
+                                <input type="text" class="form-control h--45px" name="reason" id="order_cancellation"
+                                    value="{{ old('reason') }}" placeholder="Ex: Item is Broken" required>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div>
+                                <label for="order_cancellation_reason"></label>
+                                <select name="user_type" id="order_cancellation_reason" class="form-control h--45px"
+                                    required>
+                                    <option value="">{{ translate('messages.Select user type') }}</option>
+                                    <option value="admin">{{ translate('messages.admin') }}</option>
+                                    <option value="store">{{ translate('messages.Store') }}</option>
+                                    <option value="customer">{{ translate('messages.Customer') }}</option>
+                                    <option value="deliveryman">{{ translate('Deliveryman') }}</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-auto">
+                            <button type="submit"
+                                class="btn btn--primary h--45px btn-block"><i class="tio-add-circle"></i> {{ translate('messages.add_reason') }}</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body mb-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-md-0 mb-3">
+                    <div class="mx-1">
+                        <h5 class="form-label mb-4">
+                            {{ translate('messages.Order cancellation reason list') }}
+                        </h5>
+                    </div>
+                </div>
+
+                <div class="card-body p-0">
+                    <div class="table-responsive datatable-custom">
+                        <table id="columnSearchDatatable"
+                            class="table table-borderless table-thead-bordered table-align-middle"
+                            data-hs-datatables-options='{
+                        "isResponsive": false,
+                        "isShowPaging": false,
+                        "paging":false
+                    }'>
+                            <thead class="thead-light">
+                                <tr>
+                                    <th class="border-0">{{ translate('messages.SL') }}</th>
+                                    <th class="border-0">{{ translate('messages.Reason') }}</th>
+                                    <th class="border-0">{{ translate('Type') }}</th>
+                                    <th class="border-0">{{ translate('messages.Status') }}</th>
+                                    <th class="border-0 text-center">{{ translate('messages.Action') }}</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="table-div">
+                                @foreach ($reasons as $key => $reason)
+                                    <tr>
+                                        <td>{{ $key + $reasons->firstItem() }}</td>
+
+                                        <td>
+                                            <span class="d-block font-size-sm text-body">
+                                                {{ Str::limit($reason->reason, 25, '...') }}
+                                            </span>
+                                        </td>
+                                        <td>{{ Str::title($reason->user_type) }}</td>
+                                        <td>
+                                            <label class="toggle-switch toggle-switch-sm"
+                                                for="stocksCheckbox{{ $reason->id }}">
+                                                <input type="checkbox"
+                                                    data-url="{{ route('admin.business-settings.order-cancel-reasons.status', [$reason['id'], $reason->status ? 0 : 1]) }}" class="toggle-switch-input redirect-url"
+                                                    id="stocksCheckbox{{ $reason->id }}"
+                                                    {{ $reason->status ? 'checked' : '' }}>
+                                                <span class="toggle-switch-label">
+                                                    <span class="toggle-switch-indicator"></span>
+                                                </span>
+                                            </label>
+                                        </td>
+
+                                        <td>
+                                            <div class="btn--container justify-content-center">
+
+                                                <button
+                                                    class="btn action-btn action-btn--edit identifyingClass show-modal"
+                                                    data-id="{{ $reason['id'] }}" title="{{ translate('Edit') }}" data-data="{{ $reason->reason }}" data-type="{{ $reason->user_type }}">
+                                                    <i class="tio-edit"></i>
+                                                </button>
+
+
+                                                <a class="btn btn-sm action-btn action-btn--delete form-alert"
+                                                    href="javascript:"
+                                                    data-id="order-cancellation-reason-{{ $reason['id'] }}" data-message="{{ translate('messages.Want to delete this order cancellation reason') }}"
+                                                    title="{{ translate('messages.Delete') }}">
+                                                    <i class="tio-delete-outlined"></i>
+                                                </a>
+                                                <form
+                                                    action="{{ route('admin.business-settings.order-cancel-reasons.destroy', [$reason['id']]) }}"
+                                                    method="post" id="order-cancellation-reason-{{ $reason['id'] }}">
+                                                    @csrf @method('delete')
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+    <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header modal-header--pro">
+                    <span class="modal-header__icon" aria-hidden="true"><i class="tio-clear-circle-outlined"></i></span>
+                    <h5 class="modal-title" id="exampleModalLabel">{{ translate('messages.order cancellation reason Update') }}</label></h5>
+                    <button type="button" class="close modal-header__close" data-dismiss="modal" aria-label="Close"><span class="tio-clear" aria-hidden="true"></span></button>
+                </div>
+                <form action="{{ route('admin.business-settings.order-cancel-reasons.update') }}" method="post">
+                    @csrf
+                    @method('put')
+                    <div class="modal-body">
+                            <input type="hidden" name="reason_id" id="hiddenValue" />
+                            <input class="form-control" name='reason' id="hiddenValuetext" required type="text">
+                            <label for="hiddenValuetype"></label>
+                            <select name="user_type" id="hiddenValuetype" class="form-control h--45px"
+                                required>
+                                <option value="">{{ translate('messages.Select user type') }}</option>
+                                <option value="admin">{{ translate('messages.admin') }}</option>
+                                <option value="store">{{ translate('messages.Store') }}</option>
+                                <option value="customer">{{ translate('messages.Customer') }}</option>
+                                <option value="deliveryman">{{ translate('Deliveryman') }}</option>
+                            </select>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal"><i class="tio-clear"></i> {{ translate('Close') }}</button>
+                        <button type="submit" class="btn btn-primary"><i class="tio-save"></i> {{ translate('Save changes') }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+@endsection
+@push('script_2')
+    <script>
+        "use strict";
+        $('.show-modal').on('click', function (){
+            let id = $(this).data('id');
+            let data = $(this).data('data');
+            let type = $(this).data('type');
+            showMyModal(id, data, type);
+        })
+        function showMyModal(id, data, type) {
+            $(".modal-body #hiddenValue").val(id);
+            $(".modal-body #hiddenValuetext").val(data);
+            $(".modal-body #hiddenValuetype").val(type);
+            $('#exampleModal').modal('show');
+        }
+    </script>
+@endpush

@@ -1,0 +1,123 @@
+.idt.cmv .cmv-hero__img {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 9 / 4;
+    border: 1px solid var(--idt-rule);
+    border-radius: 12px;
+    background: var(--idt-surface);
+    object-fit: cover;
+}
+
+.idt.cmv .cmv-schedule {
+    padding: 1.25rem;
+}
+
+.idt.cmv .cmv-schedule__dates {
+    display: flex;
+    align-items: stretch;
+    gap: 0.75rem;
+}
+
+.idt.cmv .cmv-schedule__point {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--idt-rule);
+    border-radius: 10px;
+    background: var(--idt-surface);
+}
+
+.idt.cmv .cmv-schedule__label {
+    display: block;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--idt-muted);
+}
+
+.idt.cmv .cmv-schedule__value {
+    display: block;
+    margin-block-start: 0.25rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--idt-ink);
+}
+
+.idt.cmv .cmv-schedule__arrow {
+    display: flex;
+    align-items: center;
+    color: var(--idt-muted);
+    font-size: 1.125rem;
+}
+
+[dir="rtl"] .idt.cmv .cmv-schedule__arrow i {
+    transform: scaleX(-1);
+}
+
+.idt.cmv .cmv-progress {
+    margin-block-start: 1rem;
+}
+
+.idt.cmv .cmv-progress__track {
+    display: block;
+    block-size: 6px;
+    border-radius: 999px;
+    background: var(--idt-rule);
+    overflow: hidden;
+}
+
+.idt.cmv .cmv-progress__fill {
+    display: block;
+    block-size: 100%;
+    border-radius: inherit;
+    background: var(--idt-accent);
+}
+
+.idt.cmv .cmv-progress--ended .cmv-progress__fill {
+    background: var(--idt-muted);
+}
+
+.idt.cmv .cmv-progress__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-block-start: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--idt-muted);
+}
+
+.idt.cmv .cmv-progress__meta strong {
+    color: var(--idt-ink);
+    font-weight: 600;
+}
+
+.idt.cmv .cmv-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 3rem 1rem;
+    text-align: center;
+    color: var(--idt-muted);
+}
+
+.idt.cmv .cmv-empty img {
+    inline-size: 88px;
+}
+
+.idt.cmv .cmv-empty h5 {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--idt-ink);
+}
+
+@media (max-width: 575.98px) {
+    .idt.cmv .cmv-schedule__dates {
+        flex-direction: column;
+    }
+
+    .idt.cmv .cmv-schedule__arrow {
+        display: none;
+    }
+}

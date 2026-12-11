@@ -1,0 +1,35 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # ── Asset compatibility for the shared-hosting layout ──
+    # The app uses asset('public/assets/...') which generates URLs like /public/assets/...
+    # When the doc root IS public/, strip the /public prefix so /public/x resolves to /x
+    RewriteCond %{DOCUMENT_ROOT}/public -d [OR]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^public/(.+)$ /$1 [L,R=301]
+
+    # ── Storage files: /storage/X → storage/app/public/X ──
+    # Laravel's storage:link symlink may not exist on shared hosting,
+    # so rewrite /storage/X to the actual storage/app/public path.
+    RewriteCond %{REQUEST_URI} ^/storage/
+    RewriteCond %{REQUEST_URI} !^/storage/app/public/
+    RewriteRule ^storage/(.+)$ /storage/app/public/$1 [L]
+
+    # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>

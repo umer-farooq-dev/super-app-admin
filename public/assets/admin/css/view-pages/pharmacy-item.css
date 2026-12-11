@@ -1,0 +1,110 @@
+.min-w-0 {
+    min-width: 0;
+}
+
+.tps .pharmacy-input-combo {
+    display: flex;
+    align-items: stretch;
+    min-height: 44px;
+    overflow: hidden;
+    background-color: #fff;
+    border: 1px solid var(--tps-border-strong);
+    border-radius: var(--tps-radius);
+}
+
+.tps .pharmacy-input-combo:focus-within {
+    border-color: rgba(var(--tps-accent-rgb), 0.55);
+    box-shadow: 0 0 0 3px rgba(var(--tps-accent-rgb), 0.12);
+}
+
+.tps .pharmacy-input-combo .form-control {
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.tps .pharmacy-input-combo > .form-control:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.tps .pharmacy-input-combo .pharmacy-input-combo__unit {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 76px;
+    padding-inline: 14px 28px;
+    appearance: none;
+    -webkit-appearance: none;
+    border-inline-start: 1px solid var(--tps-border-strong);
+    background-color: #f8f9fa;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23334257' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 10px 6px;
+}
+
+#toast-container > .toast-success.pharmacy-request-toast {
+    position: relative;
+    width: 380px;
+    padding: 18px 44px 16px 56px;
+    border-radius: 8px;
+    background-color: #fff !important;
+    background-image: none !important;
+    box-shadow: 0 8px 24px rgba(16, 24, 40, 0.12);
+    opacity: 1;
+    overflow: hidden;
+}
+
+#toast-container > .toast-success.pharmacy-request-toast::before {
+    content: "\2713";
+    position: absolute;
+    inset-inline-start: 18px;
+    top: 18px;
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    background-color: #16a34a;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 22px;
+    text-align: center;
+}
+
+#toast-container > .toast-success.pharmacy-request-toast .toast-title {
+    color: #1f2937;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+#toast-container > .toast-success.pharmacy-request-toast .toast-message {
+    margin-top: 4px;
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+#toast-container > .toast-success.pharmacy-request-toast .toast-close-button {
+    position: absolute;
+    inset-inline-end: 14px;
+    top: 16px;
+    color: #6b7280;
+    text-shadow: none;
+    opacity: 1;
+}
+
+#toast-container > .toast-success.pharmacy-request-toast .toast-progress {
+    top: 0;
+    bottom: auto;
+    height: 4px;
+    background-color: #16a34a;
+    opacity: 1;
+}
+
+/* Generic Name is a free-text field with suggestions (a <datalist>), not a select. Chrome draws a
+   select-style arrow on any input with a list, which made it look like a closed dropdown. The
+   suggestions still appear as the user types. */
+#generic_name_input::-webkit-calendar-picker-indicator {
+    display: none !important;
+}
