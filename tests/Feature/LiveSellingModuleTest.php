@@ -24,6 +24,18 @@ class LiveSellingModuleTest extends TestCase
         ]);
 
         app(BusinessSettingService::class)->saveValue('superapp_live_selling', 1);
+        app(BusinessSettingService::class)->saveValue('superapp_live_provider', 'livekit_self_hosted');
+        app(BusinessSettingService::class)->saveValue('superapp_live_ws_url', 'wss://live.superapp.bf');
+        app(BusinessSettingService::class)->saveValue('superapp_live_hls_base_url', 'https://live.superapp.bf/hls');
+        app(BusinessSettingService::class)->saveValue('superapp_live_api_secret', 'super-secret-value');
+        app(BusinessSettingService::class)->saveValue('superapp_live_max_pinned_items', 8);
+
+        $configRes = $this->getJson('/api/v1/live-streams/config');
+        $configRes->assertStatus(200)
+            ->assertJsonPath('content.provider', 'livekit_self_hosted')
+            ->assertJsonPath('content.ws_url', 'wss://live.superapp.bf')
+            ->assertJsonPath('content.max_pinned_items', 8)
+            ->assertDontSee('super-secret-value');
 
         $startResponse = $this->actingAs($user, 'api')->postJson('/api/v1/live-streams/start', [
             'title' => 'Ouaga Fashion Live Sale',
@@ -31,7 +43,13 @@ class LiveSellingModuleTest extends TestCase
         ]);
 
         $startResponse->assertStatus(200)
-            ->assertJsonPath('content.stream.status', 'live');
+            ->assertJsonPath('content.stream.status', 'live')
+            ->assertJsonPath('content.connection.provider', 'livekit_self_hosted');
+
+        $this->assertStringStartsWith(
+            'https://live.superapp.bf/hls/',
+            (string) $startResponse->json('content.stream.hls_url')
+        );
 
         $streamId = $startResponse->json('content.stream.id');
 

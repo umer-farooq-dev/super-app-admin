@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('Live Selling Moderation'))
+@section('title', translate('Live Selling Moderation & Server Setup'))
 
 @section('content')
     <div class="content container-fluid">
@@ -9,12 +9,65 @@
                 <span class="page-header-icon">
                     <img src="{{ asset('public/assets/admin/img/outline/business.svg') }}" alt="">
                 </span>
-                <span>{{ translate('SuperApp Live Selling Moderation & Kill-Switch') }}</span>
+                <span>{{ translate('SuperApp Live Selling Server & Kill-Switch') }}</span>
             </h1>
             <div class="d-flex gap-2">
                 <a href="{{ route('admin.reels.live.index') }}" class="btn btn-sm btn-outline-secondary">{{ translate('All') }}</a>
                 <a href="{{ route('admin.reels.live.index', ['status' => 'live']) }}" class="btn btn-sm btn-outline-danger">{{ translate('Live Now') }}</a>
                 <a href="{{ route('admin.reels.live.index', ['status' => 'killed_by_admin']) }}" class="btn btn-sm btn-outline-dark">{{ translate('Killed') }}</a>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">{{ translate('Live Streaming Server Configuration (Self-Hosted VPS / Cloud)') }}</h5>
+            </div>
+            <div class="card-body">
+                <form action="{{ route('admin.reels.live.config.update') }}" method="post">
+                    @csrf
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="input-label">{{ translate('Streaming Provider') }}</label>
+                            <select name="superapp_live_provider" class="form-control" required>
+                                <option value="livekit_self_hosted" {{ $liveConfig['provider'] === 'livekit_self_hosted' ? 'selected' : '' }}>LiveKit (Self-Hosted VPS)</option>
+                                <option value="srs_self_hosted" {{ $liveConfig['provider'] === 'srs_self_hosted' ? 'selected' : '' }}>SRS (Self-Hosted VPS)</option>
+                                <option value="agora" {{ $liveConfig['provider'] === 'agora' ? 'selected' : '' }}>Agora (Cloud SDK)</option>
+                                <option value="zegocloud" {{ $liveConfig['provider'] === 'zegocloud' ? 'selected' : '' }}>ZegoCloud (Cloud SDK)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="input-label">{{ translate('Server URL (HTTPS)') }}</label>
+                            <input type="text" name="superapp_live_server_url" value="{{ $liveConfig['server_url'] }}" class="form-control" placeholder="https://live.yourdomain.com">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="input-label">{{ translate('WebSocket URL (WSS)') }}</label>
+                            <input type="text" name="superapp_live_ws_url" value="{{ $liveConfig['ws_url'] }}" class="form-control" placeholder="wss://live.yourdomain.com">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="input-label">{{ translate('RTMP Ingest URL') }}</label>
+                            <input type="text" name="superapp_live_rtmp_ingest_url" value="{{ $liveConfig['rtmp_ingest_url'] }}" class="form-control" placeholder="rtmp://live.yourdomain.com/live">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="input-label">{{ translate('HLS Playback Base URL') }}</label>
+                            <input type="text" name="superapp_live_hls_base_url" value="{{ $liveConfig['hls_base_url'] }}" class="form-control" placeholder="https://live.yourdomain.com/hls">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="input-label">{{ translate('Max Pinned Products per Live') }}</label>
+                            <input type="number" min="1" max="30" name="superapp_live_max_pinned_items" value="{{ $liveConfig['max_pinned_items'] }}" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="input-label">{{ translate('API Key / App ID') }}</label>
+                            <input type="text" name="superapp_live_api_key" value="{{ $liveConfig['api_key'] }}" class="form-control" placeholder="LiveKit / SRS / Agora Key">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="input-label">{{ translate('API Secret / Token Secret') }}</label>
+                            <input type="password" name="superapp_live_api_secret" value="{{ $liveConfig['api_secret'] }}" class="form-control" placeholder="Secret Key (never exposed via API)">
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end justify-content-end">
+                            <button type="submit" class="btn btn--primary">{{ translate('Save Server Configuration') }}</button>
+                        </div>
+                    </div>
+                </form>
             </div>
         </div>
 
