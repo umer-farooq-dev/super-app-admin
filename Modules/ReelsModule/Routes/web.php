@@ -12,6 +12,7 @@ Route::get('/l/{id}', [ShareDeepLinkController::class, 'showLive'])->name('super
 Route::middleware(['admin', 'module:reels', 'current-module', 'actch:admin_panel'])->prefix('admin/reels')->name('admin.reels.')->group(function () {
     Route::controller(LiveStreamAdminController::class)->prefix('live')->name('live.')->group(function () {
         Route::get('/', 'index')->name('index');
+        Route::post('/config', 'updateConfig')->name('config.update');
         Route::post('/{id}/kill', 'kill')->name('kill');
     });
     Route::controller(ReelController::class)->group(function () {

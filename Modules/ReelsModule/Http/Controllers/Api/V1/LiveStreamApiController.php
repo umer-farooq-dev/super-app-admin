@@ -12,6 +12,17 @@ use Modules\ReelsModule\Entities\LiveStreamPinnedItem;
 
 class LiveStreamApiController extends BaseApiController
 {
+    public function config(): JsonResponse
+    {
+        return $this->responseFormatter(config('response.default_200'), [
+            'enabled' => (bool) (Helpers::get_business_settings('superapp_live_selling') ?? 1),
+            'provider' => (string) (Helpers::get_business_settings('superapp_live_provider') ?? 'livekit_self_hosted'),
+            'ws_url' => (string) (Helpers::get_business_settings('superapp_live_ws_url') ?? ''),
+            'hls_base_url' => (string) (Helpers::get_business_settings('superapp_live_hls_base_url') ?? ''),
+            'max_pinned_items' => (int) (Helpers::get_business_settings('superapp_live_max_pinned_items') ?? 10),
+        ]);
+    }
+
     public function index(Request $request): JsonResponse
     {
         if (! (int) (Helpers::get_business_settings('superapp_live_selling') ?? 1)) {
@@ -55,13 +66,18 @@ class LiveStreamApiController extends BaseApiController
         ]);
 
         $streamKey = 'live_' . Str::random(24);
+        $channelName = 'superapp-live-' . Str::lower(Str::random(10));
+        $hlsBaseUrl = rtrim((string) (Helpers::get_business_settings('superapp_live_hls_base_url') ?? ''), '/');
+        $hlsUrl = $hlsBaseUrl ? "{$hlsBaseUrl}/{$streamKey}.m3u8" : null;
+
         $stream = LiveStream::create([
             'host_type' => $request->input('host_type', 'user'),
             'host_id' => $request->user()->id,
             'zone_id' => $request->zone_id,
             'title' => $request->title,
             'stream_key' => $streamKey,
-            'channel_name' => 'superapp-live-' . Str::lower(Str::random(10)),
+            'channel_name' => $channelName,
+            'hls_url' => $hlsUrl,
             'status' => 'live',
             'viewer_count' => 0,
             'started_at' => now(),
@@ -69,6 +85,13 @@ class LiveStreamApiController extends BaseApiController
 
         return $this->responseFormatter(config('response.default_200'), [
             'stream' => $stream,
+            'connection' => [
+                'provider' => (string) (Helpers::get_business_settings('superapp_live_provider') ?? 'livekit_self_hosted'),
+                'ws_url' => (string) (Helpers::get_business_settings('superapp_live_ws_url') ?? ''),
+                'rtmp_ingest_url' => (string) (Helpers::get_business_settings('superapp_live_rtmp_ingest_url') ?? ''),
+                'hls_url' => $hlsUrl,
+                'channel_name' => $channelName,
+            ],
         ]);
     }
 
@@ -84,10 +107,11 @@ class LiveStreamApiController extends BaseApiController
             'pinned_price' => 'nullable|numeric|min:0',
         ]);
 
+        $maxPinned = (int) (Helpers::get_business_settings('superapp_live_max_pinned_items') ?? 10);
         $activeCount = $stream->pinnedItems()->count();
-        if ($activeCount >= 10) {
+        if ($activeCount >= $maxPinned) {
             return response()->json([
-                'errors' => [['code' => 'limit_reached', 'message' => 'Maximum 10 pinned items allowed per live stream']],
+                'errors' => [['code' => 'limit_reached', 'message' => "Maximum {$maxPinned} pinned items allowed per live stream"]],
             ], 422);
         }
 

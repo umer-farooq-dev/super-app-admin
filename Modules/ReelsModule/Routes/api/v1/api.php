@@ -46,6 +46,7 @@ Route::middleware(['vendor.api', 'actch:vendor_app'])->prefix('vendor')->group(f
 });
 
 Route::prefix('live-streams')->group(function () {
+    Route::get('/config', [LiveStreamApiController::class, 'config']);
     Route::get('/', [LiveStreamApiController::class, 'index']);
     Route::get('/{id}', [LiveStreamApiController::class, 'show']);
 
