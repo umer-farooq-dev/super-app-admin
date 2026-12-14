@@ -131,9 +131,60 @@ class SuperAppDemoSeeder extends Seeder
                     'minimum_shipping_charge' => 500,
                     'maximum_shipping_charge' => 3000,
                     'maximum_cod_order_amount' => 100000,
+                    'minimum_delivery_time' => 20,
+                    'minimum_delivery_charge' => 500,
                 ]
             );
+
+            $rule = DB::table('delivery_rules')->where('zone_id', $zoneId)->first();
+            $ruleId = $rule ? $rule->id : DB::table('delivery_rules')->insertGetId([
+                'zone_id' => $zoneId,
+                'module_id' => 1,
+                'name' => 'Standard Burkina Delivery',
+                'minimum_delivery_charge' => 500,
+                'pricing_method' => 'fixed_amount',
+                'per_km_charge' => 250,
+                'maximum_delivery_charge' => 3000,
+                'fixed_charge' => 500,
+                'status' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            if ($rule) {
+                DB::table('delivery_rules')->where('id', $ruleId)->update(['status' => 1]);
+            }
+            DB::table('delivery_rule_module')->updateOrInsert(
+                ['delivery_rule_id' => $ruleId, 'module_id' => 1],
+                ['created_at' => now(), 'updated_at' => now()]
+            );
+
+            $eta = DB::table('eta_configurations')->where('zone_id', $zoneId)->first();
+            $etaId = $eta ? $eta->id : DB::table('eta_configurations')->insertGetId([
+                'name' => 'Standard Burkina ETA',
+                'zone_id' => $zoneId,
+                'calculation_method' => 'distance_based',
+                'minimum_delivery_time' => 20,
+                'preparation_buffer' => 10,
+                'transit_buffer' => 10,
+                'time_gap' => 15,
+                'status' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            if ($eta) {
+                DB::table('eta_configurations')->where('id', $etaId)->update(['status' => 1]);
+            }
+            DB::table('eta_configuration_module')->updateOrInsert(
+                ['eta_configuration_id' => $etaId, 'module_id' => 1],
+                ['created_at' => now(), 'updated_at' => now()]
+            );
         }
+
+        DB::table('translations')
+            ->where('translationable_type', Zone::class)
+            ->where('translationable_id', $ouaga->id)
+            ->whereIn('key', ['name', 'display_name'])
+            ->update(['value' => 'Ouagadougou']);
     }
 
     private function seedDemoUserAndStore(): User
