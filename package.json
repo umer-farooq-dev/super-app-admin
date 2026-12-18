@@ -24,7 +24,7 @@
         "lodash": "^4.17.19",
         "postcss": "^8.1.14",
         "pusher-js": "^8.4.0",
-        "vite": "^5.0.0"
+        "vite": "^8.4.4"
     },
     "dependencies": {
         "@inertiajs/react": "^3.0.3",
