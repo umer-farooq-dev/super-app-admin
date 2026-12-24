@@ -16,7 +16,7 @@
     },
     "devDependencies": {
         "@vitejs/plugin-react": "^4.7.0",
-        "axios": "^1.15.0",
+        "axios": "^1.23.0",
         "i18next-parser": "^9.0.2",
         "laravel-echo": "^2.2.4",
         "laravel-mix": "^6.0.6",
