@@ -10,6 +10,7 @@
 /releases
 .env
 .env.backup
+/config/system-addons.php
 .phpunit.result.cache
 docker-compose.override.yml
 Homestead.json
