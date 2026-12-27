@@ -28,9 +28,17 @@
         @php($voiceAddressMaxSec = (int) (Helpers::get_business_settings('superapp_voice_address_max_sec') ?? 15))
         @php($quickOfferEnabled = (int) (Helpers::get_business_settings('superapp_quick_offer_enabled') ?? 1))
         @php($intercityHubEnabled = (int) (Helpers::get_business_settings('superapp_intercity_hub_enabled') ?? 1))
+        @php($introVideoEnabled = (int) (Helpers::get_business_settings('superapp_intro_video_enabled') ?? 1))
         @php($defaultVoiceLang = (string) (Helpers::get_business_settings('superapp_default_voice_lang') ?? 'fr'))
+        @php($introVideoFile = (string) (Helpers::get_business_settings('superapp_intro_video_file') ?? ''))
+        @php($introVideoExternalUrl = (string) (Helpers::get_business_settings('superapp_intro_video_external_url') ?? ''))
+        @php($introVideoPreviewUrl = $introVideoExternalUrl !== '' ? $introVideoExternalUrl : ($introVideoFile !== '' ? asset('storage/app/public/superapp_intro/' . $introVideoFile) : ''))
+        @php($introAudioFr = (string) (Helpers::get_business_settings('superapp_intro_audio_fr') ?? ''))
+        @php($introAudioMoore = (string) (Helpers::get_business_settings('superapp_intro_audio_moore') ?? ''))
+        @php($introAudioDioula = (string) (Helpers::get_business_settings('superapp_intro_audio_dioula') ?? ''))
+        @php($introAudioEn = (string) (Helpers::get_business_settings('superapp_intro_audio_en') ?? ''))
 
-        <form action="{{ route('admin.business-settings.update-superapp-features') }}" method="post">
+        <form action="{{ route('admin.business-settings.update-superapp-features') }}" method="post" enctype="multipart/form-data">
             @csrf
             <div class="row g-3">
                 <div class="col-12">
@@ -93,6 +101,13 @@
                                         <span class="toggle-switch-label"><span class="toggle-switch-indicator"></span></span>
                                     </label>
                                 </div>
+                                <div class="col-md-4">
+                                    <label class="toggle-switch toggle-switch-sm d-flex justify-content-between border rounded px-3 py-2" for="superapp_intro_video_enabled">
+                                        <span class="pr-2">{{ translate('App Introduction Video & Audio Screen') }}</span>
+                                        <input type="checkbox" class="toggle-switch-input" id="superapp_intro_video_enabled" name="superapp_intro_video_enabled" value="1" {{ $introVideoEnabled ? 'checked' : '' }}>
+                                        <span class="toggle-switch-label"><span class="toggle-switch-indicator"></span></span>
+                                    </label>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -130,6 +145,63 @@
                                             <option value="dioula" {{ $defaultVoiceLang === 'dioula' ? 'selected' : '' }}>Dioula (dioula)</option>
                                             <option value="en" {{ $defaultVoiceLang === 'en' ? 'selected' : '' }}>English (en)</option>
                                         </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="tps-card">
+                        <div class="tps-card__head">
+                            <span class="tps-card__brand"><i class="tio-video-camera"></i></span>
+                            <div class="tps-card__titles">
+                                <h2 class="tps-card__title">{{ translate('App Introduction Video & Voiceover Media (Onboarding)') }}</h2>
+                                <p class="tps-card__subtitle">{{ translate('Upload a custom 9:16 onboarding video and optional language voiceovers. When left empty, the app uses its built-in SuperApp introduction video.') }}</p>
+                            </div>
+                        </div>
+                        <div class="tps-card__body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-2">
+                                        <label class="input-label" for="superapp_intro_video_file">{{ translate('Upload 9:16 Introduction Video (MP4 / MOV / WEBM, max 50 MB)') }}</label>
+                                        <input type="file" accept="video/mp4,video/quicktime,video/webm" name="superapp_intro_video_file" id="superapp_intro_video_file" class="form-control">
+                                    </div>
+                                    <div class="form-group mb-2">
+                                        <label class="input-label" for="superapp_intro_video_external_url">{{ translate('Or Direct Video URL (Optional CDN / VPS MP4 URL)') }}</label>
+                                        <input type="url" name="superapp_intro_video_external_url" id="superapp_intro_video_external_url" class="form-control" placeholder="https://..." value="{{ $introVideoExternalUrl }}">
+                                    </div>
+                                    @if($introVideoPreviewUrl !== '')
+                                        <div class="border rounded p-2 mt-2">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <small class="text-success font-weight-bold">{{ translate('Active Custom Intro Video') }}</small>
+                                                <label class="mb-0 small text-danger">
+                                                    <input type="checkbox" name="clear_superapp_intro_video" value="1">
+                                                    {{ translate('Reset to built-in default video') }}
+                                                </label>
+                                            </div>
+                                            <video src="{{ $introVideoPreviewUrl }}" controls style="max-height: 220px; border-radius: 8px; background: #000; width: 100%;"></video>
+                                        </div>
+                                    @endif
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="row g-3">
+                                        @foreach(['fr' => ['French (fr)', $introAudioFr], 'moore' => ['Mooré (moore)', $introAudioMoore], 'dioula' => ['Dioula (dioula)', $introAudioDioula], 'en' => ['English (en)', $introAudioEn]] as $code => [$label, $currentAudio])
+                                            <div class="col-md-6">
+                                                <div class="form-group mb-0 border rounded p-2">
+                                                    <label class="input-label mb-1" for="superapp_intro_audio_{{ $code }}_file">{{ translate('Voiceover') }} — {{ $label }}</label>
+                                                    <input type="file" accept="audio/*" name="superapp_intro_audio_{{ $code }}_file" id="superapp_intro_audio_{{ $code }}_file" class="form-control form-control-sm">
+                                                    @if($currentAudio !== '')
+                                                        <audio src="{{ asset('storage/app/public/superapp_intro/' . $currentAudio) }}" controls class="w-100 mt-2" style="height: 32px;"></audio>
+                                                        <label class="mb-0 mt-1 small text-danger d-block">
+                                                            <input type="checkbox" name="clear_superapp_intro_audio_{{ $code }}" value="1">
+                                                            {{ translate('Remove custom audio') }}
+                                                        </label>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        @endforeach
                                     </div>
                                 </div>
                             </div>

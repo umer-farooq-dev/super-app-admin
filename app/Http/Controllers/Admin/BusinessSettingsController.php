@@ -462,6 +462,12 @@ class BusinessSettingsController extends Controller
             'superapp_escrow_hold_hours' => 'required|integer|min:1|max:720',
             'superapp_voice_address_max_sec' => 'required|integer|min:5|max:60',
             'superapp_default_voice_lang' => 'required|in:fr,moore,dioula,en',
+            'superapp_intro_video_file' => 'nullable|file|mimes:mp4,mov,webm|max:51200',
+            'superapp_intro_video_external_url' => 'nullable|url|max:500',
+            'superapp_intro_audio_fr_file' => 'nullable|file|mimes:mp3,wav,m4a,aac,ogg|max:10240',
+            'superapp_intro_audio_moore_file' => 'nullable|file|mimes:mp3,wav,m4a,aac,ogg|max:10240',
+            'superapp_intro_audio_dioula_file' => 'nullable|file|mimes:mp3,wav,m4a,aac,ogg|max:10240',
+            'superapp_intro_audio_en_file' => 'nullable|file|mimes:mp3,wav,m4a,aac,ogg|max:10240',
         ]);
 
         $toggles = [
@@ -472,6 +478,7 @@ class BusinessSettingsController extends Controller
             'superapp_low_data_video',
             'superapp_quick_offer_enabled',
             'superapp_intercity_hub_enabled',
+            'superapp_intro_video_enabled',
         ];
 
         $businessSettings = app(BusinessSettingService::class);
@@ -482,6 +489,50 @@ class BusinessSettingsController extends Controller
         $businessSettings->saveValue('superapp_escrow_hold_hours', (int) $request->input('superapp_escrow_hold_hours', 48));
         $businessSettings->saveValue('superapp_voice_address_max_sec', (int) $request->input('superapp_voice_address_max_sec', 15));
         $businessSettings->saveValue('superapp_default_voice_lang', (string) $request->input('superapp_default_voice_lang', 'fr'));
+        $businessSettings->saveValue(
+            'superapp_intro_video_external_url',
+            trim((string) $request->input('superapp_intro_video_external_url', ''))
+        );
+
+        $disk = \App\CentralLogics\Helpers::getDisk();
+        if ($request->boolean('clear_superapp_intro_video')) {
+            $oldVideo = (string) ($businessSettings->value('superapp_intro_video_file') ?? '');
+            if ($oldVideo !== '' && Storage::disk($disk)->exists('superapp_intro/' . $oldVideo)) {
+                Storage::disk($disk)->delete('superapp_intro/' . $oldVideo);
+            }
+            $businessSettings->saveValue('superapp_intro_video_file', '');
+            $businessSettings->saveValue('superapp_intro_video_external_url', '');
+        } elseif ($request->hasFile('superapp_intro_video_file')) {
+            $oldVideo = (string) ($businessSettings->value('superapp_intro_video_file') ?? '');
+            if ($oldVideo !== '' && Storage::disk($disk)->exists('superapp_intro/' . $oldVideo)) {
+                Storage::disk($disk)->delete('superapp_intro/' . $oldVideo);
+            }
+            $file = $request->file('superapp_intro_video_file');
+            $videoName = 'intro-' . now()->format('YmdHis') . '-' . uniqid() . '.' . $file->getClientOriginalExtension();
+            Storage::disk($disk)->putFileAs('superapp_intro', $file, $videoName);
+            $businessSettings->saveValue('superapp_intro_video_file', $videoName);
+        }
+
+        foreach (['fr', 'moore', 'dioula', 'en'] as $langKey) {
+            $inputKey = "superapp_intro_audio_{$langKey}_file";
+            $settingKey = "superapp_intro_audio_{$langKey}";
+            if ($request->boolean("clear_superapp_intro_audio_{$langKey}")) {
+                $oldAudio = (string) ($businessSettings->value($settingKey) ?? '');
+                if ($oldAudio !== '' && Storage::disk($disk)->exists('superapp_intro/' . $oldAudio)) {
+                    Storage::disk($disk)->delete('superapp_intro/' . $oldAudio);
+                }
+                $businessSettings->saveValue($settingKey, '');
+            } elseif ($request->hasFile($inputKey)) {
+                $oldAudio = (string) ($businessSettings->value($settingKey) ?? '');
+                if ($oldAudio !== '' && Storage::disk($disk)->exists('superapp_intro/' . $oldAudio)) {
+                    Storage::disk($disk)->delete('superapp_intro/' . $oldAudio);
+                }
+                $aFile = $request->file($inputKey);
+                $audioName = "intro-voice-{$langKey}-" . now()->format('YmdHis') . '-' . uniqid() . '.' . $aFile->getClientOriginalExtension();
+                Storage::disk($disk)->putFileAs('superapp_intro', $aFile, $audioName);
+                $businessSettings->saveValue($settingKey, $audioName);
+            }
+        }
 
         \Illuminate\Support\Facades\Cache::flush();
 

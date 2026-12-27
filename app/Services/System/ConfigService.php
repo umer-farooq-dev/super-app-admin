@@ -568,6 +568,33 @@ class ConfigService extends BaseService
         }
 
         $businessSettings = app(BusinessSettingService::class);
+        $resolveIntroMediaUrl = function (?string $fileName): ?string {
+            $clean = trim((string) $fileName);
+            if ($clean === '') {
+                return null;
+            }
+            if (str_starts_with($clean, 'http://') || str_starts_with($clean, 'https://')) {
+                return $clean;
+            }
+            return Helpers::getDisk() === 's3'
+                ? \Illuminate\Support\Facades\Storage::disk('s3')->url('superapp_intro/' . $clean)
+                : asset('storage/app/public/superapp_intro/' . $clean);
+        };
+
+        $externalIntroVideo = trim((string) ($businessSettings->value('superapp_intro_video_external_url') ?? ''));
+        $uploadedIntroVideo = trim((string) ($businessSettings->value('superapp_intro_video_file') ?? ''));
+        $resolvedIntroVideoUrl = $externalIntroVideo !== ''
+            ? $externalIntroVideo
+            : $resolveIntroMediaUrl($uploadedIntroVideo);
+
+        $introAudioUrls = [];
+        foreach (['fr', 'moore', 'dioula', 'en'] as $langKey) {
+            $url = $resolveIntroMediaUrl($businessSettings->value("superapp_intro_audio_{$langKey}"));
+            if ($url !== null) {
+                $introAudioUrls[$langKey] = $url;
+            }
+        }
+
         $data['superapp_features'] = [
             'voice_first_ux' => (bool) ($businessSettings->value('superapp_voice_first_ux') ?? 1),
             'c2c_classifieds' => (bool) ($businessSettings->value('superapp_c2c_classifieds') ?? 1),
@@ -579,6 +606,9 @@ class ConfigService extends BaseService
             'quick_offer_enabled' => (bool) ($businessSettings->value('superapp_quick_offer_enabled') ?? 1),
             'intercity_hub_enabled' => (bool) ($businessSettings->value('superapp_intercity_hub_enabled') ?? 1),
             'default_voice_lang' => (string) ($businessSettings->value('superapp_default_voice_lang') ?? 'fr'),
+            'intro_video_enabled' => (bool) ($businessSettings->value('superapp_intro_video_enabled') ?? 1),
+            'intro_video_url' => $resolvedIntroVideoUrl,
+            'intro_audio_urls' => $introAudioUrls,
         ];
 
         return $data;
